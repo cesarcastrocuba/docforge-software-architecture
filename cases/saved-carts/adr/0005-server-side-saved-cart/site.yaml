@@ -1,0 +1,5 @@
+summary: "Where a saved cart lives and which edit wins when two devices change it."
+section: "A.6"
+shows:
+  - "A decision in MADR 4.0.0 with four considered options"
+  - "A conflict rule confirmed by property-based tests"
