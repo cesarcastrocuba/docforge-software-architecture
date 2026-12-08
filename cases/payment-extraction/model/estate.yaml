@@ -1,0 +1,33 @@
+# The checkout's ordering estate, described once. Every deployment view of the
+# case (today, transition, target) is drawn from this model.
+type: infra-model
+id: estate
+title: Payment extraction
+zones:
+  - {id: cluster, label: Container platform, kind: cluster, technology: Kubernetes, contains: [core-ns, payment-ns, ambassador, broker]}
+  - {id: core-ns, label: Namespace ordering, kind: network, contains: [core, payment-module]}
+  - {id: payment-ns, label: Namespace payment, kind: network, state: new, description: "Own access controls and approvals", contains: [payment-svc]}
+  - {id: data, label: Managed databases, kind: zone, contains: [core-db, payment-schema, payment-db, cdc]}
+elements:
+  - {id: core, kind: workload, label: Order service core, technology: Modular monolith, description: "Cart, Pricing, Ordering, Customer"}
+  - {id: payment-module, kind: workload, label: Payment module, technology: Module in the core, description: "Attempts, ledger, reconciliation", state: moved, moves_to: payment-svc}
+  - {id: payment-svc, kind: workload, label: Payments service, technology: Separate deployment, description: "Own pipeline and on-call", state: new}
+  - {id: ambassador, kind: gateway, label: Payment ambassador, technology: Egress gateway, description: "Timeouts, breaker, mTLS"}
+  - {id: broker, kind: queue, label: Event broker, technology: At least once, description: "Commands and events"}
+  - {id: core-db, kind: store, label: Core database, technology: Relational, description: "cart, ordering, customer schemas"}
+  - {id: payment-schema, kind: store, label: Payment schema, technology: Schema in the core database, description: "Attempts and ledger streams", state: moved, moves_to: payment-db}
+  - {id: payment-db, kind: store, label: Payment database, technology: Relational, description: "payment schema, ledger streams", state: new}
+  - {id: cdc, kind: workload, label: Schema copy, technology: Change data capture, description: "Dual-run only", state: new}
+  - {id: provider, kind: system, label: Payment provider, description: "Authorizes and captures"}
+relations:
+  - {from: core, to: broker, label: AuthorizePayment, technology: AMQP}
+  - {from: broker, to: payment-module, label: Commands, technology: AMQP}
+  - {from: broker, to: payment-svc, label: Commands, technology: AMQP}
+  - {from: core, to: core-db, label: Orders, technology: SQL}
+  - {from: payment-module, to: payment-schema, label: Own user, technology: SQL}
+  - {from: payment-svc, to: payment-db, label: Own user, technology: SQL}
+  - {from: payment-schema, to: cdc, label: Change log, technology: CDC}
+  - {from: cdc, to: payment-db, label: Copies rows, technology: CDC}
+  - {from: payment-module, to: ambassador, label: Provider calls, technology: HTTP}
+  - {from: payment-svc, to: ambassador, label: Provider calls, technology: HTTP}
+  - {from: ambassador, to: provider, label: Authorize, technology: HTTPS mTLS}

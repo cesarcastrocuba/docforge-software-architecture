@@ -1,0 +1,8 @@
+id,name,strategy,wave,depends_on,complexity,owner,target
+WL-01,Payments service deployment,refactor,1,,medium,Payment team,"Payment module code as its own service, own namespace, pipeline and on-call, on the existing payment schema"
+WL-02,Provider credentials and egress route,relocate,1,,low,Platform team,"Provider certificates and the egress route move under the payment access group; the ambassador keeps its timeouts and breaker"
+WL-03,Payment command consumers,relocate,2,WL-01;WL-02,medium,Payment team,"AuthorizePayment, CapturePayment and RefundPayment queues consumed by the Payments service; switched by configuration"
+WL-04,Payment schema and ledger streams,replatform,3,WL-03,high,Payment team,"Separate relational database; copied by change data capture during a short dual-run"
+WL-05,Finance ledger projections,replatform,3,WL-04,medium,Payment team,"Rebuilt from the ledger streams in the payment database"
+WL-06,Order service core (Cart and Pricing; Ordering; Customer),retain,4,WL-03,low,Ordering team,"Unchanged except that the Payment module is removed"
+WL-07,Payment module code and payment database user in the core,retire,4,WL-04;WL-06,low,Ordering team,"Deleted from the core's repository, pipeline and database"

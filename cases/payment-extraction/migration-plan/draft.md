@@ -1,0 +1,228 @@
+---
+title: "Migration Plan: Extracting Payment"
+subtitle: "Moving the Payment module out of the Order service core in four reversible steps"
+doc_type: "migration-plan"
+program: "Payment extraction"
+version: "1.1.0"
+status: "Review"
+owner: "Payment team's software architect"
+start: "2027-01-11"
+end: "2027-02-19"
+language: "en"
+date: "2026-12-14"
+diagram_style: "outline"
+data:
+  workloads: "data/workloads.csv"
+document_control:
+  version: "1.1.0"
+  status: "Review"
+  owner: "Payment team's software architect"
+  reviewers:
+    - "Ordering team lead"
+    - "Platform team lead"
+    - "Security engineering"
+    - "Finance systems lead"
+  approvers:
+    - "Head of engineering"
+  history:
+    - version: "1.0.0"
+      date: "2026-12-07"
+      author: "Payment team's software architect"
+      changes: "Four steps, workload strategies, rollback by configuration, ready for review"
+    - version: "1.1.0"
+      date: "2026-12-14"
+      author: "Payment team's software architect"
+      changes: "Entry and exit criteria per step, shadow comparison, timed schema switch, data validation, communication plan, merge-back condition"
+---
+
+# Context and Scope {#sec-context_and_scope}
+
+Eighteen months after the modular core of the Order service went live, a regulatory audit requires that the component handling payment data run with its own access controls, its own deployment approvals and its own audit trail [@pay-handbook-a5]. Payment also releases on a different cadence from Ordering. These are the measured reasons to distribute that the handbook asks for before a boundary becomes a network boundary; team size alone would not justify the move [@pay-handbook-11-3]. The decision to extract, and the two alternatives it was compared with, are recorded in decision record 0004.
+
+The core was built for this move. Payment has its own schema, its own transaction boundary and an interface that only the orchestrator in Ordering calls, through commands on the broker; there are no joins across the boundary [@pay-handbook-6-6]. The extraction therefore changes the deployment topology, not the design [@pay-handbook-a5].
+
+In scope: the Payment module's code, its schema and ledger streams, the finance projections built from the ledger, the ambassador that calls the payment provider, and the removal of Payment from the core. Out of scope: any change to the payment flow, the saga in Ordering, the provider contract or the Order API. A consumer of the Order API sees no change.
+
+<!-- standards -->
+
+# Baseline {#sec-baseline}
+
+@fig-today shows the core today. The Order service runs as one deployment in the ordering namespace with four modules: Cart and Pricing, Ordering, Payment and Customer. The orchestrator in Ordering sends `AuthorizePayment` and `CapturePayment` as commands on the broker's queues even though both modules run in the same unit, so that the payment steps are ordered, visible and survive a restart [@pay-handbook-6-6]. Payment writes its attempt records and its event-sourced ledger to its own schema with its own database user [@pay-handbook-6-6].
+
+```diagram
+type: deployment
+id: fig-today
+title: "Order service core today"
+alt: "Today the Order service core and its Payment module run in the ordering namespace of the container platform. The core sends payment commands through the event broker, which delivers them to the Payment module. The core writes orders to the core database; the Payment module writes the payment schema in the same database server with its own user, and calls the payment provider through the ambassador."
+orientation: landscape
+spacing: compact
+key: right
+relation_labels: technology
+model: ../model/estate.yaml
+view: {as_of: today, at: {core: [0, 0], payment-module: [0, 1], ambassador: [0, 2], provider: [0, 3], broker: [1, 1], core-db: [2, 0], payment-schema: [2, 2]}}
+```
+
+| Area | Baseline | Constraint |
+| :--- | :--- | :--- |
+| Code | Payment module with its own API and implementation projects; architecture tests forbid other modules from reaching its implementation | The extraction may not change Payment's public interface |
+| Data | `payment` schema in the core database; ledger at up to 600 events per second at the design peak [@pay-handbook-10-8] | No payment event may be lost, duplicated or reordered within a stream |
+| Runtime | One deployment, one pipeline, one on-call rotation for the core | The audit asks for separate approvals and audit trail |
+| Load | Design peak of 500 order submissions per second; about 100 on an ordinary day | No step may run during a campaign or in the last week of a month |
+
+# Target {#sec-target}
+
+@fig-target shows the target. The Payments service runs in its own namespace, with its own pipeline, approvals and on-call, and owns a separate database [@pay-handbook-a5]. The core keeps Cart and Pricing, Ordering and Customer, unchanged. The orchestrator in Ordering still sends the same commands through the broker; the only difference it sees is which deployment consumes them.
+
+```diagram
+type: deployment
+id: fig-target
+title: "Order service core and Payments service target"
+alt: "In the target the Order service core runs in the ordering namespace without the Payment module, and the Payments service runs in its own payment namespace with the ambassador. The core sends payment commands through the broker to the Payments service, which writes its own payment database and calls the payment provider through the ambassador. The core writes only the core database."
+orientation: landscape
+spacing: compact
+key: right
+relation_labels: technology
+model: ../model/estate.yaml
+view: {as_of: target, exclude: [cdc], at: {core: [0, 0], broker: [0, 1], payment-svc: [0, 2], ambassador: [0, 3], provider: [0, 4], core-db: [1, 0], payment-db: [1, 2]}}
+```
+
+The extraction is accepted when every payment command is served by the Payments service from its own database, Payment's code is gone from the core, and the audit's three controls are in place: a separate access group for the payment namespace and database, a separate deployment approval, and an audit trail of every change to either [@payment-assumptions].
+
+# Strategy by Workload {#sec-strategy_by_workload}
+
+Each workload takes one of the seven migration options. The Payment code is refactored into a service because it gains its own runtime, pipeline and configuration, but its logic and interface do not change. The command consumers and the ambassador are relocated: the same code and settings, run elsewhere. The schema and the ledger projections are replatformed to a separate database. The core is retained, and Payment's code and database user in it are retired.
+
+<!-- migration-inventory -->
+
+<!-- migration-strategy-summary -->
+
+# Waves and Schedule {#sec-waves_and_schedule}
+
+The handbook's incremental pattern sets the order: run the new service on the existing data first, move the traffic second, move the data third, and delete the old code last, so that each step can be reversed by configuration until the last one [@pay-handbook-11-5]. @fig-transition shows what moves: the Payment module moves to the Payments service, the payment schema moves to its own database, and the change-data-capture copy exists only during the dual-run.
+
+```diagram
+type: deployment
+id: fig-transition
+title: "Payment extraction transition"
+alt: "The transition view shows the Payment module in the ordering namespace with a dotted line to the new Payments service in the payment namespace, and the payment schema in the core database with a dotted line to the new payment database. A change-data-capture copy reads the payment schema's change log and writes the payment database during the dual-run."
+orientation: landscape
+spacing: compact
+key: right
+relation_labels: technology
+model: ../model/estate.yaml
+view: {transition: true, exclude: [provider, ambassador], at: {core: [0, 0], payment-module: [0, 1], broker: [0, 2], payment-svc: [0, 3], core-db: [1, 0], payment-schema: [1, 1], cdc: [1, 2], payment-db: [1, 3]}}
+```
+
+The four steps run over six weeks, from 11 January to 19 February 2027, between the end of the holiday returns period and the spring campaign [@payment-assumptions]. Step 1 deploys the Payments service on the existing schema and runs it in shadow. Step 2 switches the command consumers to it. Step 3 moves the schema to its own database. Step 4 removes Payment from the core.
+
+<!-- migration-waves -->
+
+## Entry and exit criteria {#sec-wave_criteria}
+
+A step starts only when its entry criteria hold, and it is accepted only when its exit criteria do. The dates are the plan; the criteria decide.
+
+| Step | Window | Entry criteria | Exit criteria (acceptance) | Decision date |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 Deploy and shadow | 2027-01-11 to 2027-01-22 | Payment namespace, access group and pipeline approved by security engineering; contract tests for the payment port pass against both adapters | Seven days of shadow comparison with no unexplained difference; on-call rotation for the Payments service staffed; dashboards and alerts live | 2027-01-22 |
+| 2 Switch consumers | Tuesday 2027-01-26, 10:00 to 12:00 | Step 1 accepted; reversal rehearsed in the pre-production environment | Five working days with every command served by the Payments service; daily reconciliation with the provider shows no difference [@pay-handbook-a5] | 2027-02-02 |
+| 3 Move the schema | Tuesday 2027-02-09, 06:00 to 08:00 | Step 2 accepted; CDC lag under five seconds for three days; restore of the new database rehearsed | Row counts and ledger checksums equal; three days of dual-run with no difference; finance projections rebuilt and equal | 2027-02-12 |
+| 4 Remove from the core | 2027-02-15 to 2027-02-19 | Step 3 accepted; no reads of the old schema for seven days in the database audit log | Core released without Payment; old schema archived and dropped; the core's database user has no payment rights | 2027-02-19 |
+
+# Dependencies {#sec-dependencies}
+
+- The Payments service needs the payment namespace, its access group and its pipeline before step 1. The platform team builds them from the templates used for the core's pipeline, so no new tooling is needed; the tracing, contract tests and on-call practices built for the first extraction of the checkout are reused [@pay-handbook-11-7].
+- Step 2 depends on the broker: the orchestrator already sends payment commands through it behind the same port, so moving the consumers is a configuration change, not a code change [@pay-handbook-a5].
+- Step 3 depends on step 2. Moving the schema while the module in the core still writes it would need writes from two deployments to one schema to be coordinated; after step 2 only the Payments service writes it.
+- The finance ledger projections move with the schema in step 3, because they are rebuilt from the ledger streams.
+- Step 4 depends on every reader of the old schema having moved. The finance export already reads the reporting store, not the payment schema [@pay-handbook-6-6].
+
+# Data Migration {#sec-data_migration}
+
+Only the payment schema moves. It holds two kinds of data whose validation differs.
+
+| Data set | Method | Before the window | In the window | Validation |
+| :--- | :--- | :--- | :--- | :--- |
+| Payment attempts (relational rows) | Change data capture into the new database | Initial snapshot on 2027-02-03; CDC lag watched daily | Pause consumers, wait for lag zero, point the Payments service at the new database, resume | Row counts per table; checksums of every row changed in the last 30 days; attempts by status and by day equal |
+| Ledger streams (event-sourced) | Change data capture of the append-only event table | Same snapshot and stream | Same pause | Event count and last sequence number per stream equal; a hash chain over each stream's events compared end to end |
+| Finance ledger projections | Rebuilt from the ledger in the new database | Rebuild rehearsed on a copy | Rebuild started after the switch | Projection totals by day and by method equal to the old projections |
+
+The pause in step 3 is short because the orchestrator in Ordering already tolerates a slow payment: an order whose authorization is not answered in time is held in `PAYMENT_PENDING` and resolved by the status query every five minutes [@swa-handbook-a7]. Commands that arrive during the pause wait on the broker's queue and are consumed after it.
+
+# Cutover {#sec-cutover}
+
+Steps 2 and 3 are the cut-overs. Both run on a Tuesday, away from the weekend peak and outside month-end. Step 3 is the longer one:
+
+| Time | Step | Owner | Go/no-go check |
+| :--- | :--- | :--- | :--- |
+| T−24 h | Go/no-go: entry criteria, rehearsal result, staffing of both teams | Payment team's software architect | All entry criteria met |
+| T−1 h | Freeze deployments of the core and the Payments service; confirm CDC lag under five seconds | Payment team lead | Lag under five seconds |
+| T 0:00 | Pause the Payments service's consumers; commands queue on the broker | Payment team | Queue depth rising; no consumer errors |
+| T 0:05 | Wait for CDC lag to reach zero; stop CDC | Payment team | Lag zero |
+| T 0:10 | Compare row counts, last sequence numbers and stream hashes | Payment team | Every check matches |
+| T 0:20 | Switch the Payments service's connection to the new database; revoke its write rights on the old schema | Platform team | Service healthy on the new database |
+| T 0:25 | Resume consumers; watch queue depth drain and authorization latency | Payment team | Queue drained within 10 minutes; p99 authorization under 1.5 s |
+| T 0:40 | Start the rebuild of the finance projections | Payment team | Rebuild progressing |
+| T 1:00 | Decision: continue or reverse | Head of engineering | Checks and latency normal |
+| T 2:00 | Window closes; handover to the Payments service's on-call | Payment team lead | — |
+
+Step 2 follows the same shape with fewer steps: it changes which deployment's consumers are enabled for the three payment queues and moves no data.
+
+# Rollback {#sec-rollback}
+
+Each step until the last is reversible by configuration [@pay-handbook-a5]. The Payment module stays in the core, disabled, until step 4.
+
+| Step | Rollback until | How | Time to roll back |
+| :--- | :--- | :--- | :--- |
+| 1 | Step 2 starts | Stop the shadow; the core is untouched | Minutes |
+| 2 | Step 3 starts | Disable the Payments service's consumers and re-enable the core's; both read the same schema | Under 10 minutes |
+| 3 | Step 4 starts | Pause consumers; reverse CDC from the new database to the old schema, which runs during the dual-run; point the Payments service back | Under 30 minutes |
+| 4 | — | None by configuration; the previous core release can be redeployed, but the plan does not promise it | — |
+
+Step 4 is the point of no return, and it starts only after seven days without any read of the old schema. A defect found after it is fixed forward in the Payments service.
+
+# Validation and Acceptance {#sec-validation_and_acceptance}
+
+The verification combines the two patterns the handbook gives for capabilities that cannot be switched without evidence: contract tests on the port, and a parallel run whose differences are investigated before the switch [@pay-handbook-11-5].
+
+| Check | When | Pass condition |
+| :--- | :--- | :--- |
+| Contract tests for the payment port | Every build of the core and of the Payments service, from step 1 | Pass against both adapters |
+| Shadow comparison | Seven days in step 1 | For every command, the Payments service in shadow builds the same provider request and the same ledger events as the module; it does not call the provider |
+| Reconciliation with the provider | Daily from step 2 | No difference between the ledger and the provider's settlement file |
+| Authorization latency | Continuous from step 2 | p99 of the authorization call under 1.5 seconds, the timeout the saga uses [@swa-handbook-a7] |
+| Ledger integrity | Step 3 window and three days after | Event counts, last sequence numbers and stream hashes equal |
+| Audit controls | Before step 4 | Security engineering confirms the access group, the approval step and the audit trail |
+
+# Decommissioning {#sec-decommissioning}
+
+In step 4 the Ordering team deletes the Payment module's projects from the core's repository, removes its tests and fakes, and releases the core. The old `payment` schema is exported, kept with the audit evidence for the retention period finance requires, then dropped, and the core's payment database user is removed. The architecture test that forbade other modules from reaching Payment's implementation is replaced by one that forbids any reference to the payment schema from the core.
+
+# Risks {#sec-risks}
+
+The risk register lists and scores the risks of this extraction. The three that shape this plan:
+
+| Risk | Impact | Mitigation |
+| :--- | :--- | :--- |
+| A ledger event lost or duplicated in the schema move | High | Pause and drain instead of a live switch; stream hashes compared before resume; reverse CDC during the dual-run |
+| The extra network hop slows authorizations at peak | Medium | Ambassador keeps the same timeouts and breaker; latency checked against the 1.5-second timeout from step 2 |
+| The step slips into the spring campaign | Medium | Each step has a decision date; step 4 can wait after the campaign without harm, because steps 1 to 3 already meet the audit |
+
+# Communication {#sec-communication}
+
+| Audience | What they hear | When | Channel | Owner |
+| :--- | :--- | :--- | :--- | :--- |
+| Ordering and pricing teams | Freeze windows; what changes in the core's repository | One week before each step | Team channel and stand-up | Payment team lead |
+| Finance systems | Projection rebuild in step 3; reconciliation results | Before step 3; daily during steps 2 and 3 | Report | Payment team's software architect |
+| Customer support | That nothing changes for customers; who to call | Before step 2 | Support briefing | Head of engineering |
+| Security engineering and internal audit | Evidence for each control | At each decision date | Written note | Payment team's software architect |
+
+# Exit Plan {#sec-exit_plan}
+
+The decision record states the condition that would justify merging the services back [@pay-handbook-a5]: if the audit requirement is withdrawn and the two release cadences converge, the Payments service can return to the core as a module. The exit is cheap for the same reason the extraction is: the interface, the commands and the schema stay as they are.
+
+| Element | Content |
+| :--- | :--- |
+| Protected boundary | Payment's public interface, the three command contracts and the payment schema |
+| Reverse path | The same four steps in reverse order, using the core's module template |
+| Trigger | Audit requirement withdrawn, and release cadences of Payment and Ordering within one week of each other for two quarters |
+| Estimated effort | About the six weeks of this extraction |

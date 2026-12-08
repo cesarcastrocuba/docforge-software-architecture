@@ -1,0 +1,6 @@
+summary: "The case in a short decision-review deck, full and condensed."
+section: "A.5"
+shows:
+  - "A unit chart of the workloads moving step by step"
+  - "A target deployment view drawn from the migration plan's model"
+  - "A condensed one-sheet-per-part variant"

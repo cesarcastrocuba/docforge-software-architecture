@@ -50,3 +50,61 @@ sources:
     title: "Order service case: illustrative assumptions (cases/order-service/assumptions.yaml)"
     publisher: "DocForge software architecture examples"
     date: "2026-12-08"
+  - id: api-handbook-12-7
+    title: "Software Architecture Handbook, Section 12.7: Designing the Order API"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch12-api-design.qmd"
+  - id: api-handbook-14-7
+    title: "Software Architecture Handbook, Section 14.7: Event design for order confirmation"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch14-messaging-events.qmd"
+  - id: api-handbook-18-8
+    title: "Software Architecture Handbook, Section 18.8: Securing saved payment methods"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch18-secure-software-design.qmd"
+  - id: api-handbook-a3
+    title: "Software Architecture Handbook, Appendix A.3: Adding a feature, gift cards"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd"
+  - id: api-assumptions
+    title: "Order API case: illustrative assumptions (cases/order-api/assumptions.yaml)"
+    publisher: "DocForge software architecture examples"
+    date: "2026-12-08"
+  - id: pay-handbook-a5
+    title: "Software Architecture Handbook, Appendix A.5: Extracting Payment into a separate service"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd"
+  - id: pay-handbook-6-6
+    title: "Software Architecture Handbook, Section 6.6: Building the checkout's modular core"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch06-modularity.qmd"
+  - id: pay-handbook-10-8
+    title: "Software Architecture Handbook, Section 10.8: Data design for ordering and search"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch10-data-design.qmd"
+  - id: pay-handbook-11-3
+    title: "Software Architecture Handbook, Section 11.3: Service granularity drivers"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch11-decomposition.qmd"
+  - id: pay-handbook-11-5
+    title: "Software Architecture Handbook, Section 11.5: Incremental migration patterns"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch11-decomposition.qmd"
+  - id: pay-handbook-11-7
+    title: "Software Architecture Handbook, Section 11.7: Decomposing the checkout incrementally"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch11-decomposition.qmd"
+  - id: payment-assumptions
+    title: "Payment extraction case: illustrative assumptions (cases/payment-extraction/assumptions.yaml)"
+    publisher: "DocForge software architecture examples"
+    date: "2026-12-08"

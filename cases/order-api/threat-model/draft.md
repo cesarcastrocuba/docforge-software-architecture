@@ -1,0 +1,177 @@
+---
+title: "Threat Model: Saved Payment Methods"
+subtitle: "STRIDE per element for the saved-payment-method feature of the Order service"
+doc_type: "threat-model"
+system: "Order service: saved payment methods"
+version: "1.1.0"
+language: "en"
+date: "2026-12-08"
+diagram_style: "classic"
+data:
+  threats: "data/threats.csv"
+document_control:
+  version: "1.1.0"
+  status: "Reviewed"
+  owner: "Ordering team"
+  reviewers:
+    - "Security engineering"
+    - "Developer from the catalogue team"
+    - "Storefront team"
+  approvers:
+    - "Security engineering lead"
+  history:
+    - version: "1.0.0"
+      date: "2026-11-30"
+      author: "Ordering team"
+      changes: "Data-flow diagram of the change and eleven threats with mitigations as acceptance criteria"
+    - version: "1.1.0"
+      date: "2026-12-08"
+      author: "Ordering team"
+      changes: "Token-replay abuse case changed the removal design; ratings after the penetration test; residual owners"
+---
+
+# Scope and Assets {#sec-scope_and_assets}
+
+Customers asked to save payment methods for a faster checkout. A previous attempt in the old system had stored partial card data in the order database, logged provider responses in full and checked ownership only in the storefront; a penetration test found that any logged-in customer could list another customer's saved cards by changing an identifier [@api-handbook-18-8]. This model covers the new feature, built in the Payment module of the Order service, from the customer's browser to the provider and back.
+
+It is written for the ordering team, which owns the mitigations, and for security engineering, which approves the model. Each threat's mitigation entered the backlog as an acceptance criterion with an automated test, reviewed by a developer from another team [@api-handbook-18-8]. Likelihood and impact are illustrative ratings for the example [@api-assumptions].
+
+## Method {#sec-method}
+
+1. Draw the data flow of the change with its trust boundaries (@fig-dfd).
+2. Apply STRIDE per element: processes face all six categories; stores face tampering, repudiation, information disclosure and denial of service; external entities face spoofing and repudiation.
+3. Rate likelihood and impact on three levels; the risk level is their product.
+4. Write each mitigation as an acceptance criterion with a test, and the four abuse cases as stories with negative tests.
+5. Record the residual rating, its status and its owner, and verify with a penetration test before launch.
+
+## Assets {#sec-assets}
+
+| Asset | Classification | Why it matters |
+| :--- | :--- | :--- |
+| Provider tokens of saved methods | Confidential | Whoever can use a token with the merchant's credentials can charge the customer |
+| Display data: last four digits and expiry | Confidential (personal data) | Lets the customer choose a method; reveals what cards a person holds |
+| Audit log of add, use and removal | Internal, integrity-critical | The evidence when a customer disputes a charge |
+| Provider credentials | Secret | Allow the service to call the provider on the merchant's behalf |
+| Ownership of a method by a customer | Integrity-critical | The rule whose absence caused the earlier vulnerability |
+
+Card numbers are not an asset of the service. The provider's hosted fields collect the card number in the browser and return a token, so the card number never crosses into Harbourline's systems [@api-handbook-18-8]. That single design choice keeps the Payment module outside card-data storage obligations, and it is the most important control in this model.
+
+<!-- standards -->
+
+# Data-Flow Diagram {#sec-data_flow_diagram}
+
+@fig-dfd shows the feature's processes, stores and external entities. The browser talks to the web backend for frontend across the internet boundary; the backend for frontend calls the Payment module inside the service boundary; Payment calls the provider across the external boundary, and the provider calls back to a dedicated endpoint [@api-handbook-18-8].
+
+```diagram
+type: dataflow
+id: fig-dfd
+title: "Saved payment methods: data flow"
+orientation: landscape
+alt: "The customer's browser sends requests to the web backend for frontend, which calls the Payment module. Payment reads and writes the saved-method store, appends to the audit log and writes redacted logs and traces. Payment calls the payment provider; the provider calls back to the callback endpoint, which updates Payment. A support agent uses the support screen, which reads one customer's methods through Payment."
+elements:
+  - {id: browser, kind: external, label: "Customer browser", at: [0, 0]}
+  - {id: bff, kind: process, label: "1. Web backend for frontend", at: [0, 1]}
+  - {id: payment, kind: process, label: "2. Payment module", at: [0, 2]}
+  - {id: provider, kind: external, label: "Payment provider", at: [0, 3]}
+  - {id: support, kind: process, label: "4. Support screen", at: [2, 1]}
+  - {id: methods, kind: store, label: "D1 Saved methods", at: [2, 2]}
+  - {id: callback, kind: process, label: "3. Callback endpoint", at: [1, 3]}
+  - {id: agent, kind: external, label: "Support agent", at: [2, 0]}
+  - {id: audit, kind: store, label: "D2 Audit log", at: [1, 0]}
+  - {id: logs, kind: store, label: "D3 Logs and traces", at: [2, 3]}
+relations:
+  - {from: browser, to: bff, label: "add, list, remove, pay"}
+  - {from: bff, to: payment, label: "commands, token"}
+  - {from: payment, to: provider, label: "verify, delete token"}
+  - {from: provider, to: callback, label: "signed callback"}
+  - {from: callback, to: methods, label: "verified"}
+  - {from: payment, to: methods, label: "token, last four"}
+  - {from: payment, to: audit, label: "add, use, remove"}
+  - {from: callback, to: logs, label: "redacted"}
+  - {from: agent, to: support, label: "lookup"}
+  - {from: support, to: payment, label: "one customer"}
+```
+
+| Data store | Holds | Never holds |
+| :--- | :--- | :--- |
+| D1 Saved methods | Provider token, last four digits for display, expiry date, owner | Card number, security code |
+| D2 Audit log | Every add, use and removal with session and device | Tokens |
+| D3 Logs and traces | Operational events, redacted | Tokens, card data, e-mail addresses |
+
+# Trust Boundaries {#sec-trust_boundaries}
+
+- **Internet boundary**, between the browser and the backend for frontend: everything from the browser is untrusted. The customer's token stays server-side in the backend for frontend and is never exposed to the browser.
+- **Service boundary**, around the backend for frontend, the Payment module, the callback endpoint, the support screen and the three stores: inside it, components authenticate with service identities, and Payment accepts calls only from the backend for frontend, the Order API and the support screen.
+- **External boundary**, between Payment and the provider: outbound calls use the provider credentials from the secret store; inbound callbacks are untrusted until their signature, timestamp and replay window are verified.
+- **Support boundary**: support agents are staff, not customers, and reach saved methods only through the support role.
+
+# Threats {#sec-threats}
+
+The eleven threats were classified with STRIDE per element [@api-handbook-18-8]. Each is rated with three levels of likelihood and impact; the risk level is their product: 1 to 2 is low, 3 to 4 is medium and 6 to 9 is high.
+
+<!-- threat-table -->
+
+## Coverage per element {#sec-coverage}
+
+Every element of @fig-dfd was examined for each STRIDE category that applies to its kind. A dash means the category does not apply.
+
+| Element | S | T | R | I | D | E |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Customer browser (external) | Session at the backend for frontend | – | T-03 | – | – | – |
+| 1. Web backend for frontend | Customer session | T-08 | T-03 | Token kept server-side | Rate limits | Covered by T-02 |
+| 2. Payment module | T-07, T-09 | T-02, T-11 | T-03 | T-10 | T-05 | T-02 |
+| 3. Callback endpoint | T-01 | T-08 (shared parsing) | Callback identifiers logged | Covered by D3 (T-04) | Rate limit per source | No privileges beyond the update |
+| 4. Support screen | Staff sign-on | Read-only | Audited access | T-06 | – | T-06 |
+| D1 Saved methods | – | Only Payment writes | T-03 | Encrypted at rest; tokens only | Storage alerts | – |
+| D2 Audit log | – | Append-only store | Itself the evidence | No tokens | Storage alerts | – |
+| D3 Logs and traces | – | Append-only store | Access logged | T-04 | Sampling limits | – |
+| Payment provider (external) | Mutual authentication | – | Provider records | – | – | – |
+| Support agent (external) | Staff sign-on | – | Audited access | – | – | – |
+
+# Mitigations {#sec-mitigations}
+
+The design in Table 18.2 of the handbook groups the mitigations by concern [@api-handbook-18-8].
+
+| Concern | Mitigation | Threats | Owner |
+| :--- | :--- | :--- | :--- |
+| Domain design | Domain primitives for card tokens, customer identifiers and expiry dates; no raw strings cross a port | T-02, T-08 | Ordering team |
+| Input | Strict structured input; shared parsing configuration; signed, time-limited and verified provider callbacks | T-01, T-08 | Ordering team |
+| Authorization | Ownership check in every saved-method use case; deny by default; generated negative tests; separate support role | T-02, T-06, T-09 | Ordering team |
+| Data protection | No card data in the system; provider tokens only; redaction in logs and traces; delete the token at the provider on removal | T-04, T-07 | Ordering team |
+| Secrets | Provider credentials from the secret store through workload identity, rotated automatically | T-10 | Platform team |
+| Supply chain | Provider SDK pinned, scanned and covered by the SBOM; signed images | T-11 | Platform team |
+| Abuse limits | Verification attempts limited per customer | T-05 | Ordering team |
+| Verification | ASVS level 3 for Payment; requirement identifiers in tests; penetration test before launch | All | Security engineering |
+
+The four abuse cases in the backlog are: listing another customer's methods (AC-1), forging a verification callback (AC-2), replaying a removed method's token (AC-3) and exhausting verification attempts (AC-4). AC-3 changed the design: removing a saved method now deletes the token at the provider as well as locally [@api-handbook-18-8].
+
+# Residual Risk {#sec-residual_risk}
+
+The matrix places each threat by its residual likelihood and impact. An open mitigation keeps its rating until it closes.
+
+<!-- risk-matrix -->
+
+One residual risk remains medium:
+
+| Threat | Why it stays medium | Owner | Decision |
+| :--- | :--- | :--- | :--- |
+| T-11 compromised provider SDK | Pinning and scanning reduce but cannot remove the risk of a malicious release upstream; egress restriction is not yet enforced | Platform team | Open; egress restriction to the provider before launch, checked by the readiness review |
+
+# Assumptions and Out of Scope {#sec-assumptions}
+
+- The provider's hosted fields collect the card number and return a token; the browser never sends card data to Harbourline [@api-handbook-18-8].
+- The provider signs callbacks and keeps tokens until the merchant deletes them.
+- The customer's login and session management at the backend for frontend are out of scope; this model trusts the session the backend for frontend validates.
+- The provider's own security, card-data obligations and dispute process are out of scope; they are governed by the acquiring contract.
+- Insider threats from database administrators are mitigated by encryption at rest and logged sessions, not modelled in detail.
+
+## Alternatives rejected {#sec-alternatives}
+
+| Alternative | Why it was attractive | Why it was rejected |
+| :--- | :--- | :--- |
+| Encrypted card numbers in Harbourline's own vault | Switch provider without asking customers to re-enter cards | Brings the whole Payment component into card-data obligations: audits, segmentation and key management far beyond the benefit [@api-handbook-18-8] |
+| Browser calls the provider and Payment directly | One hop fewer | Exposes the customer's token in the browser and spreads authorization across clients, the condition that caused the earlier vulnerability |
+
+# Validation {#sec-validation}
+
+The pipeline runs the generated access-control suite, static analysis and dependency scanning on every change. A penetration test before launch, which specifically targeted the previous vulnerability, found no way to access another customer's saved methods; it reported two low-severity findings in response headers, fixed before release [@api-handbook-18-8]. The model has since been updated twice for new provider features without design changes, and it is reviewed again when a new element joins the diagram, the provider's callback contract changes or a security incident touches the feature.

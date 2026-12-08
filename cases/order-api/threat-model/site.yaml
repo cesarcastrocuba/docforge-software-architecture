@@ -1,0 +1,6 @@
+summary: "STRIDE per element for saved payment methods, the feature that once leaked other customers' cards."
+section: "18.8"
+shows:
+  - "A data-flow diagram with four trust boundaries"
+  - "Eleven threats, a coverage table per element and a risk matrix generated from a CSV file"
+  - "Abuse cases that changed the design, and the alternatives rejected"

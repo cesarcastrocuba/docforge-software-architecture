@@ -1,0 +1,6 @@
+summary: "Order events and payment commands as an interface specification with its AsyncAPI 3.0 contract."
+section: "14.7"
+shows:
+  - "A message table generated from the AsyncAPI contract"
+  - "A data-flow diagram of the outbox, topic and queue, and a duplicate delivery as a sequence"
+  - "Envelope, event-carried state, idempotent consumers and replay"

@@ -1,0 +1,142 @@
+asyncapi: 3.0.0
+info:
+  title: ORDER-EVENTS-v1
+  version: 1.1.0
+  description: |
+    Integration events of the Order service and the payment commands of its
+    saga. Events use event-carried state transfer; schemas are registered with
+    full compatibility and checked in the producer's build. Delivery is at least
+    once: every consumer de-duplicates by eventId.
+defaultContentType: application/json
+servers:
+  production:
+    host: broker.harbourline.example
+    protocol: kafka
+    description: Platform broker (illustrative)
+channels:
+  orderEvents:
+    address: orders.order-events.v1
+    description: Order lifecycle events, keyed by orderId, 24 partitions, 30-day retention
+    messages:
+      OrderAccepted: {$ref: "#/components/messages/OrderAccepted"}
+      OrderConfirmed: {$ref: "#/components/messages/OrderConfirmed"}
+      OrderRejected: {$ref: "#/components/messages/OrderRejected"}
+      OrderCancelled: {$ref: "#/components/messages/OrderCancelled"}
+  paymentCommands:
+    address: payment.commands.v1
+    description: Commands from the order saga to Payment, on a queue
+    messages:
+      AuthorizePayment: {$ref: "#/components/messages/AuthorizePayment"}
+      VoidAuthorization: {$ref: "#/components/messages/VoidAuthorization"}
+operations:
+  publishOrderEvents:
+    action: send
+    channel: {$ref: "#/channels/orderEvents"}
+    summary: Ordering publishes order events through its transactional outbox
+    messages:
+      - $ref: "#/channels/orderEvents/messages/OrderAccepted"
+      - $ref: "#/channels/orderEvents/messages/OrderConfirmed"
+      - $ref: "#/channels/orderEvents/messages/OrderRejected"
+      - $ref: "#/channels/orderEvents/messages/OrderCancelled"
+  sendPaymentCommands:
+    action: send
+    channel: {$ref: "#/channels/paymentCommands"}
+    summary: The order saga asks Payment to authorize or void
+    messages:
+      - $ref: "#/channels/paymentCommands/messages/AuthorizePayment"
+      - $ref: "#/channels/paymentCommands/messages/VoidAuthorization"
+components:
+  messages:
+    OrderAccepted:
+      name: OrderAccepted
+      headers: {$ref: "#/components/schemas/Envelope"}
+      payload: {$ref: "#/components/schemas/OrderState"}
+    OrderConfirmed:
+      name: OrderConfirmed
+      headers: {$ref: "#/components/schemas/Envelope"}
+      payload:
+        allOf:
+          - $ref: "#/components/schemas/OrderState"
+          - type: object
+            properties:
+              confirmedAt: {type: string, format: date-time}
+              paymentMethods:
+                type: array
+                description: Added in 1.1.0 (gift cards); method kinds only, no payment details
+                items: {type: string, enum: [card, gift_card]}
+    OrderRejected:
+      name: OrderRejected
+      headers: {$ref: "#/components/schemas/Envelope"}
+      payload:
+        type: object
+        required: [orderId, reason]
+        properties:
+          orderId: {type: string}
+          reason: {type: string, enum: [out_of_stock, payment_declined]}
+    OrderCancelled:
+      name: OrderCancelled
+      headers: {$ref: "#/components/schemas/Envelope"}
+      payload:
+        type: object
+        required: [orderId, requestedAt]
+        properties:
+          orderId: {type: string}
+          requestedAt: {type: string, format: date-time}
+    AuthorizePayment:
+      name: AuthorizePayment
+      headers: {$ref: "#/components/schemas/Envelope"}
+      payload:
+        type: object
+        required: [orderId, paymentAttemptId, amount]
+        properties:
+          orderId: {type: string}
+          paymentAttemptId: {type: string}
+          amount: {$ref: "#/components/schemas/Money"}
+          paymentMethodToken: {type: string}
+    VoidAuthorization:
+      name: VoidAuthorization
+      headers: {$ref: "#/components/schemas/Envelope"}
+      payload:
+        type: object
+        required: [orderId, paymentAttemptId]
+        properties:
+          orderId: {type: string}
+          paymentAttemptId: {type: string}
+  schemas:
+    Envelope:
+      type: object
+      required: [eventId, type, schemaVersion, occurredAt, orderId, correlationId]
+      properties:
+        eventId: {type: string, description: Used by inboxes for de-duplication}
+        type: {type: string}
+        schemaVersion: {type: string}
+        occurredAt: {type: string, format: date-time}
+        orderId: {type: string, description: Also the partition key}
+        correlationId: {type: string}
+        causationId: {type: string}
+        traceparent: {type: string}
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: {type: integer}
+        currency: {type: string}
+    OrderState:
+      type: object
+      required: [orderId, orderNumber, customerRef, lines, total, deliveryAddress]
+      properties:
+        orderId: {type: string}
+        orderNumber: {type: string}
+        customerRef: {type: string, description: A reference, never the e-mail address}
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              sku: {type: string}
+              quantity: {type: integer}
+              unitPrice: {$ref: "#/components/schemas/Money"}
+              lineTotal: {$ref: "#/components/schemas/Money"}
+        total: {$ref: "#/components/schemas/Money"}
+        tax: {$ref: "#/components/schemas/Money"}
+        deliveryAddress: {type: object}

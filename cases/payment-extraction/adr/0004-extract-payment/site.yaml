@@ -1,0 +1,6 @@
+summary: "Why Payment leaves the core when two of the modular monolith's triggers are met."
+section: "A.5"
+shows:
+  - "A decision in MADR 4.0.0 that reopens an earlier record through its own triggers"
+  - "Three options compared against an audit's controls and the teams' release rhythm"
+  - "A merge-back condition as the review trigger"
