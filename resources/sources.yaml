@@ -1,0 +1,17 @@
+# Sources the example documents cite with [@id]. One registry for the repository,
+# with ids prefixed by case.
+sources:
+  - id: swa-handbook
+    title: "Software Architecture Handbook (release v1.0.0)"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/tree/v1.0.0"
+  - id: swa-handbook-a7
+    title: "Software Architecture Handbook, Appendix A.7: Reference figures and case index"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd"
+    facts:
+      - "500 order submissions per second; about 100 on an ordinary day"
+      - "p99 within 2 seconds at the design peak"
+      - "3 seconds per order request; 1.5 seconds per authorization call"
