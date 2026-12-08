@@ -1,0 +1,165 @@
+---
+title: Two years of evolution
+summary: Keep the Order service changeable two years after the rebuild, when lead time has tripled, debt has piled up and a convention broke in production, by turning the architecture's rules into checks and steering the next nine months by evidence.
+source:
+  title: Software Architecture Handbook (release v1.0.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch23-evolving-architecture.qmd
+  section: "23.6"
+---
+# Two years of evolution
+
+This is the brief the head of engineering gives the architecture forum two
+years after the rebuild of the checkout. Requirements marked *(handbook)* come
+from the source sections named in the provenance; figures marked *(assumed)*
+are illustrative and listed in `assumptions.yaml`.
+
+The earlier cases designed, extended, split, stressed and reviewed the Order
+service. This one asks how it stays that way.
+
+## 1. Client and background
+
+Harbourline Outfitters' checkout is built by five stream-aligned teams, a
+pricing team and a platform team, organized around the checkout's bounded
+contexts *(handbook)*. Decisions follow an advice process with decision
+records and a fortnightly architecture forum *(handbook)*. The Order service
+deploys daily with trunk-based development and automatic canaries *(handbook)*.
+
+## 2. Business context and drivers
+
+- **New business.** Gift orders, marketplace sellers and a second payment
+  provider for two markets with poor acceptance rates *(handbook)*.
+- **Slowing delivery.** Lead time has crept up from one day to three
+  *(handbook)*.
+- **An incident.** In November, a consumer written before the inbox
+  convention sent about two thousand customers two or three confirmation
+  emails after broker maintenance *(handbook)*.
+
+## 3. Current state
+
+| Area | Today |
+| --- | --- |
+| Lead time | Three days, up from one *(handbook)* |
+| Debt | Forty items, nine high-interest *(handbook)* |
+| Returns | Legacy code, top of the hotspot report *(handbook)* |
+| Retirements | Internal HTTP client and order events version 1 overdue *(handbook)* |
+| Conventions | Inbox, ownership and contract rules partly in documents only |
+| Components | Each new one copied from an existing one |
+
+## 4. The problem
+
+The architecture's rules exist, but some live only in documents, and each new
+component copies whichever existing one its author knew. Meanwhile the
+business needs three significant changes on the same core. The question is
+how to deliver them without a rewrite and without the next incident.
+
+The head of engineering's question: *what keeps the checkout changeable for
+the next two years, and what do we do in the next nine months?*
+
+## 5. Objectives and success measures
+
+| Objective | Measure | Target |
+| --- | --- | --- |
+| Delivery restored | Lead time | About one day *(handbook)* |
+| Debt under control | High-interest items older than a quarter | None *(handbook)* |
+| Rules enforced | Principles with a fitness function | All *(assumed)* |
+| No repeat of the incident | Consumers without the double-delivery fixture | None |
+| New business delivered | Gift orders and marketplace sellers without a rewrite | Yes *(handbook)* |
+
+## 6. Scope
+
+**In scope**
+
+- Learning from the November incident.
+- Principles for the checkout codebase and how each is checked.
+- A reference architecture for new components.
+- The evolution roadmap for the next nine months.
+
+**Out of scope**
+
+- Team structure, already redesigned *(handbook)*.
+- The storefront client's architecture.
+
+## 7. Stakeholders
+
+| Role | Interest | Decision rights |
+| --- | --- | --- |
+| Head of engineering (sponsor) | Lead time back; no repeat incidents | Approves the principles and the roadmap (A) |
+| Architecture forum | Rules that teams can check themselves | Writes the principles and the reference architecture (R) |
+| Ordering team's software architect | The evolution of the core | Writes the roadmap (R) |
+| Platform team | The template and the fitness functions | Consulted; builds them (C) |
+| Product leadership | Marketplace returns and gift orders | Agrees the capacity (C) |
+
+## 8. Requirements
+
+**Architecturally significant quality requirements, ranked**
+
+| Rank | Quality | Requirement | Source |
+| --- | --- | --- | --- |
+| 1 | Modifiability | Lead time back to about one day | Handbook 23.6 |
+| 2 | Reliability | Every consumer has a single effect per message | Handbook A.4, 14.6 |
+| 3 | Maintainability | Architecture rules checked in every build | Handbook 3.7, 6.3 |
+| 4 | Deployability | Every component on the same pipeline template | Handbook 21.6 |
+
+## 9. Constraints
+
+- No rewrite of returns: marketplace sellers are waiting *(handbook)*.
+- Fifteen percent of each iteration for debt *(handbook)*.
+- Technology neutrality: the handbook names no products *(handbook)*.
+
+## 10. Assumptions and open questions
+
+Every assumption is listed in `assumptions.yaml`. Open questions:
+
+1. Should automatic failover between payment providers follow routing by
+   market?
+2. When should the debt register itself be reviewed for items nobody pays?
+
+## 11. What is asked of the forum
+
+| Deliverable | Audience | Decision it supports |
+| --- | --- | --- |
+| Postmortem of the duplicate-notifications incident | All teams | What changes so it cannot recur |
+| Architecture principles with fitness functions | All teams | The rules every change is checked against |
+| Reference architecture for a checkout component | New components and their reviewers | The shape to start from |
+| Evolution roadmap | Head of engineering, product leadership | What the next nine months deliver |
+| Forum deck | Head of engineering, team leads | Endorse the three |
+
+## How the documents answer the brief
+
+1. **An incident turned into a rule.** The postmortem finds a convention no
+   build checked; the principles add "every consumer is idempotent" with a
+   fitness function.
+2. **A template, not copies.** The reference architecture names eight building
+   blocks with a conformance check each.
+3. **Evolution by evidence.** The roadmap starts with guardrails and invests
+   where the hotspot report and lead time point.
+
+## Trade-offs accepted
+
+- Fifteen percent of each iteration goes to debt, not features.
+- Notification may lose one email in a crash; it never sends two.
+- Returns is replaced rule by rule, which takes longer than a rewrite would
+  claim.
+
+## Views
+
+| View | Diagram | Where |
+| --- | --- | --- |
+| Investment by capability | Capability map | Roadmap, deck |
+| Component template | Component diagram | Reference architecture |
+| Runtime | Deployment in the cloud style | Reference architecture |
+
+## Tech stack of the design
+
+| Concern | Choice in the illustration | Decided in |
+| --- | --- | --- |
+| Messaging | Outbox with change data capture; inbox per consumer *(handbook)* | Reference architecture |
+| Telemetry | Open-standard instrumentation and collector *(handbook)* | Reference architecture |
+| Checks | Architecture tests, contract diffs, schema compatibility, double-delivery fixture *(handbook)* | Principles |
+
+## Provenance
+
+Derived from Sections 23.6, 24.6, 21.6, 22.6, 14.6, 6.3 and 3.7 and Appendix
+A.4 of the *Software Architecture Handbook* by Franz César Castro Cuba,
+release v1.0.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
+every figure marked *(assumed)* are fictitious.

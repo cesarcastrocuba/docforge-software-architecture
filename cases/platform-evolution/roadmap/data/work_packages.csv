@@ -1,0 +1,12 @@
+id,name,plateau,start,end,depends_on,owner
+WP-01,Fitness functions for dependencies and latency budgets,P1 Guardrails,2027-Q1,2027-Q1,,Platform team
+WP-02,Fitness functions for synchronous calls and event compatibility,P1 Guardrails,2027-Q1,2027-Q1,WP-01,Platform team
+WP-03,Debt register classified by kind and interest; nine high-interest items ranked,P1 Guardrails,2027-Q1,2027-Q1,,Ordering team's software architect
+WP-04,Second payment provider behind the payment port with routing by market,P2 Providers and pricing,2027-Q1,2027-Q2,WP-02,Payment team
+WP-05,Pricing port by branch by abstraction; old interface removed,P2 Providers and pricing,2027-Q1,2027-Q2,WP-01,Pricing team
+WP-06,Broker choice spiked before commitment,P2 Providers and pricing,2027-Q2,2027-Q2,,Platform team
+WP-07,Characterization tests over the returns module,P3 Returns and retirements,2027-Q2,2027-Q2,WP-03,Fulfilment team
+WP-08,Returns rules replaced incrementally behind flags with a parallel run,P3 Returns and retirements,2027-Q2,2027-Q3,WP-07,Fulfilment team
+WP-09,Central migration off the internal HTTP client,P3 Returns and retirements,2027-Q2,2027-Q2,WP-02,Platform team
+WP-10,Sunset of order events version 1,P3 Returns and retirements,2027-Q2,2027-Q3,WP-02,Ordering team
+WP-11,Gift orders and marketplace sellers on the evolved core,P4 Target,2027-Q3,2027-Q3,WP-04;WP-05;WP-08,Ordering team

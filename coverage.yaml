@@ -1,9 +1,12 @@
-# Items a later batch of cases will cover. Remove an item when its case lands:
+# Items no case on this site covers. Remove an item when a case covers it:
 # `docforge site coverage .` fails while a covered item stays listed.
+# The document types left here work at enterprise or portfolio level (vision,
+# capability map, application portfolio, contracts, cost over years, continuity
+# across a business); the solutions and enterprise architecture example sites
+# cover them. The cloud icon packs stay pending because the handbook is vendor
+# neutral; the deployment views here use the Kubernetes pack only.
 pending:
-  document_types: [arch-vision, principles, capability-map, app-portfolio, reference-arch, tco, bcdr, roadmap, arch-contract, postmortem]
-  diagram_types: [capability-map]
-  styles: [cloud]
+  document_types: [arch-vision, capability-map, app-portfolio, tco, bcdr, arch-contract]
   icon_packs: [aws, azure, gcp]
 
 # Documents the cases will add when DocForge ships the software-architecture
@@ -26,3 +29,7 @@ planned:
     type: context-map diagram, in a domain-model document
     status: waiting for DocForge (docforge pull request 30)
     content: "Payment's relationships after the extraction: customer-supplier with Ordering through the command contracts, conformist to the provider behind an anti-corruption layer (handbook 8.7, A.5)"
+  - document: cases/platform-evolution/tech-debt-register
+    type: tech-debt-register
+    status: waiting for DocForge (a later batch of the software-architecture types)
+    content: "The forty items of the debt register with kind, cause, interest and owner, and the nine high-interest ones ranked (handbook 23.6)"

@@ -1,0 +1,7 @@
+id,action,type,priority,owner,due,status,ticket
+AI-01,"Record the message identifier with the notification in one transaction, before the send, and ignore a repeated identifier",prevent,p0,Notification owner,2026-11-17,done,ORD-412
+AI-02,Give the sending-volume warning an owner and a runbook and make it a page,detect,p0,Notification owner,2026-11-21,done,ORD-413
+AI-03,Run a shared fixture in every consumer's build that delivers each message twice and asserts a single effect,prevent,p0,Platform team lead,2026-12-05,done,PLT-207
+AI-04,Add every consumer is idempotent to the design review checklist and to the service template,process,p1,Architecture forum,2026-12-12,done,ARCH-31
+AI-05,Audit consumers written before the inbox convention and add an inbox where missing,prevent,p1,Platform team lead,2027-01-31,open,PLT-208
+AI-06,Run a consumer rebalance in the pre-production game day after each broker maintenance plan change,detect,p2,Platform team lead,2027-02-28,open,PLT-209

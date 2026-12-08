@@ -1,0 +1,6 @@
+summary: "Duplicate confirmation emails after broker maintenance, and the convention no build had checked."
+section: "A.4"
+shows:
+  - "Timeline, metrics and action items generated from CSV files"
+  - "Five whys from the emails to an unchecked design convention"
+  - "A fix with a recorded trade-off: at most one lost email, never a duplicate"

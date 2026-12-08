@@ -1,0 +1,6 @@
+summary: "Six principles for the checkout codebase, each with a review question and a fitness function."
+section: "24.6"
+shows:
+  - "Principles in the TOGAF template, generated from a data file"
+  - "A fitness function per principle, and real failing examples from earlier cases"
+  - "Waivers with expiry dates and owners"

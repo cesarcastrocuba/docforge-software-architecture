@@ -166,3 +166,47 @@ sources:
     title: "Saved carts case: illustrative assumptions (cases/saved-carts/assumptions.yaml)"
     publisher: "DocForge software architecture examples"
     date: "2026-12-08"
+  - id: evo-handbook-a4
+    title: "Software Architecture Handbook, Appendix A.4: Responding to an incident, duplicate notifications"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd"
+  - id: evo-handbook-14-6
+    title: "Software Architecture Handbook, Section 14.6: Delivery semantics, ordering and idempotent consumers"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch14-messaging-events.qmd"
+  - id: evo-handbook-3-7
+    title: "Software Architecture Handbook, Section 3.7: Fitness functions in the codebase"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch03-quality-attribute-tactics.qmd"
+  - id: evo-handbook-6-3
+    title: "Software Architecture Handbook, Section 6.3: Enforcing boundaries"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch06-modularity.qmd"
+  - id: evo-handbook-21-6
+    title: "Software Architecture Handbook, Section 21.6: From monthly releases to daily deployment"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch21-designing-for-deployment.qmd"
+  - id: evo-handbook-22-6
+    title: "Software Architecture Handbook, Section 22.6: Living documentation for the checkout"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch22-architecture-as-code.qmd"
+  - id: evo-handbook-23-6
+    title: "Software Architecture Handbook, Section 23.6: Two years of evolving the Order service"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch23-evolving-architecture.qmd"
+  - id: evo-handbook-24-6
+    title: "Software Architecture Handbook, Section 24.6: Reorganizing around the checkout's contexts"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch24-socio-technical-architecture.qmd"
+  - id: evo-assumptions
+    title: "Platform evolution case: illustrative assumptions (cases/platform-evolution/assumptions.yaml)"
+    publisher: "DocForge software architecture examples"
+    date: "2026-12-08"

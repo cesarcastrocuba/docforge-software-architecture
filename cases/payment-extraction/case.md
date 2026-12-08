@@ -24,8 +24,8 @@ Harbourline Outfitters, the online outdoor retailer of the earlier cases, runs
 its checkout on the Order service core: Cart and Pricing, Ordering, Payment and
 Customer in one deployment, with Catalogue as a separate service *(handbook)*.
 The teams have grown from two teams of four to five stream-aligned teams, a
-pricing team and a platform team; one of the stream-aligned teams owns Payment
-*(handbook)*.
+pricing team and a platform team; a payment team of five forms around Payment
+for its extraction *(handbook)*.
 
 Payment was built to be extracted. It has its own schema, its own transaction
 boundary and an interface that only the orchestrator in Ordering calls, through
