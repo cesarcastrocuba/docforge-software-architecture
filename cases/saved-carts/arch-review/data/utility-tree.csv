@@ -1,0 +1,5 @@
+id,attribute,refinement,scenario,importance,difficulty
+UT-01,Maintainability,Data ownership,A change to cart storage touches only the Cart and Pricing module,H,L
+UT-02,Reliability,Offline merge,Two devices edit the cart while one is offline; no added item is lost and the result follows a stated rule,H,M
+UT-03,Performance Efficiency,Synchronization delay,A change on one device is visible on another within five seconds at p95,M,M
+UT-04,Functional Suitability,Current prices,A cart saved for a week is priced at checkout with current prices,H,L

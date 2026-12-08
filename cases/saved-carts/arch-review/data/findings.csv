@@ -1,0 +1,9 @@
+id,title,severity,quality_attribute,status,owner,due,recommendation,scenario
+AR-01,Cart data placed in the ordering schema,high,Maintainability,closed,Storefront team,2026-12-08,Keep cart state in the Cart and Pricing module's schema,UT-01
+AR-02,Mobile backend reads the table directly,high,Maintainability,closed,Mobile team,2026-12-08,Call the cart interface through the mobile backend for frontend,UT-01
+AR-03,No conflict rule when two devices edit the cart offline,high,Reliability,closed,Storefront team,2026-12-08,"State the rule in the design: merge added lines, last writer wins per line",UT-02
+AR-04,No measure for synchronization delay,medium,Performance Efficiency,closed,Storefront team,2026-12-08,Target a change visible on another device within five seconds at p95,UT-03
+AR-05,Prices stored in the synchronized cart,medium,Functional Suitability,closed,Pricing team,2026-12-08,Store product and quantity only; price at checkout through Pricing,UT-04
+AR-06,No decision record,low,Maintainability,closed,Storefront team,2026-12-11,Add a decision record with the rejected browser-only option,
+AR-07,Device clocks decide conflicts,medium,Reliability,mitigated,Storefront team,2026-12-18,Replace client timestamps more than five minutes off the server's time with the arrival time,UT-02
+AR-08,Abandoned saved carts kept indefinitely,low,Security,open,Storefront team,2027-01-15,Delete carts untouched for 90 days and state it in the privacy notice,

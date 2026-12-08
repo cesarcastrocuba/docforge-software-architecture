@@ -1,7 +1,7 @@
 # Items a later batch of cases will cover. Remove an item when its case lands:
 # `docforge site coverage .` fails while a covered item stays listed.
 pending:
-  document_types: [arch-vision, principles, capability-map, app-portfolio, reference-arch, rfc, tco, bcdr, roadmap, arch-review, arch-contract, postmortem]
+  document_types: [arch-vision, principles, capability-map, app-portfolio, reference-arch, tco, bcdr, roadmap, arch-contract, postmortem]
   diagram_types: [capability-map]
   styles: [cloud]
   icon_packs: [aws, azure, gcp]

@@ -1,0 +1,30 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# owner's approval (status: proposed -> approved). Handbook figures are not listed:
+# the documents cite the section they come from.
+case: saved-carts
+assumptions:
+  - id: client-profile
+    value: "Harbourline Outfitters, as in the Order service case"
+    used_in: [case, deck]
+    why: "Keeps one company across the cases and the solutions architecture examples."
+    status: proposed
+  - id: document-dates
+    value: "RFC 0007 created 2026-12-01 and accepted 2026-12-11; review 2026-12-03, second reading 2026-12-10"
+    used_in: [rfc, arch-review, adr, deck]
+    why: "The handbook does not date the review."
+    status: proposed
+  - id: lost-carts
+    value: "part of what customers choose on one device is never bought because the other device's cart is empty"
+    used_in: [rfc]
+    why: "The handbook gives the proposal, not the business evidence behind it."
+    status: proposed
+  - id: design-details
+    value: "operation names, the larger-quantity rule for the same product, the five-minute clock correction, at most one push per cart every ten seconds, cart read p95 within 150 ms, 90-day retention of abandoned carts, rollout to 10% of customers"
+    used_in: [rfc, adr, arch-review, deck]
+    why: "The handbook states the rule (merge added lines, last writer wins per line), not these details."
+    status: proposed
+  - id: extra-findings
+    value: "findings AR-07 (device clocks) and AR-08 (retention) from a second reading"
+    used_in: [arch-review]
+    why: "The handbook lists six findings; the two added ones illustrate a second reading."
+    status: proposed

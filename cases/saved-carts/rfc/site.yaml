@@ -1,0 +1,6 @@
+summary: "Saved carts across web and mobile, revised after a design review found three Major issues."
+section: "A.6"
+shows:
+  - "A component diagram that keeps the cart behind its module interface"
+  - "A sequence diagram of an offline edit merged with an online one"
+  - "A stated conflict rule, measures, and the changes made after review"

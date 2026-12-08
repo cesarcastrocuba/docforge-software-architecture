@@ -137,3 +137,32 @@ sources:
     title: "Annual sale case: illustrative assumptions (cases/annual-sale/assumptions.yaml)"
     publisher: "DocForge software architecture examples"
     date: "2026-12-08"
+  - id: carts-handbook-a6
+    title: "Software Architecture Handbook, Appendix A.6: Reviewing a design proposal, saved carts across devices"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd"
+  - id: carts-handbook-e
+    title: "Software Architecture Handbook, Appendix E: Software design review checklist"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-e-design-review-checklist.qmd"
+  - id: carts-handbook-13-6
+    title: "Software Architecture Handbook, Section 13.6: Offline, mobile and cross-platform clients"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch13-front-end-architecture.qmd"
+  - id: carts-handbook-13-8
+    title: "Software Architecture Handbook, Section 13.8: Rebuilding the storefront client"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch13-front-end-architecture.qmd"
+  - id: carts-handbook-6-4
+    title: "Software Architecture Handbook, Section 6.4: Communication and data between modules"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch06-modularity.qmd"
+  - id: carts-assumptions
+    title: "Saved carts case: illustrative assumptions (cases/saved-carts/assumptions.yaml)"
+    publisher: "DocForge software architecture examples"
+    date: "2026-12-08"

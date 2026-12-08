@@ -1,0 +1,6 @@
+summary: "A one-hour design review that found three Major issues before any code was written."
+section: "A.6"
+shows:
+  - "The design as first proposed, with the rejected relations"
+  - "Findings and a utility tree generated from CSV files"
+  - "Checklist findings mapped to severities, with the resolution in version 2"
