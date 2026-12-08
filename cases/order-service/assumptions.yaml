@@ -1,0 +1,45 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# owner's approval (status: proposed -> approved). Handbook figures are not listed:
+# the documents cite the section they come from.
+case: order-service
+assumptions:
+  - id: client-profile
+    value: "Harbourline Outfitters: online outdoor retailer in six European markets, adding three; rebuilding its checkout to replace a hosted commerce suite"
+    used_in: [case, sad, deck]
+    why: "The handbook's checkout has no named client; the solutions architecture examples call it Harbourline, and this case keeps the name so the two repositories describe one company."
+    status: proposed
+  - id: prototype-state
+    value: "prototype with layer packages, order status set in five places, a forty-minute flaky end-to-end suite and a warehouse that polls the orders table"
+    used_in: [case, sad]
+    why: "The handbook says the team inherits a working prototype and a one-slide description; the current-state details make the problem concrete."
+    status: proposed
+  - id: second-provider
+    value: "a second payment provider expected within two years"
+    used_in: [case, sad]
+    why: "Makes the modifiability scenario (a new provider changes one adapter) a business need, not an abstract one."
+    status: proposed
+  - id: illustrative-stack
+    value: "Kubernetes for the deployable units, PostgreSQL for the core's database, a broker with at-least-once delivery and change data capture for the outbox"
+    used_in: [case, sad, lld]
+    why: "The handbook names no products; a deployment view needs some, and each one sits behind a port or a platform boundary."
+    status: proposed
+  - id: document-dates
+    value: "dates and versions in document control"
+    used_in: [sad, adr, lld, deck]
+    why: "The handbook gives no dates; the examples use 2026-12 dates."
+    status: proposed
+  - id: replicas-and-pools
+    value: "API and consumer deployments of 4 to 12 replicas each; a database pool of 20 connections per API replica and 10 per consumer replica"
+    used_in: [sad]
+    why: "The handbook says the pool was set from the capacity model, not its size; these values show what the deployment view records."
+    status: proposed
+  - id: risk-owners
+    value: "owner, likelihood and impact of each risk in the SAD"
+    used_in: [sad]
+    why: "The handbook names the risks; the ratings are a judgement for the example."
+    status: proposed
+  - id: inbox-retention
+    value: "inbox entries kept 14 days, twice a 7-day broker redelivery window"
+    used_in: [sad, lld]
+    why: "The handbook says inbox entries are kept for twice the redelivery window, not the window itself."
+    status: proposed

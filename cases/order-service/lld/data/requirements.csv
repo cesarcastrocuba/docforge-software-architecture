@@ -1,0 +1,10 @@
+id,requirement,design_element,test
+R-01,"An order's lines cannot change after acceptance.","Order.lines is read-only after ACCEPTED; no method adds or removes lines","UT-ORD-01: changing lines of an accepted order fails with LinesLocked"
+R-02,"Only one payment attempt may be in progress at a time.","Order.startPaymentAttempt checks that no attempt is PENDING","UT-ORD-02: second attempt while one is pending fails with AttemptInProgress"
+R-03,"The sum of successful authorizations equals the order total before confirmation.","Order.confirmPayment compares the authorized sum with the total","UT-ORD-03: confirmation with a partial authorization fails; with the full sum succeeds"
+R-04,"A confirmed order may be cancelled only before shipment.","Order.cancel checks shippedAt is empty; compares business times","UT-ORD-04: cancellation after shipment fails; a delayed cancellation requested before shipment succeeds"
+R-05,"A rejected order cannot be confirmed.","State machine: REJECTED is terminal","UT-ORD-05: confirmPayment on a rejected order fails with IllegalTransition"
+R-06,"A repeated callback for the same payment_attempt_id changes nothing.","PaymentAttempt keeps its recorded outcome; recordOutcome is idempotent","UT-ORD-06: second identical outcome is a no-operation and records no event"
+R-07,"Concurrent commands on one order never both succeed.","Version column checked on save; the use case reloads and re-runs once","IT-ORD-07: concurrent callback and cancellation; exactly one wins"
+R-08,"Every state change publishes exactly one integration event.","Domain events collected by the aggregate and written to the outbox in the same transaction","IT-ORD-08: crash after commit; the event is published once after restart"
+R-09,"Provider decline codes never reach the Order aggregate.","Payment's anti-corruption layer maps provider codes to four domain outcomes","CT-PAY-09: every provider code in the fixture maps to one of the four outcomes"

@@ -1,0 +1,5 @@
+summary: "Why order placement is an orchestrated saga after the acknowledgment."
+section: "15.7"
+shows:
+  - "A decision in MADR 4.0.0 with four considered options"
+  - "Operated processes and fault-injection tests as its confirmation"
