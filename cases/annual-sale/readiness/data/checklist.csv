@@ -1,0 +1,23 @@
+id,pillar,question,status,risk,evidence,owner,due
+OE-01,operational-excellence,"Does one dashboard show placement rate, p99 per budgeted component, pool usage, broker lag and the reconciliation backlog?",met,high,Sale dashboard reviewed in the game day,Platform team,
+OE-02,operational-excellence,Does every alert on order placement fire on a symptom and link to a runbook?,met,high,Burn-rate and freshness alerts; runbook link checked for each,Ordering team,
+OE-03,operational-excellence,Were three unannounced faults detected and diagnosed within twenty minutes in the game day?,met,high,"Game-day report: slow Pricing rule, stalled broker partition, exhausted pool",Ordering team,
+OE-04,operational-excellence,"Is each degradation switch rehearsed, with the person who may use it named in the runbook?",partial,high,Recommendations switch and history limits rehearsed in the stress test; the named approver for the history limits is missing,Storefront team,2026-12-22
+OE-05,operational-excellence,Is the sale-day rota staffed with an incident commander and a person per team?,partial,medium,Rota drafted; pricing team's second person not yet named,Head of engineering,2026-12-29
+OE-06,operational-excellence,Are deployments frozen from two days before the sale to the day after?,met,medium,Freeze in the release calendar; exception process documented,Platform team,
+SE-01,security,Do the protected diagnostics (profiles and pool inspection) require on-call credentials and record every use?,met,high,Access test and audit log entries from the game day,Security engineering,
+SE-02,security,Do redaction tests keep personal and payment data out of wide events and traces?,met,high,Redaction tests in every build,Ordering team,
+SE-03,security,Are rate limits and bot protection set for the sale's expected traffic?,partial,medium,Limits set for 1.5 times last year's traffic; not yet raised for the sale target,Storefront team,2026-12-29
+RE-01,reliability,Does order placement keep its acknowledgment objective while the payment provider slows down?,met,high,Fault injection: provider answers slower than the 1.5 s timeout for 15 minutes; orders held in PAYMENT_PENDING and resolved after recovery,Ordering team,
+RE-02,reliability,Does history shedding start at the designed threshold without affecting placement?,met,high,Stress test report: shedding at the designed threshold; placement p99 unaffected,Ordering team,
+RE-03,reliability,Does each saga step have a timeout and an alert on instances older than fifteen minutes?,met,medium,Alert fired in the game day,Ordering team,
+RE-04,reliability,Has the ordering database restore been rehearsed this quarter within one hour?,met,high,Quarterly restore rehearsal record,Platform team,
+RE-05,reliability,Are sharded stock rows rebalanced for the sale's best-selling items?,partial,high,Shard plan for the top 200 campaign items; final list from merchandising due,Catalogue team,2026-12-22
+PE-01,performance-efficiency,Did the stress test reach three times last year's peak with placement p99 within 800 ms?,met,high,Stress test at 1,500 placements per second: p99 640 ms,Ordering team,
+PE-02,performance-efficiency,Does each component meet its latency budget in its own test on every merge?,met,high,Budget tests in each pipeline; no regression in the last 20 merges,Ordering team,
+PE-03,performance-efficiency,Did the capacity model predict database connection need within ten percent of the measured value?,met,medium,Capacity model against the stress test,Platform team,
+PE-04,performance-efficiency,Did an eight-hour soak test show no memory growth?,met,medium,Soak test report,Ordering team,
+PE-05,performance-efficiency,Are instance counts and scaling limits set to the capacity model's figure a day before the sale?,partial,high,Change prepared; applied on the day before the sale,Platform team,2027-01-07
+CO-01,cost-optimization,Is telemetry cost at three times peak within the budget agreed with the platform team?,met,low,High-cardinality promotion label removed; traces sampled at 5% keeping slow and failed requests,Platform team,
+CO-02,cost-optimization,Are the extra instances scaled back within a day after the sale?,partial,low,Scale-down change prepared,Platform team,2027-01-11
+SU-01,sustainability,Are load-test environments switched off when no test runs?,met,low,Environment schedule,Platform team,

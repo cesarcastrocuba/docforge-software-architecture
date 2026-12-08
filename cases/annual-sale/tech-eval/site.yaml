@@ -1,0 +1,6 @@
+summary: "Four ways to remove the contention that capped placement, weighed and stress-tested."
+section: "19.6"
+shows:
+  - "A weighted scoring matrix generated from a CSV file"
+  - "Profiling evidence that names the bottleneck before the options are scored"
+  - "A sensitivity table that shows when the answer would change"

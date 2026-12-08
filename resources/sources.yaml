@@ -108,3 +108,32 @@ sources:
     title: "Payment extraction case: illustrative assumptions (cases/payment-extraction/assumptions.yaml)"
     publisher: "DocForge software architecture examples"
     date: "2026-12-08"
+  - id: sale-handbook-19-6
+    title: "Software Architecture Handbook, Section 19.6: Preparing checkout for the annual sale"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch19-performance-concurrency.qmd"
+  - id: sale-handbook-19-1-5
+    title: "Software Architecture Handbook, Section 19.1.5: Capacity models"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch19-performance-concurrency.qmd"
+  - id: sale-handbook-20-6
+    title: "Software Architecture Handbook, Section 20.6: Making order placement observable"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch20-observability-operability.qmd"
+  - id: sale-handbook-15-7
+    title: "Software Architecture Handbook, Section 15.7: Making order placement resilient"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch15-distributed-workflows-resilience.qmd"
+  - id: sale-handbook-16-7
+    title: "Software Architecture Handbook, Section 16.7: Performance testing"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch16-testable-architecture.qmd"
+  - id: sale-assumptions
+    title: "Annual sale case: illustrative assumptions (cases/annual-sale/assumptions.yaml)"
+    publisher: "DocForge software architecture examples"
+    date: "2026-12-08"
