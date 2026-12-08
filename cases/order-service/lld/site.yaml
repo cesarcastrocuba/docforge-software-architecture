@@ -1,0 +1,7 @@
+summary: "The Order aggregate: five invariants, its state machine, concurrency and tests."
+section: "9.7"
+shows:
+  - "A component diagram of the Ordering module around the aggregate"
+  - "A sequence diagram of a version conflict between two commands"
+  - "A state table with guards and actions, and pseudocode"
+  - "Requirement traceability generated from a CSV file"

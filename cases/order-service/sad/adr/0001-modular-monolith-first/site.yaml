@@ -1,0 +1,5 @@
+summary: "Why the core is one deployable unit of enforced modules, and Catalogue a service of its own."
+section: "4.8"
+shows:
+  - "A decision in MADR 4.0.0 with three candidate styles"
+  - "Fitness functions and four measurable revisit triggers"

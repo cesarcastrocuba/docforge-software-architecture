@@ -1,7 +1,20 @@
 # Items a later batch of cases will cover. Remove an item when its case lands:
 # `docforge site coverage .` fails while a covered item stays listed.
 pending:
-  document_types: [arch-vision, principles, capability-map, app-portfolio, reference-arch, sad, adr, rfc, interface-spec, data-architecture, lld, threat-model, tech-eval, tco, risk-register, bcdr, readiness, migration-plan, roadmap, arch-review, arch-contract, postmortem, presentation]
-  diagram_types: [c4-context, c4-container, c4-component, deployment, sequence, capability-map, dataflow, swimlane, units, infra-model]
-  styles: [classic, outline, cloud]
-  icon_packs: [aws, azure, gcp, k8s]
+  document_types: [arch-vision, principles, capability-map, app-portfolio, reference-arch, rfc, interface-spec, data-architecture, threat-model, tech-eval, tco, risk-register, bcdr, readiness, migration-plan, roadmap, arch-review, arch-contract, postmortem]
+  diagram_types: [capability-map, dataflow, units, infra-model]
+  styles: [cloud]
+  icon_packs: [aws, azure, gcp]
+
+# Documents the cases will add when DocForge ships the software-architecture
+# types they need. `docforge site coverage` does not read this list; it is the
+# plan, kept here so the gap is visible.
+planned:
+  - document: cases/order-service/domain-model
+    type: domain-model
+    status: waiting for DocForge (docforge pull request 30)
+    content: "The Order context's tactical model: aggregate, entities, value objects, domain events and the five invariants (handbook 9.7)"
+  - document: cases/order-service/quality-scenarios
+    type: quality-scenarios
+    status: waiting for DocForge (docforge pull request 30)
+    content: "The four ranked characteristics as six-part scenarios with tactics, costs and fitness functions (handbook 3.8)"

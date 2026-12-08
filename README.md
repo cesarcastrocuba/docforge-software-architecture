@@ -12,8 +12,26 @@ and record how they are structured, modelled, exposed, tested, evolved and run.
 
 ## Cases
 
+| Case | The problem | Documents |
+| --- | --- | --- |
+| [The Order service](cases/order-service/case.md) | Turn a prototype into a structure that keeps orders correct at peak, survives a slow provider and can change safely | SAD with two ADRs, low-level design of the `Order` aggregate, deck |
+
 The cases are added one pull request at a time. Each lands with its brief, its
-assumptions and its documents.
+assumptions and its documents. Documents that need software-architecture types
+DocForge does not have yet are listed under `planned` in `coverage.yaml`.
+
+## Sources and figures
+
+The cases are derived from Appendix A and the worked examples of the *Software
+Architecture Handbook* by Franz César Castro Cuba, release v1.0.0, under
+CC BY-SA 4.0. Each `case.md` names the sections it comes from, and every
+document cites them.
+
+The handbook gives the method and the reference figures of the checkout, not
+every number. A figure it does not give is listed in the case's
+`assumptions.yaml`, with why it was chosen and where it is used. The handbook
+is technology neutral; where a view needs a product, the case names one as an
+illustration.
 
 ## Repository layout
 

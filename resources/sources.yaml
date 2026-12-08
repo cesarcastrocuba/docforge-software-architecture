@@ -11,7 +11,42 @@ sources:
     publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
     date: "2026-12-08"
     url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd"
-    facts:
-      - "500 order submissions per second; about 100 on an ordinary day"
-      - "p99 within 2 seconds at the design peak"
-      - "3 seconds per order request; 1.5 seconds per authorization call"
+  - id: order-handbook-a1
+    title: "Software Architecture Handbook, Appendix A.1: Reference design, the Order service"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd"
+  - id: order-handbook-a2
+    title: "Software Architecture Handbook, Appendix A.2: Placing an order end to end"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd"
+  - id: order-handbook-1-6
+    title: "Software Architecture Handbook, Section 1.6: Framing the architecture of the Order service"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch01-software-architecture-foundations.qmd"
+  - id: order-handbook-3-8
+    title: "Software Architecture Handbook, Section 3.8: Meeting the Order service's scenarios with tactics"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch03-quality-attribute-tactics.qmd"
+  - id: order-handbook-4-8
+    title: "Software Architecture Handbook, Section 4.8: Choosing the checkout's style"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch04-architectural-styles.qmd"
+  - id: order-handbook-9-7
+    title: "Software Architecture Handbook, Section 9.7: Modeling the Order aggregate"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch09-tactical-domain-modeling.qmd"
+  - id: order-handbook-15-7
+    title: "Software Architecture Handbook, Section 15.7: Making order placement resilient"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch15-distributed-workflows-resilience.qmd"
+  - id: order-assumptions
+    title: "Order service case: illustrative assumptions (cases/order-service/assumptions.yaml)"
+    publisher: "DocForge software architecture examples"
+    date: "2026-12-08"

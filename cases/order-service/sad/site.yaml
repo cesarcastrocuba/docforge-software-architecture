@@ -1,0 +1,9 @@
+summary: "The Order service described in the twelve arc42 sections."
+section: "A.1"
+shows:
+  - "The system context, containers and the core's modules as C4 diagrams"
+  - "One order through the layers as a swimlane, and two sequence diagrams"
+  - "Five runtime scenarios with their failure behaviour and tests"
+  - "Module rules enforced as architecture tests"
+  - "Nine quality scenarios in six parts, and risks with owners"
+  - "A deployment view on Kubernetes with icons"
