@@ -15,6 +15,8 @@ and record how they are structured, modelled, exposed, tested, evolved and run.
 | Case | The problem | Documents |
 | --- | --- | --- |
 | [The Order service](cases/order-service/case.md) | Turn a prototype into a structure that keeps orders correct at peak, survives a slow provider and can change safely | SAD with two ADRs, low-level design of the `Order` aggregate, deck |
+| [The Order API and its events](cases/order-api/case.md) | Replace an API grown over eight years with contracts partners can rely on, confirm orders without a synchronous chain and relaunch saved cards safely | Two interface specifications (OpenAPI and AsyncAPI), threat model, ADR, deck |
+| [Extracting Payment from the core](cases/payment-extraction/case.md) | Meet an audit that asks for separate controls on payment data by moving Payment out of the core in four reversible steps | Migration plan with today, transition and target views, ADR, data architecture, risk register, deck |
 
 The cases are added one pull request at a time. Each lands with its brief, its
 assumptions and its documents. Documents that need software-architecture types

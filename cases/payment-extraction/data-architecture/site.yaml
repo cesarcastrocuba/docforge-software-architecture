@@ -1,0 +1,6 @@
+summary: "The payment data after the extraction: an event-sourced ledger, its owners, flows and retention."
+section: "10.8"
+shows:
+  - "A data-flow diagram from payment commands to finance projections and reconciliation"
+  - "Ownership and catalog tables generated from a CSV file"
+  - "Personal data kept out of an append-only ledger, and recovery objectives per store"

@@ -1,8 +1,8 @@
 # Items a later batch of cases will cover. Remove an item when its case lands:
 # `docforge site coverage .` fails while a covered item stays listed.
 pending:
-  document_types: [arch-vision, principles, capability-map, app-portfolio, reference-arch, rfc, interface-spec, data-architecture, threat-model, tech-eval, tco, risk-register, bcdr, readiness, migration-plan, roadmap, arch-review, arch-contract, postmortem]
-  diagram_types: [capability-map, dataflow, units, infra-model]
+  document_types: [arch-vision, principles, capability-map, app-portfolio, reference-arch, rfc, tech-eval, tco, bcdr, readiness, roadmap, arch-review, arch-contract, postmortem]
+  diagram_types: [capability-map]
   styles: [cloud]
   icon_packs: [aws, azure, gcp]
 
@@ -18,3 +18,11 @@ planned:
     type: quality-scenarios
     status: waiting for DocForge (docforge pull request 30)
     content: "The four ranked characteristics as six-part scenarios with tactics, costs and fitness functions (handbook 3.8)"
+  - document: cases/order-api/api-guidelines
+    type: api-guidelines
+    status: waiting for DocForge (after pull request 30)
+    content: "The house rules behind ORDER-API-v1: resource naming, problem details, idempotency keys, cursor pagination, versioning and deprecation (handbook 12.7)"
+  - document: cases/payment-extraction/context-map
+    type: context-map diagram, in a domain-model document
+    status: waiting for DocForge (docforge pull request 30)
+    content: "Payment's relationships after the extraction: customer-supplier with Ordering through the command contracts, conformist to the provider behind an anti-corruption layer (handbook 8.7, A.5)"

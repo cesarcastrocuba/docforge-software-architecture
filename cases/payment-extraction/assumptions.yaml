@@ -1,0 +1,50 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# owner's approval (status: proposed -> approved). Handbook figures are not listed:
+# the documents cite the section they come from.
+case: payment-extraction
+assumptions:
+  - id: client-profile
+    value: "Harbourline Outfitters, as in the Order service case"
+    used_in: [case, deck]
+    why: "Keeps one company across the cases and the solutions architecture examples."
+    status: proposed
+  - id: document-dates
+    value: "documents dated 2026-12; steps from 2027-01-11 to 2027-02-19, with the dates of each window"
+    used_in: [migration-plan, adr, data-architecture, risk-register, deck]
+    why: "The handbook says the extraction took six weeks, not when; the dates place it between the holiday returns and the spring campaign."
+    status: proposed
+  - id: audit-follow-up
+    value: "the audit's follow-up at the end of March 2027; controls accepted on a namespace, pipeline and database boundary"
+    used_in: [case, risk-register]
+    why: "The handbook names the audit's requirement, not its timing or the boundary it accepts."
+    status: proposed
+  - id: cadence-gap
+    value: "Payment's release cadence has differed from Ordering's for two quarters"
+    used_in: [case, adr, deck]
+    why: "The handbook says the cadences differ; two quarters is the measure ADR-0001's trigger uses."
+    status: proposed
+  - id: step-windows
+    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run; seven days without reads before code removal"
+    used_in: [migration-plan, risk-register, deck]
+    why: "The handbook gives the steps and a week of shadow comparison, not the length of each window."
+    status: proposed
+  - id: shadow-method
+    value: "the shadow builds provider requests and ledger events without calling the provider"
+    used_in: [migration-plan, risk-register, deck]
+    why: "The handbook says the shadow compared authorizations from both paths; calling the provider twice would charge twice."
+    status: proposed
+  - id: payment-volumes
+    value: "about 120 ledger events per second on an ordinary day, 500 bytes per event, about 2 TB of ledger a year; attempts about 60 GB a year; settlement records about 150 GB"
+    used_in: [data-architecture]
+    why: "Derived from the handbook's 600 events per second at peak and about 100 submissions per second on an ordinary day; event size is assumed."
+    status: proposed
+  - id: quality-thresholds
+    value: "quality thresholds, retention of token references (90 days) and settlement records (13 months)"
+    used_in: [data-architecture]
+    why: "The handbook gives retention for orders and personal data, not for these entities."
+    status: proposed
+  - id: risk-scores
+    value: "likelihood and impact scores, appetite, owners and due dates in the risk register"
+    used_in: [risk-register]
+    why: "Every score is a judgement for the example."
+    status: proposed

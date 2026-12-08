@@ -1,0 +1,6 @@
+summary: "Four reversible steps that move Payment out of the core, from a regulatory audit."
+section: "A.5"
+shows:
+  - "Today, transition and target deployment views drawn from one infrastructure model"
+  - "A strategy per workload, from the seven Rs, generated from a CSV file"
+  - "Steps reversible by configuration until the last, with a shadow comparison and a timed schema switch"

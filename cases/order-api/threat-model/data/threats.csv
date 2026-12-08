@@ -1,0 +1,12 @@
+id,element,stride,title,likelihood,impact,mitigation,status,residual
+T-01,callback,S,A forged provider callback marks a saved method as verified,medium,high,"Signed callbacks with a timestamp and a five-minute replay window, verified before parsing",mitigated,low
+T-02,payment,T,A customer changes the method identifier in a request to use or list another customer's saved method,high,high,"Ownership check in every saved-method use case, deny by default; generated negative tests for every operation",mitigated,low
+T-03,payment,R,A customer denies having added or used a saved method,medium,medium,"Audit log of every add, use and removal with session and device",mitigated,low
+T-04,logs,I,Provider tokens appear in logs and traces,high,medium,"Redaction of tokens in logs and traces, tested in the pipeline with a canary token",mitigated,low
+T-05,payment,D,Repeated verification attempts exhaust the provider's rate limit for every customer,medium,medium,"Limit of verification attempts per customer and per hour; alert on the provider's throttling responses",mitigated,low
+T-06,support,E,The support screen lists any customer's saved methods,medium,high,"Separate support role with audited and time-limited access to one customer at a time",mitigated,low
+T-07,payment,S,A removed method's token is replayed to pay,low,high,"Removing a method deletes the token at the provider as well as locally (abuse case AC-3)",mitigated,low
+T-08,bff,T,An oversized or deeply nested request reaches a parser with unsafe defaults,medium,medium,"Shared parsing configuration: size and depth limits; no polymorphic deserialization; validated command objects",mitigated,low
+T-09,payment,S,A client calls the Payment component directly and bypasses the backend for frontend,low,high,"Payment reachable only from the backend for frontend and the Order API inside the service boundary; service identities",mitigated,low
+T-10,payment,I,Provider credentials leak from configuration or an image,low,high,"Credentials from the secret store through workload identity; automatic rotation; no credentials in images",mitigated,low
+T-11,payment,T,A compromised provider SDK alters requests or exfiltrates tokens,low,high,"SDK pinned, scanned and listed in the SBOM; signed images; egress only to the provider",open,medium

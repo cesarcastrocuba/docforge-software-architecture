@@ -1,0 +1,195 @@
+---
+title: Extracting Payment from the core
+summary: Meet a regulatory audit that asks for separate controls on payment data by moving Payment out of the Order service core, in four steps that can be reversed until the last, without slowing the teams that do not handle payments.
+source:
+  title: Software Architecture Handbook (release v1.0.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd
+  section: "A.5"
+---
+# Extracting Payment from the core
+
+This is the brief the head of engineering hands to the Payment team's software
+architect eighteen months after the modular core of the Order service went
+live. Requirements marked *(handbook)* come from the source sections named in
+the provenance; figures marked *(assumed)* are illustrative and listed in
+`assumptions.yaml`.
+
+The Order service case built the core as a modular monolith and wrote down the
+triggers that would reopen that decision. This case is what happens when two
+of them are met for one module.
+
+## 1. Client and background
+
+Harbourline Outfitters, the online outdoor retailer of the earlier cases, runs
+its checkout on the Order service core: Cart and Pricing, Ordering, Payment and
+Customer in one deployment, with Catalogue as a separate service *(handbook)*.
+The teams have grown from two teams of four to five stream-aligned teams, a
+pricing team and a platform team; one of the stream-aligned teams owns Payment
+*(handbook)*.
+
+Payment was built to be extracted. It has its own schema, its own transaction
+boundary and an interface that only the orchestrator in Ordering calls, through
+commands on the broker; no query joins across its boundary *(handbook)*.
+
+## 2. Business context and drivers
+
+- **A regulatory audit.** The audit requires that the component handling
+  payment data run with its own access controls, its own deployment approvals
+  and its own audit trail *(handbook)*. The finding must be closed before the
+  audit's follow-up at the end of March 2027 *(assumed)*.
+- **A different rhythm.** Payment's changes follow the provider's calendar and
+  the audit's approvals; Ordering and Pricing ship several times a week for
+  campaigns. The gap has held for two quarters *(assumed)*.
+- **The campaign calendar.** The spring campaign starts in March; no change to
+  payment may run during it *(assumed)*.
+
+## 3. Current state
+
+| Area | Today |
+| --- | --- |
+| Deployment | One core deployment, one pipeline, one on-call rotation |
+| Access | Every core developer can change Payment and reach its schema through the core's tooling |
+| Data | `payment` schema in the core database; event-sourced ledger at up to 600 events per second at peak *(handbook)* |
+| Collaboration | `AuthorizePayment` and `CapturePayment` sent as commands through the broker, even inside one unit *(handbook)* |
+| Verification | Contract tests on Payment's port; architecture tests forbid reaching its implementation *(handbook)* |
+
+## 4. The problem
+
+The audit's controls must cover Payment, and only Payment. Applying them to
+the whole core would put every developer of Ordering, Pricing and Customer
+under payment approvals. The question is whether the core's modular design is
+good enough to move Payment out without redesigning it, and how to move it
+without charging anyone twice or losing a ledger event.
+
+The head of engineering's question: *how do we give Payment its own controls
+and release rhythm, at a cost we know, without touching the rest of the core
+and without a step we cannot undo until we are sure?*
+
+## 5. Objectives and success measures
+
+| Objective | Measure | Target |
+| --- | --- | --- |
+| Audit closed | The three controls evidenced for Payment alone | Before the follow-up *(assumed)* |
+| Others unaffected | Change in release frequency of Ordering and Pricing | None |
+| No payment harm | Double charges, lost or reordered ledger events | None *(handbook)* |
+| No customer impact | Customer-visible incidents during the extraction | None *(handbook)* |
+| Latency held | Authorization p99 after the switch | Within the saga's 1.5-second timeout *(handbook)* |
+| Bounded effort | Duration of the extraction | About six weeks *(handbook)* |
+
+## 6. Scope
+
+**In scope**
+
+- Payment's code, schema, ledger streams and finance projections.
+- The provider credentials and the egress route through the ambassador.
+- The removal of Payment from the core's repository, pipeline and database.
+
+**Out of scope**
+
+- Any change to the payment flow, the saga, the provider contract or the
+  Order API.
+- Splitting any other module from the core.
+
+## 7. Stakeholders
+
+| Role | Interest | Decision rights |
+| --- | --- | --- |
+| Head of engineering (sponsor) | Audit closed without slowing the other teams | Approves the decision and the plan (A) |
+| Payment team's software architect | A move that can be reversed and verified | Writes the decision, plan, data architecture and register (R) |
+| Ordering and pricing teams | No change to their releases; short freezes | Consulted (C) |
+| Platform team | Namespace, pipeline and access group from templates | Consulted; builds them (C) |
+| Security engineering | Evidence for each control | Approves the controls (A) |
+| Finance systems | Ledger and reconciliation unchanged | Consulted on the projections (C) |
+
+## 8. Requirements
+
+**Key functional requirements**
+
+1. Authorize, capture and refund payments with the same commands and events as
+   today.
+2. Keep the event-sourced ledger and the gift-card balances complete and in
+   sequence.
+3. Reconcile with the provider's settlement file every night.
+
+**Architecturally significant quality requirements, ranked**
+
+| Rank | Quality | Requirement | Source |
+| --- | --- | --- | --- |
+| 1 | Integrity | No double charge; no lost or reordered ledger event | Handbook A.5, 6.6 |
+| 2 | Compliance | Own access, approvals and audit trail for payment code and data | Handbook A.5 |
+| 3 | Reversibility | Every step reversible by configuration until code removal | Handbook A.5, 11.5 |
+| 4 | Performance | Authorization p99 within the 1.5-second timeout at peak | Handbook A.7 |
+| 5 | Recoverability | Payment database at a 5-minute recovery point and a 1-hour recovery time | Handbook 10.8 |
+
+## 9. Constraints
+
+- No change to Payment's public interface or the command contracts.
+- The broker delivers at least once; consumers keep an inbox *(handbook)*.
+- No step during a campaign or in the last week of a month *(assumed)*.
+- Technology neutrality: the handbook names no products *(handbook)*.
+
+## 10. Assumptions and open questions
+
+Every assumption is listed in `assumptions.yaml`. Open questions:
+
+1. Does the audit accept a namespace boundary, or does it require a separate
+   cluster? Security engineering confirms with the auditor before step 1.
+2. Should the Payments service later have its own broker cluster?
+3. Who owns the finance projections once finance has its own data team?
+
+## 11. What is asked of the architect
+
+| Deliverable | Audience | Decision it supports |
+| --- | --- | --- |
+| ADR-0004: extract Payment into a separate service | Head of engineering, all teams | Extract, and on what terms |
+| Migration plan | Payment, ordering and platform teams | How and when each step runs |
+| Data architecture of the Payments service | Finance, security, data protection | Where payment data lives and how it is protected |
+| Risk register | Head of engineering | Which risks the extraction accepts |
+| Decision-review deck | Head of engineering, team leads | Endorse the extraction |
+
+## How the documents answer the brief
+
+1. **Reopened by its own triggers.** ADR-0004 extracts Payment because two of
+   the modular monolith's revisit triggers are met, and records the merge-back
+   condition as its own trigger.
+2. **Run, switch, move, delete.** The migration plan runs the service on the
+   existing schema, switches consumers by configuration, moves the schema with
+   change data capture, and deletes the old code last.
+3. **An append-only ledger moved safely.** The data architecture validates the
+   move per stream, by count, sequence and hash, and keeps personal data out of
+   the events.
+4. **Risks treated by existing mechanisms.** The register relies on the
+   `payment_attempt_id`, the inboxes and the separate transactions the core
+   already had.
+
+## Trade-offs accepted
+
+- One more pipeline, database, network hop and on-call rotation *(handbook)*.
+- No rollback by configuration after Payment's code leaves the core.
+- Payment keeps sharing the core's broker cluster.
+
+## Views
+
+| View | Diagram | Where |
+| --- | --- | --- |
+| Deployment, today | The core with its Payment module | Migration plan |
+| Deployment, transition | What moves where, with the dual-run copy | Migration plan |
+| Deployment, target | Payment in its own namespace and database | Migration plan, deck |
+| Data flow | Commands, ledger, projections and reconciliation | Data architecture |
+| Unit chart | Workloads per place after each step | Deck |
+
+## Tech stack of the design
+
+| Concern | Choice in the illustration | Decided in |
+| --- | --- | --- |
+| Runtime | Container platform with a namespace per service *(assumed)* | Migration plan |
+| Data move | Change data capture with a short dual-run *(handbook)* | Migration plan |
+| Ledger | Event-sourced streams in a relational database *(handbook)* | Data architecture |
+| Verification | Contract tests on both adapters, shadow comparison, nightly reconciliation *(handbook)* | Migration plan |
+
+## Provenance
+
+Derived from Appendix A.5 and Sections 6.6, 10.8, 11.3, 11.5 and 11.7 of the
+*Software Architecture Handbook* by Franz César Castro Cuba, release v1.0.0,
+under CC BY-SA 4.0. Harbourline Outfitters, its people and every figure marked
+*(assumed)* are fictitious.

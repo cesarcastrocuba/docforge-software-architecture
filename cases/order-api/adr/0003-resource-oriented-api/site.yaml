@@ -1,0 +1,5 @@
+summary: "Why the Order API is resource-oriented and versioned in the path, with a query API only for mobile screens."
+section: "12.7"
+shows:
+  - "A decision in MADR 4.0.0 with three interface styles"
+  - "Contract lint, diff and consumer tests as its confirmation"

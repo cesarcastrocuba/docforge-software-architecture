@@ -1,0 +1,202 @@
+---
+title: "Payment leaves the core in six weeks, reversible until the last step"
+subtitle: "Extracting Payment from the Order service to meet a regulatory audit"
+author: "Payment team"
+doc_type: "presentation"
+language: "en"
+template: "modern"
+date: "2026-12-14"
+topic: "Extracting Payment from the Order service core"
+variants: [full, condensed]
+---
+
+<!-- layout: title -->
+Kicker: Decision review · payment
+# Payment leaves the core in six weeks, reversible until the last step
+Extracting Payment from the Order service to meet a regulatory audit
+
+Note:
+Three parts: why the audit reopens the decision to keep Payment in the core, how four steps move it, and what we ask you to endorse today.
+
+---
+
+<!-- layout: cards -->
+Kicker: Why now
+# Two of the core's own revisit triggers are met for Payment
+
+## The audit
+- Own access controls
+- Own deployment approvals
+- Own audit trail [@pay-handbook-a5]
+
+## The cadence
+- Payment follows the provider and approvals
+- Ordering and Pricing ship for campaigns
+- The gap has held for two quarters
+
+## Not the reason
+- Team size alone
+- Load, far below three times the peak
+
+Source: [@pay-handbook-a5]
+
+Note:
+The record that chose the modular monolith named the triggers that would reopen it. A different release cadence over two quarters and a regulatory requirement for separate controls are both met for Payment [@pay-handbook-a5]. These are the measured disintegrators the handbook asks for; team size alone would not justify a network boundary.
+
+---
+
+<!-- layout: section -->
+# The decision
+Three answers to the audit
+
+---
+
+<!-- layout: comparison -->
+Kicker: 1 · Options
+# Extraction is the only answer that leaves the other teams alone
+
+| Criterion | Extract Payment | Controls on the whole core | Hosted orchestration |
+| :--- | :--- | :--- | :--- |
+| Meets the audit | Yes | Yes | Partly, through the vendor |
+| Other teams' releases | Unchanged | Wait for payment approvals | Unchanged |
+| Ledger and reconciliation | Kept | Kept | Rebuilt around the product |
+| Verdict {.highlight} | Chosen | Fallback | Rejected |
+
+Source: [@pay-handbook-a5]
+
+Note:
+See the decision record in this case. Applying the controls to the whole core would put every Ordering and Pricing developer under them. The hosted product was rejected because the gift-card ledger and the reconciliation process were already built. Extraction is cheap because Payment already had its own schema, its own transaction boundary and an interface reached only through commands.
+
+---
+
+<!-- layout: section -->
+# How it moves
+Run, switch, move the data, then delete
+
+---
+
+<!-- layout: content -->
+<!-- condensed: keep -->
+Kicker: 2 · Steps
+# Each step until the last can be reversed by configuration
+
+```diagram
+type: units
+id: fig-steps
+title: "Payment workloads per place after each step"
+alt: "Before step 1 four payment workloads run in the core. After step 1 the service runs beside the module, two in the core and two in the payment namespace. After step 2 the consumers have moved too. After step 3 the schema and projections have moved, so five run outside the core. After step 4 the module's code is retired."
+unit: "one workload"
+note: "from the migration plan's inventory"
+steps: ["Today", "Step 1", "Step 2", "Step 3", "Step 4"]
+series:
+  - {label: "In the core", counts: [5, 3, 2, 1, 0]}
+  - {label: "Payment namespace", counts: [0, 2, 3, 5, 5]}
+  - {label: "Retired", counts: [0, 0, 0, 0, 1]}
+```
+
+Note:
+The steps follow the handbook's incremental pattern. First, deploy the Payments service on the existing schema and run a shadow comparison for a week [@pay-handbook-a5]. Next, move the command consumers, a configuration change because the orchestrator already sends commands through the broker [@pay-handbook-a5]. Then move the schema with change data capture during a short dual-run [@pay-handbook-a5]. Last, delete Payment's code from the core [@pay-handbook-a5].
+
+---
+
+<!-- layout: content -->
+<!-- condensed: omit -->
+Kicker: 2 · Target
+# In the target, Payment has its own namespace and database
+
+```diagram
+type: deployment
+id: fig-deck-target
+title: "Order service core and Payments service target"
+alt: "In the target the Order service core runs in the ordering namespace without the Payment module, and the Payments service runs in its own payment namespace. The core sends payment commands through the broker to the Payments service, which writes its own payment database and calls the provider through the ambassador."
+orientation: landscape
+spacing: compact
+relation_labels: technology
+model: ../model/estate.yaml
+view: {as_of: target, exclude: [cdc], at: {core: [0, 0], broker: [0, 1], payment-svc: [0, 2], ambassador: [0, 3], provider: [0, 4], core-db: [1, 0], payment-db: [1, 2]}}
+```
+
+Note:
+The view is drawn from the same model as the migration plan's today, transition and target views.
+
+---
+
+<!-- layout: cards -->
+Kicker: 2 · Evidence
+# No step goes live without evidence from the step before
+
+## Before the switch
+- Contract tests on both adapters
+- A week of shadow comparison [@pay-handbook-a5]
+
+## After the switch
+- Daily reconciliation with the provider
+- Authorization latency within the saga's timeout
+
+## At the schema move
+- Pause and drain, not a live switch
+- Counts, sequences and hashes per stream
+
+Source: [@pay-handbook-a5]
+
+Note:
+The shadow does not call the provider, so a difference in the provider's answer would not show; the daily reconciliation after the switch catches that, and the risk register retains that risk. The ledger is event-sourced, so a row count alone would not detect a reordered stream.
+
+---
+
+<!-- layout: section -->
+# What it costs
+And when we would undo it
+
+---
+
+<!-- layout: cards -->
+Kicker: 3 · Cost
+# The cost is real, and we record it
+
+## We add
+- One pipeline and one database
+- A network hop with its own timeouts
+- A second on-call rotation [@pay-handbook-a5]
+
+## We accept
+- No rollback after the code is deleted
+- Payment shares the core's broker
+
+## We would merge back if
+- The audit requirement is withdrawn
+- Cadences align for two quarters
+
+Source: [@pay-handbook-a5]
+
+Note:
+The merge-back condition is written into the decision record as its review trigger. The broker is shared on purpose: the audit does not cover it, and a second cluster would add cost without adding a control.
+
+---
+
+<!-- layout: cards -->
+Kicker: 4 · Decision
+# We ask you to endorse three things today
+
+## The extraction
+- The decision record as accepted
+- Four steps from 11 January [@payment-assumptions]
+
+## The freezes
+- Core deployments frozen in two windows
+- Two hours each, on Tuesdays
+
+## The on-call
+- Payment team on call from the switch
+- Core rotation as backup for a month
+
+Source: [@payment-assumptions]
+
+Note:
+Deleting the code from the core can wait until after the spring campaign without harm, because the earlier steps already meet the audit.
+
+---
+
+<!-- layout: closing -->
+# Own controls for Payment, unchanged releases for everyone else
+Questions and next steps

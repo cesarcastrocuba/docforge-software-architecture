@@ -1,0 +1,111 @@
+---
+title: "Extract Payment from the core into a separate Payments service"
+doc_type: "adr"
+adr_id: 4
+status: "accepted"
+date: "2026-12-04"
+decision_makers:
+  - "Payment team's software architect"
+  - "Head of engineering"
+consulted:
+  - "Ordering team lead"
+  - "Pricing team lead"
+  - "Platform team lead"
+  - "Security engineering"
+  - "Finance systems lead"
+informed:
+  - "Storefront, catalogue and fulfilment teams"
+  - "Internal audit"
+tags:
+  - "decomposition"
+  - "compliance"
+  - "deployment"
+language: "en"
+---
+
+# Context and Problem Statement {#sec-context}
+
+The core of the Order service has run as a modular monolith for eighteen months: Cart and Pricing, Ordering, Payment and Customer in one deployment, as decided in ADR-0001 [@pay-handbook-6-6]. A new regulatory audit now requires that the component handling payment data run with its own access controls, its own deployment approvals and its own audit trail [@pay-handbook-a5]. Today every developer with access to the core's pipeline and database can change Payment, and every release of the core is a release of Payment.
+
+Payment also releases on its own rhythm. Its changes follow the provider's calendar and the audit's change approvals; Ordering and Pricing change several times a week for campaigns. The gap has held for two quarters [@payment-assumptions].
+
+ADR-0001 named four triggers that would reopen its decision. Two are now met for one module: Payment's release cadence differs from the rest of the core for two consecutive quarters (trigger 2), and a regulatory requirement imposes separate access controls and audit on it (trigger 3). The other two are not: no new team has formed for this purpose, and core load is far below 1,500 orders per second [@pay-handbook-11-3].
+
+How should the core meet the audit's requirement for separate controls on payment data, without slowing the teams that do not handle it?
+
+<!-- standards -->
+
+# Decision Drivers {#sec-decision_drivers}
+
+In order of weight:
+
+1. The audit's three controls apply to the payment component and its data: separate access, separate deployment approval, separate audit trail.
+2. Developers of Ordering, Pricing and Customer are not placed under the payment controls, so their release rhythm does not change.
+3. No change to the payment flow, the saga or the provider's contract; the gift-card ledger and the reconciliation process are kept [@pay-handbook-a5].
+4. Every step can be reversed until the last, and the move fits between the holiday returns period and the spring campaign.
+5. The added operating cost is known and owned before the decision is taken.
+
+# Considered Options {#sec-considered_options}
+
+- Extract Payment into a separate service with its own database
+- Apply the payment controls to the whole core
+- Replace Payment with a hosted payment orchestration product
+
+# Decision Outcome {#sec-decision_outcome}
+
+Chosen option: "Extract Payment into a separate service with its own database", because it is the only option that meets drivers 1, 2 and 3 together. The core was built for this: Payment already has its own schema, its own transaction boundary and an interface reached only through commands from the orchestrator in Ordering, so the extraction changes the deployment topology, not the design [@pay-handbook-a5]. The migration plan moves it in four steps over six weeks, each reversible by configuration until Payment's code is deleted from the core.
+
+Status: accepted. Applying the controls to the whole core is kept in this record as the fallback if the extraction stops before step 3.
+
+## Consequences {#sec-consequences}
+
+- Good, because the audit's controls attach to one namespace, one pipeline and one database, which security engineering can review on their own.
+- Good, because Ordering, Pricing and Customer keep their release rhythm and their approvals.
+- Good, because Payment's team owns its pipeline, its on-call and its release calendar.
+- Bad, because there is one more deployment pipeline, one more database and one more on-call rotation, owned by the Payment team [@pay-handbook-a5].
+- Bad, because a payment command now crosses a network hop with its own timeouts; the saga's 1.5-second authorization timeout must still hold at peak [@swa-handbook-a7].
+- Bad, because a change to the payment port now needs contract tests and a versioned rollout instead of one build.
+- Neutral, because the core's architecture tests no longer police Payment; a new rule forbids any reference from the core to the payment schema.
+
+## Confirmation {#sec-confirmation}
+
+| Test or control | Pass condition |
+| :--- | :--- |
+| Contract tests for the payment port, against both adapters during the transition | Pass on every build of the core and of the Payments service |
+| Shadow comparison for a week before the switch | The new service builds the same provider requests and ledger events as the module [@pay-handbook-a5] |
+| Daily reconciliation with the provider | No difference between the ledger and the provider's settlement file |
+| Authorization latency after the switch | p99 under 1.5 seconds at the ordinary-day load and in the next load test at 500 orders per second |
+| Audit controls | Security engineering confirms separate access group, approval step and audit trail before Payment's code leaves the core |
+
+Review trigger: merge the Payments service back into the core as a module if the audit requirement is withdrawn and the release cadences of Payment and Ordering stay within one week of each other for two quarters. Split further only for a new measured disintegrator, not for team size alone [@pay-handbook-11-3].
+
+# Pros and Cons of the Options {#sec-pros_and_cons}
+
+## Extract Payment into a separate service with its own database
+
+- Good, because the controls cover exactly the component and data the audit names.
+- Good, because the earlier modular design makes it a six-week change, not a project [@pay-handbook-a5].
+- Good, because each step until the last is reversible by configuration.
+- Bad, because it adds a pipeline, a database, a network hop and an on-call rotation.
+
+## Apply the payment controls to the whole core
+
+- Good, because no runtime change is needed and it could be in place within weeks.
+- Good, because it keeps one deployment and one database to operate.
+- Bad, because every Ordering and Pricing developer would come under the payment controls, and their releases would wait for Payment's approval process [@pay-handbook-a5].
+- Bad, because the audit trail would record every change to the core, most of them unrelated to payment data, which makes it harder to review.
+
+## Replace Payment with a hosted payment orchestration product
+
+- Good, because the provider of the product would carry part of the compliance scope.
+- Neutral, because it would also add routing across several payment providers, which the business has not asked for.
+- Bad, because the gift-card ledger and the reconciliation process are already built and would have to be rebuilt around the product [@pay-handbook-a5].
+- Bad, because the saga's commands and the event-sourced ledger would have to be mapped onto the product's model, which is a redesign, not a move.
+
+# More Information {#sec-more_information}
+
+- Derived from the handbook's worked case on extracting Payment, Appendix A.5, and its granularity drivers, Section 11.3.
+- The migration plan in this case gives the four steps, their entry and exit criteria and the rollback for each.
+- The data architecture gives the payment database, the ledger streams and their recovery objectives.
+- The risk register lists the risks this decision accepts, with owners.
+- [ADR-0001: Build the core as a modular monolith, with Catalogue as a separate service](../../../order-service/sad/adr/0001-modular-monolith-first/draft.md)

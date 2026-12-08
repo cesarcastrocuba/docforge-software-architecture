@@ -1,0 +1,6 @@
+summary: "The Order API as an interface specification with its OpenAPI 3.1 contract."
+section: "12.7"
+shows:
+  - "An operations table generated from the OpenAPI contract"
+  - "Idempotency keys, problem details, cursor pagination and action resources"
+  - "Service levels, rate limits and a versioning policy a consumer can rely on"

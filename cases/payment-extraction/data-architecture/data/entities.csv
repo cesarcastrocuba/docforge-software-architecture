@@ -1,0 +1,8 @@
+entity,domain,owner,steward,classification,system_of_record,retention,quality_dimensions
+Payment attempt,Payment,Payment product owner,Payment team,confidential,Payment database (attempts tables),Period required by tax law; customer reference pseudonymized after 24 months,"Uniqueness; Completeness; Consistency"
+Ledger event,Payment,Payment product owner,Payment team,restricted,Payment database (ledger streams),Period required by tax law; never updated or deleted before then,"Completeness; Accuracy; Consistency"
+Provider token reference,Payment,Payment product owner,Payment team,restricted,Payment database (attempts tables),Until the attempt is final plus 90 days,"Validity"
+Gift-card balance,Payment,Payment product owner,Payment team,confidential,Payment database (ledger streams),Life of the card plus the period required by tax law,"Accuracy; Consistency"
+Settlement record,Payment,Finance systems lead,Payment team,confidential,Provider settlement file,13 months in the payment database; original files with finance,"Completeness; Timeliness"
+Finance ledger projection,Finance,Finance systems lead,Payment team,internal,Derived from ledger events (not a system of record),Rebuilt on demand; no backup,"Timeliness; Consistency"
+Order reference,Ordering,Ordering product owner,Ordering team,internal,Ordering database,As the order,"Validity"

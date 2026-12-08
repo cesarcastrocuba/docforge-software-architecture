@@ -1,0 +1,50 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# owner's approval (status: proposed -> approved). Handbook figures are not listed:
+# the documents cite the section they come from.
+case: order-api
+assumptions:
+  - id: client-profile
+    value: "Harbourline Outfitters, as in the Order service case"
+    used_in: [case, deck]
+    why: "Keeps one company across the cases and the solutions architecture examples."
+    status: proposed
+  - id: document-dates
+    value: "dates and versions in document control and change logs"
+    used_in: [order-api-spec, order-events-spec, threat-model, adr, deck]
+    why: "The handbook gives no dates; the examples use 2026-11 and 2026-12 dates."
+    status: proposed
+  - id: endpoints-and-identifiers
+    value: "server URLs, problem type URIs, identifier formats and example payloads"
+    used_in: [order-api-spec, order-events-spec]
+    why: "A specification needs concrete examples; the handbook describes their shape, not their values."
+    status: proposed
+  - id: list-default-range
+    value: "the order list covers the last 12 months unless placedSince is given"
+    used_in: [order-api-spec]
+    why: "The handbook says a default date range was added after usage monitoring, not its length."
+    status: proposed
+  - id: client-timeouts
+    value: "client timeout 4 seconds for placement with at most two retries; server deadline 1 second for reads and 10 seconds for a 500-item tracking update"
+    used_in: [order-api-spec]
+    why: "Derived from the 3-second request deadline; the handbook gives no client-side values."
+    status: proposed
+  - id: partner-scopes
+    value: "OAuth 2.0 client credentials with scopes orders.place, orders.read and tracking.write"
+    used_in: [order-api-spec]
+    why: "The handbook requires per-operation authorization for partners, not a mechanism."
+    status: proposed
+  - id: event-transport
+    value: "a Kafka-compatible log for events and a queue for commands, shown in AsyncAPI 3.0 with JSON Schema payloads; Avro in the registry"
+    used_in: [order-events-spec]
+    why: "The handbook names a partitioned log, Avro and a registry, not products; AsyncAPI is the readable form."
+    status: proposed
+  - id: threat-ratings
+    value: "likelihood, impact, status and residual rating of each threat"
+    used_in: [threat-model]
+    why: "Ratings are a judgement for the example, not measurements."
+    status: proposed
+  - id: verification-limit
+    value: "verification attempts limited per customer and per hour"
+    used_in: [threat-model]
+    why: "The handbook says a limit per customer; its window is the case's choice."
+    status: proposed

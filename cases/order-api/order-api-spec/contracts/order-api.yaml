@@ -1,0 +1,312 @@
+openapi: 3.1.0
+info:
+  title: ORDER-API-v1
+  version: 1.2.0
+  summary: The Order service's public API for storefront backends and logistics partners
+  description: |
+    The authoritative contract of the Order API, designed first and linted and
+    diffed in every build. Amounts are integers in minor units with ISO 4217
+    currency codes. Errors use RFC 9457 problem details with stable types.
+    Every POST requires an Idempotency-Key, stored for 24 hours.
+servers:
+  - url: https://api.harbourline.example/orders
+    description: Production (illustrative)
+  - url: https://mock.api.harbourline.example/orders
+    description: Mock server generated from this contract
+security:
+  - customerToken: []
+  - partnerCredentials: []
+tags:
+  - name: orders
+  - name: partners
+paths:
+  /v1/orders:
+    post:
+      operationId: placeOrder
+      summary: Place an order from a cart
+      tags: [orders]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceOrderRequest"
+            example:
+              cartId: "cart_01JH9A2B7Q"
+              deliveryAddress: {line1: "12 Harbour Street", city: "Bristol", postalCode: "BS1 4QA", country: "GB"}
+              paymentMethodToken: "tok_hf_9f2c41"
+      responses:
+        "202":
+          description: Order accepted; payment is being confirmed
+          headers:
+            Location: {schema: {type: string}, description: "/v1/orders/{orderId}"}
+            Retry-After: {schema: {type: integer}, description: "Seconds before polling, 2"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
+    get:
+      operationId: listOrders
+      summary: List the caller's orders, newest first
+      tags: [orders]
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+        - {name: placedSince, in: query, schema: {type: string, format: date-time}}
+      responses:
+        "200":
+          description: One page of orders and the cursor of the next
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/OrderPage"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
+  /v1/orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: Read one order and its status
+      tags: [orders]
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/orders/{orderId}/cancellation:
+    post:
+      operationId: cancelOrder
+      summary: Ask to cancel an order before shipment
+      tags: [orders]
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CancellationRequest"}
+      responses:
+        "202":
+          description: Cancellation accepted; the authorization is voided or refunded
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+  /v1/orders/{orderId}/payment-retries:
+    post:
+      operationId: retryPayment
+      summary: Pay a declined order again with another method
+      tags: [orders]
+      parameters:
+        - $ref: "#/components/parameters/OrderId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paymentMethodToken]
+              properties:
+                paymentMethodToken: {type: string}
+      responses:
+        "202":
+          description: A new payment attempt was started
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Order"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+  /v1/partner/shipped-orders:
+    get:
+      operationId: listShippedOrders
+      summary: Retrieve orders shipped since a time (partners)
+      tags: [partners]
+      security:
+        - partnerCredentials: []
+      parameters:
+        - {name: shippedSince, in: query, required: true, schema: {type: string, format: date-time}}
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 100}}
+      responses:
+        "200":
+          description: One page of shipped orders with tracking numbers
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/OrderPage"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
+  /v1/partner/tracking-updates:
+    post:
+      operationId: updateTracking
+      summary: Update tracking for up to 500 shipments in one call (partners)
+      tags: [partners]
+      security:
+        - partnerCredentials: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  maxItems: 500
+                  items: {$ref: "#/components/schemas/TrackingUpdate"}
+      responses:
+        "207":
+          description: Per-item results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        orderId: {type: string}
+                        status: {type: integer}
+                        problem: {$ref: "#/components/schemas/Problem"}
+        "413": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
+components:
+  securitySchemes:
+    customerToken:
+      type: http
+      scheme: bearer
+      description: Customer token added server-side by the backend for frontend; never held by the browser
+    partnerCredentials:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.harbourline.example/token
+          scopes:
+            orders.place: Place orders
+            orders.read: Read the partner's orders
+            tracking.write: Update tracking
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated key; the same key and body return the stored response for 24 hours
+      schema: {type: string, maxLength: 64}
+    Traceparent:
+      name: traceparent
+      in: header
+      required: false
+      schema: {type: string}
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: {type: string}
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Problem"}
+  schemas:
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: {type: integer, description: Minor units}
+        currency: {type: string, pattern: "^[A-Z]{3}$"}
+    Address:
+      type: object
+      required: [line1, city, postalCode, country]
+      properties:
+        line1: {type: string}
+        line2: {type: string}
+        city: {type: string}
+        postalCode: {type: string}
+        country: {type: string, pattern: "^[A-Z]{2}$"}
+    PlaceOrderRequest:
+      type: object
+      required: [cartId, deliveryAddress]
+      properties:
+        cartId: {type: string}
+        deliveryAddress: {$ref: "#/components/schemas/Address"}
+        paymentMethodToken: {type: string, description: Single method; kept for compatibility}
+        payments:
+          type: array
+          description: One entry per payment method (added in 1.1.0 for gift cards)
+          items:
+            type: object
+            required: [method, amount]
+            properties:
+              method: {type: string, enum: [card, gift_card]}
+              token: {type: string}
+              amount: {$ref: "#/components/schemas/Money"}
+    CancellationRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string, enum: [changed_mind, ordered_by_mistake, other]}
+    Order:
+      type: object
+      required: [orderId, orderNumber, status, total, placedAt]
+      properties:
+        orderId: {type: string}
+        orderNumber: {type: string, description: Customer-facing number}
+        status: {type: string, enum: [ACCEPTED, PAYMENT_PENDING, CONFIRMED, REJECTED, CANCELLED]}
+        statusReason: {type: string}
+        total: {$ref: "#/components/schemas/Money"}
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              lineId: {type: string}
+              sku: {type: string}
+              quantity: {type: integer}
+              lineTotal: {$ref: "#/components/schemas/Money"}
+        trackingNumber: {type: string}
+        placedAt: {type: string, format: date-time}
+    OrderPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/Order"}
+        nextCursor: {type: string}
+    TrackingUpdate:
+      type: object
+      required: [orderId, trackingNumber]
+      properties:
+        orderId: {type: string}
+        trackingNumber: {type: string}
+        carrier: {type: string}
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        instance: {type: string}
+        affectedLines:
+          type: array
+          items: {type: string}

@@ -1,0 +1,5 @@
+summary: "What could charge a customer twice or lose a ledger event while Payment leaves the core."
+section: "A.5"
+shows:
+  - "Risks, assumptions, dependencies and technical debt from one CSV file"
+  - "Treatments that rely on mechanisms the modular core already had"
