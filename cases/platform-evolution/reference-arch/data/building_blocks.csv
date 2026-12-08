@@ -1,0 +1,17 @@
+id,name,kind,domain,realises,description,standard,lifecycle,owner
+ABB-01,Domain core with ports,abb,application,,"Use cases and domain model; ports for every external system, named in domain terms",,current,Owning stream-aligned team
+ABB-02,Driving adapters,abb,application,,"Translate HTTP requests and messages into use-case calls; make no business decision",,current,Owning stream-aligned team
+ABB-03,Reliable publishing,abb,application,,"Events written in the same transaction as the state change, then published",,current,Owning stream-aligned team
+ABB-04,Idempotent consumption,abb,application,,"Every message has a single effect however often it arrives",,current,Owning stream-aligned team
+ABB-05,Own data store,abb,data,,"One schema and one database user per module or service",,current,Owning stream-aligned team
+ABB-06,Telemetry,abb,technology,,"Wide events, RED metrics and traces through the broker, with business attributes",,current,Platform team
+ABB-07,Health and diagnostics,abb,technology,,"Liveness, readiness, build information; protected profiling and pool inspection",,current,Platform team
+ABB-08,Delivery pipeline,abb,technology,,"One image per commit, staged checks, automatic canary with rollback",,current,Platform team
+SBB-01,Hexagonal module layout with architecture tests,sbb,application,ABB-01,"API and implementation projects per module; dependency rules enforced in the build",Architecture tests,current,Owning stream-aligned team
+SBB-02,HTTP adapter and message adapter from the template,sbb,application,ABB-02,"Generated from the service template; contract tests against the API description",OpenAPI 3.1,current,Owning stream-aligned team
+SBB-03,Outbox table with change data capture relay,sbb,application,ABB-03,"Outbox rows in the module's schema; relay publishes and cleans up hourly",,current,Platform team
+SBB-04,Inbox table and shared double-delivery fixture,sbb,application,ABB-04,"Message identifier recorded with the effect in one transaction; fixture delivers each message twice",,current,Platform team
+SBB-05,Managed relational database,sbb,data,ABB-05,"Schema per module; point-in-time recovery; restore rehearsed quarterly",Relational,current,Platform team
+SBB-06,Open-standard instrumentation and collector,sbb,technology,ABB-06,"Shared semantic conventions with checkout attributes; traces sampled with slow and failed kept",OpenTelemetry,current,Platform team
+SBB-07,Diagnostic endpoints behind on-call credentials,sbb,technology,ABB-07,"Every use recorded; dynamic log levels",,current,Platform team
+SBB-08,Pipeline template and canary controller,sbb,technology,ABB-08,"Commit stage under five minutes; contract, component, security and performance stages",Container images with SBOM,current,Platform team

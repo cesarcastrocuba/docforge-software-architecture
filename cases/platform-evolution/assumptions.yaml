@@ -1,0 +1,35 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# owner's approval (status: proposed -> approved). Handbook figures are not listed:
+# the documents cite the section they come from.
+case: platform-evolution
+assumptions:
+  - id: client-profile
+    value: "Harbourline Outfitters, as in the Order service case"
+    used_in: [case, deck]
+    why: "Keeps one company across the cases and the solutions architecture examples."
+    status: proposed
+  - id: document-dates
+    value: "incident on 2026-11-17 with the handbook's clock times; documents dated 2026-11 and 2026-12; roadmap from 2027-Q1 to 2027-Q3 with plateau dates"
+    used_in: [postmortem, roadmap, principles, reference-arch, deck]
+    why: "The handbook gives the incident's times and the programme's nine months, not dates."
+    status: proposed
+  - id: incident-details
+    value: "incident id INC-2026-231, severity sev3, about 90 contact-centre contacts, owners and due dates of the actions, actions AI-05 and AI-06"
+    used_in: [postmortem]
+    why: "The handbook gives the timeline, the fix and the prevention; the rest illustrates a complete postmortem."
+    status: proposed
+  - id: investment-levels
+    value: "investment level per capability in the capability map; owners of work packages, including returns with the fulfilment team"
+    used_in: [roadmap, deck]
+    why: "The handbook names the hotspots and the programme, not the levels or every owner."
+    status: proposed
+  - id: principles-and-waivers
+    value: "the six principles' wording, their fitness functions and the two waivers"
+    used_in: [principles, deck]
+    why: "Drawn from the handbook's rules and cases; the selection and wording are the example's."
+    status: proposed
+  - id: template-blocks
+    value: "the eight building blocks of the reference architecture and their realisations"
+    used_in: [reference-arch]
+    why: "The handbook describes these mechanisms across chapters; grouping them as a template is the example's."
+    status: proposed

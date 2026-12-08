@@ -1,0 +1,159 @@
+---
+title: "Architecture Roadmap: Evolving the Order Service"
+subtitle: "Nine months to bring lead time back to a day while gift orders, marketplace sellers and a second provider arrive"
+doc_type: "roadmap"
+baseline: "Lead time of three days, forty debt items, legacy returns code, an internal HTTP client and order events version 1 overdue for retirement"
+target: "Lead time of about a day, no high-interest debt older than a quarter, returns replaced behind its interface, both retirements done"
+horizon: "2027-Q1 to 2027-Q3"
+language: "en"
+date: "2026-12-14"
+diagram_style: "outline"
+data:
+  work_packages: "data/work_packages.csv"
+document_control:
+  version: "1.1.0"
+  status: "Approved"
+  owner: "Ordering team's software architect"
+  reviewers:
+    - "Architecture forum"
+    - "Platform team lead"
+    - "Product leadership"
+  approvers:
+    - "Head of engineering"
+  history:
+    - version: "1.0.0"
+      date: "2026-12-04"
+      author: "Ordering team's software architect"
+      changes: "Plateaus and work packages from the quarterly evolvability measures"
+    - version: "1.1.0"
+      date: "2026-12-14"
+      author: "Ordering team's software architect"
+      changes: "Investment map by capability, capacity agreement with product leadership, the returns decision, measures per plateau"
+---
+
+# Context and Drivers {#sec-context_and_drivers}
+
+Two years after the rebuild, the Order service faces new pressures: gift orders, marketplace sellers and a second payment provider. Lead time has crept up from one day to three, the debt register holds forty items, the returns module is still legacy code, and an internal HTTP client and an old event version are overdue for retirement [@evo-handbook-23-6].
+
+The roadmap is triggered by evidence, not by taste. The quarterly evolvability measures show lead time for returns at three times the service average and the legacy returns code at the top of the hotspot report [@evo-handbook-23-6]. Product leadership agreed to a quarter of the teams' capacity for this work, presented as the enabler for marketplace returns, with an estimate of the time it saves [@evo-handbook-23-6].
+
+- **Gift orders and marketplace sellers** must be delivered without a rewrite.
+- **A second payment provider** is needed for two markets where the first has poor acceptance rates [@evo-handbook-23-6].
+- **Lead time** must return to about one day, the level the delivery design reached [@evo-handbook-21-6].
+
+<!-- standards -->
+
+# Baseline Architecture {#sec-baseline_architecture}
+
+@fig-investment maps the Order service's capabilities by where the roadmap invests. The darkest boxes are the hotspots: returns, the pricing interface and the provider integration.
+
+```diagram
+type: capability-map
+id: fig-investment
+title: "Where the evolution invests"
+alt: "A capability map of the Order service with five columns: Cart and pricing, Ordering, Payment, Returns and Platform guardrails. Investment is highest in returns rules, the pricing interface, provider routing and the fitness functions; low in cart management, order placement and notifications."
+heat_scale: investment
+wrap: 3
+legend: auto
+capabilities:
+  - {id: cartpricing, name: Cart and pricing, level: 1, heat: 3}
+  - {id: carts, name: Cart management, level: 2, parent: cartpricing, heat: 1}
+  - {id: quotes, name: Pricing interface, level: 2, parent: cartpricing, heat: 4}
+  - {id: ordering, name: Ordering, level: 1, heat: 2}
+  - {id: placement, name: Order placement, level: 2, parent: ordering, heat: 1}
+  - {id: giftorders, name: Gift orders, level: 2, parent: ordering, heat: 3}
+  - {id: events, name: Order events, level: 2, parent: ordering, heat: 3}
+  - {id: payment, name: Payment, level: 1, heat: 3}
+  - {id: routing, name: Provider routing, level: 2, parent: payment, heat: 4}
+  - {id: recon, name: Reconciliation, level: 2, parent: payment, heat: 2}
+  - {id: returns, name: Returns, level: 1, heat: 5}
+  - {id: returnrules, name: Returns rules, level: 2, parent: returns, heat: 5}
+  - {id: sellerreturns, name: Marketplace returns, level: 2, parent: returns, heat: 4}
+  - {id: guardrails, name: Platform guardrails, level: 1, heat: 4}
+  - {id: fitness, name: Fitness functions, level: 2, parent: guardrails, heat: 4}
+  - {id: httpclient, name: Internal HTTP client, level: 2, parent: guardrails, heat: 3}
+```
+
+The investment levels are illustrative [@evo-assumptions].
+
+| Area | Baseline |
+| :--- | :--- |
+| Delivery | Lead time of three days, up from one [@evo-handbook-23-6] |
+| Debt | Forty items: fourteen architectural, eighteen code-level in returns and pricing, eight in tests and tooling; nine high-interest [@evo-handbook-23-6] |
+| Returns | Legacy code, the top hotspot, with returns lead time three times the average |
+| Pricing | An interface that every caller depends on directly |
+| Payment | One provider behind a port written in domain terms |
+| Retirements | Internal HTTP client and order events version 1 still in use |
+
+# Target Architecture {#sec-target_architecture}
+
+At the end of the horizon, gift orders and marketplace sellers run on the same core, lead time is back to about one day, and the debt register holds no high-interest item older than a quarter. Returns is replaced incrementally behind its existing interface, a second provider is routed by market behind the payment port, the pricing interface is a port, and both retirements are complete [@evo-handbook-23-6].
+
+Guardrails keep the target from eroding: fitness functions for dependencies, latency budgets, synchronous calls and event compatibility run in every build [@evo-handbook-23-6].
+
+# Gap Analysis {#sec-gap_analysis}
+
+| Area | Baseline | Target | Gap |
+| :--- | :--- | :--- | :--- |
+| Guardrails | Dependency rules only | Four kinds of fitness function in every build | Budgets, synchronous-call and event-compatibility checks |
+| Debt | A list of forty | A register with kind, cause and interest; hotspots paid first | Classification; 15% of each iteration [@evo-handbook-23-6] |
+| Payment | One provider | Two, routed by market | An adapter, contract fixtures and a routing rule |
+| Pricing | Direct dependency | A port, introduced by branch by abstraction | The port; a rule against new dependencies; removal of the old interface |
+| Returns | Legacy code | Replaced rule by rule behind its interface | Characterization tests, sprouted rules, a parallel run |
+| Retirements | HTTP client, events v1 | Both gone | A central migration; a sunset with consumers |
+
+# Transition Plateaus {#sec-transition_plateaus}
+
+The change crosses four stable states. Each can stay in production while the next is built, so if the programme stops after any plateau, the teams keep what they have gained.
+
+| Plateau | Ends | What the teams can do | Measure at exit |
+| :--- | :--- | :--- | :--- |
+| P1 Guardrails | 2027-03-31 | See a regression at the change that causes it; rank debt by interest | All four fitness functions in every build; register classified |
+| P2 Providers and pricing | 2027-06-30 | Route payments by market; change pricing behind a port | Second provider live in two markets; old pricing interface removed |
+| P3 Returns and retirements | 2027-09-15 | Change returns rules without fear | Characterization coverage of returns above half; HTTP client and events v1 gone |
+| P4 Target | 2027-09-30 | Deliver gift orders and marketplace sellers | Lead time about one day for two months |
+
+The plateau dates are illustrative [@evo-assumptions].
+
+## P1 Guardrails {#sec-plateau-p1}
+
+Fitness functions go first because every later package changes code that other teams depend on. The register is classified by kind, cause and interest, and the nine high-interest items are ranked by the roadmap changes they slow down.
+
+## P2 Providers and pricing {#sec-plateau-p2}
+
+The second provider needs a new adapter, its contract fixtures and a routing rule by market in the Payment component; the port does not change because its contract was written in domain terms [@evo-handbook-23-6]. Automatic failover between providers is not in scope: it would need reconciling two providers for one attempt and a guard against a charge at both, which the business case does not justify. It stays a later option behind the same port. The pricing interface becomes a port by branch by abstraction, with a rule against new direct dependencies, and the old interface is removed.
+
+## P3 Returns and retirements {#sec-plateau-p3}
+
+Returns is replaced, not rewritten. A rewrite was estimated at five months with a freeze on returns features while marketplace sellers waited, and with the risk of losing rules known only to the old code; wrapping the module and leaving it would have kept the hotspot [@evo-handbook-23-6]. Characterization tests pin the existing behaviour first; each replaced rule goes live behind a flag and is compared with the old one on real returns. The HTTP client is migrated centrally by the platform team, and order events version 1 is sunset with its consumers.
+
+## P4 Target {#sec-plateau-p4}
+
+Gift orders and marketplace sellers are built on the evolved core. The roadmap closes when lead time has held at about one day for two months.
+
+# Work Packages {#sec-work_packages}
+
+The tables below come from `data/work_packages.csv`: the packages in start order, then the quarters in which each is active.
+
+<!-- roadmap-plan -->
+
+# Dependencies and Risks {#sec-dependencies_and_risks}
+
+- **Capacity:** the roadmap uses fifteen percent of each iteration for debt and a dedicated initiative for the pricing cycle [@evo-handbook-23-6]. If feature pressure takes the fifteen percent, P3 slips first.
+- **New debt keeps arriving:** about two items a month is normal; the register's purpose is to make the cost of shortcuts visible, not to reach zero [@evo-handbook-23-6].
+- **Uncertain decisions:** the broker choice is spiked before any commitment (WP-06), so the roadmap does not depend on it.
+
+| Dependency | Needed by | Owner | If late |
+| :--- | :--- | :--- | :--- |
+| Fitness functions in every build | WP-04, WP-05, WP-09, WP-10 | Platform team | Packages proceed, with manual review of the rule each fitness function would check |
+| Provider contract and test environment | WP-04 | Payment team | The second provider waits; pricing continues |
+| Consumers' move off events v1 | WP-10 | Each consuming team | The sunset date moves; no consumer is cut off |
+| Characterization coverage | WP-08 | Fulfilment team | No rule is replaced without coverage |
+
+# Governance {#sec-governance}
+
+The teams track lead time, change failure rate, fitness-function results and the size of the debt register every month [@evo-handbook-23-6]. The architecture forum reviews each plateau's exit; decisions inside a plateau follow the advice process, with decision records [@evo-handbook-24-6]. A plateau whose measure is not met stays in production as it is, and the next one waits.
+
+# References {#sec-references}
+
+The handbook passages cited above. The principles and the reference architecture in this case state the rules the guardrails enforce; the postmortem shows why a convention needs a machine to check it.

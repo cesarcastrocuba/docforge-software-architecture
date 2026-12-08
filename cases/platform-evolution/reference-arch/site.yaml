@@ -1,0 +1,6 @@
+summary: "The shape every new checkout service, module and consumer starts from."
+section: "21.6"
+shows:
+  - "Building blocks and their realisations generated from a CSV file"
+  - "A component view of the template and a runtime view in the cloud style"
+  - "Conformance checks that run in every build"

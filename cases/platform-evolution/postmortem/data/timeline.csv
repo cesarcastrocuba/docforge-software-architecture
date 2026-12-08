@@ -1,0 +1,13 @@
+time,event,source
+2026-11-17T00:10:00+00:00,Planned broker maintenance window starts; consumers pause as designed,change calendar
+2026-11-17T02:10:00+00:00,Maintenance window ends; brokers return to service,change calendar
+2026-11-17T02:12:00+00:00,"Notification consumer group rebalances for the first of three times in twenty minutes; OrderConfirmed messages are redelivered",broker logs
+2026-11-17T02:30:00+00:00,Warning fires on the email provider's sending volume; it has no runbook and no owner,alerting history
+2026-11-17T07:45:00+00:00,First customer complaint about repeated confirmation emails reaches the contact centre,contact centre log
+2026-11-17T08:20:00+00:00,On-call engineer links the complaints to the 02:30 sending-volume warning,incident channel
+2026-11-17T08:30:00+00:00,Traces show the same OrderConfirmed message identifier delivered several times to Notification,tracing
+2026-11-17T08:35:00+00:00,Notification consumer stopped; confirmations pause and wait on the broker; orders unaffected,incident channel
+2026-11-17T10:40:00+00:00,Idempotent-consumer fix merged with a test that delivers each message twice,pipeline
+2026-11-17T11:05:00+00:00,Notification consumer restarted with the fix deployed,deployment log
+2026-11-17T11:15:00+00:00,The 640 confirmations held during the pause have all been sent,email provider dashboard
+2026-11-17T16:00:00+00:00,Apology sent to the 2100 affected customers,customer communications
