@@ -1,0 +1,6 @@
+criterion,group,weight,Larger database server,Asynchronous placement,Cached stock levels,Partitioned numbers and sharded stock rows
+Removes the measured contention,Performance Efficiency,30,1,3,2,5
+Order number in the acknowledgment,Functional Suitability,20,5,1,5,5
+No overselling of scarce items,Functional Suitability,25,5,3,1,4
+Change effort before the sale,Maintainability,15,5,2,4,3
+Run cost at the sale,Cost,10,2,4,4,4

@@ -1,0 +1,40 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# owner's approval (status: proposed -> approved). Handbook figures are not listed:
+# the documents cite the section they come from.
+case: annual-sale
+assumptions:
+  - id: client-profile
+    value: "Harbourline Outfitters, as in the Order service case"
+    used_in: [case, deck]
+    why: "Keeps one company across the cases and the solutions architecture examples."
+    status: proposed
+  - id: document-dates
+    value: "evaluation dated 2026-10 and 2026-11; review 2026-12-15; sale on 2027-01-08; re-check on 2027-01-06"
+    used_in: [case, tech-eval, readiness, deck]
+    why: "The handbook does not date the sale."
+    status: proposed
+  - id: profile-figures
+    value: "about 60% of placement time waiting for locks and database CPU about 45% at last year's peak minute; prototype p99 610 ms, lock waits under 5%, CPU about 55%"
+    used_in: [tech-eval]
+    why: "The handbook says the measured limit was lock contention, not how much; the figures illustrate it and are consistent with its 640 ms stress result."
+    status: proposed
+  - id: scores-and-weights
+    value: "criteria weights and scores of the technology evaluation"
+    used_in: [tech-eval]
+    why: "Every score is a judgement for the example."
+    status: proposed
+  - id: readiness-statuses
+    value: "statuses, risks, owners and due dates of the readiness items marked partial; the switch thresholds and sale-day times"
+    used_in: [readiness, deck]
+    why: "The handbook describes the switches and the dashboard, not the review's open items."
+    status: proposed
+  - id: shard-details
+    value: "best-seller list of 200 items; rebalancing every minute; numbers carry their partition"
+    used_in: [tech-eval, readiness]
+    why: "The handbook says hot stock rows were sharded, not how."
+    status: proposed
+  - id: code-freeze
+    value: "deployment freeze from two days before the sale to the day after"
+    used_in: [case, readiness]
+    why: "A common practice the handbook implies but does not state."
+    status: proposed
