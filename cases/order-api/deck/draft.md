@@ -53,7 +53,7 @@ Requests as resources, with promises written down
 ---
 
 <!-- layout: comparison -->
-Kicker: 1 · API style
+Kicker: API style
 # Resources for everyone, a query API only for mobile screens
 
 | Criterion | Resources + mobile query API | One query API | Remote procedures |
@@ -70,7 +70,7 @@ ADR-0003. Placement is a long-running operation: 202 Accepted with the order in 
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · What consumers get
+Kicker: What consumers get
 # Every goal in at most two calls, with promises written down
 
 ## Placement
@@ -97,7 +97,7 @@ Changes as events that carry the order's state
 ---
 
 <!-- layout: comparison -->
-Kicker: 2 · Events
+Kicker: Events
 # Events carry state, so nobody calls back at peak
 
 | Criterion | Event-carried state | Thin events + callbacks | Synchronous chain (today) |
@@ -121,7 +121,7 @@ The feature that failed a penetration test, redesigned
 ---
 
 <!-- layout: cards -->
-Kicker: 3 · Threat model
+Kicker: Threat model
 # Eleven threats, each a test; card numbers never enter our systems
 
 ## Design
@@ -146,7 +146,7 @@ STRIDE per element on a data-flow diagram with four trust boundaries. The token-
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Decision
+Kicker: Decision
 # We ask you to endorse three things today
 
 ## The contracts

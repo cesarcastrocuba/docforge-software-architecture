@@ -52,7 +52,7 @@ Contention, budgets, capacity and telemetry
 ---
 
 <!-- layout: comparison -->
-Kicker: 1 · Contention
+Kicker: Contention
 # Partitioned numbers and sharded stock rows remove the limit where it arises
 
 | Criterion | Larger server | Asynchronous placement | Cached stock | Partitions and shards |
@@ -70,7 +70,7 @@ The technology evaluation scores the four options. Asynchronous placement would 
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Budgets and capacity
+Kicker: Budgets and capacity
 # Every millisecond of the objective has an owner
 
 ## Budgets
@@ -99,7 +99,7 @@ Stress, soak, faults and a game day
 ---
 
 <!-- layout: cards -->
-Kicker: 2 · Evidence
+Kicker: Evidence
 # The stress test reached the sale target with room to spare
 
 ## Stress
@@ -128,7 +128,7 @@ Three conditions before the sale
 ---
 
 <!-- layout: cards -->
-Kicker: 3 · Decision
+Kicker: Decision
 # We ask for go with three conditions
 
 ## Switches
