@@ -90,4 +90,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  # A job of its own: the Pages artifact is only listed once the job that
+  # uploaded it has finished. Deploying in the same job failed with "No
+  # artifacts named github-pages were found".
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/deploy-pages@v4
