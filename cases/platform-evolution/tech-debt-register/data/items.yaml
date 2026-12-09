@@ -1,0 +1,168 @@
+- id: TD-01
+  name: Synchronous call from Fulfilment to Ordering
+  type: architectural
+  quadrant: prudent-deliberate
+  description: Fulfilment calls the Order API synchronously to read order details before it creates a shipment, instead of keeping what it needs from the order events.
+  consequences: A slow Ordering slows the warehouse, and every change to the order representation needs a joint release with the fulfilment team.
+  remediation: Carry the shipment's data in the OrderConfirmed event and keep a local copy in Fulfilment; remove the call once the fitness function for synchronous calls passes.
+  reporter: Ordering team's software architect
+  assignee: Fulfilment team
+  principal: 12
+  interest: 3
+  status: in-progress
+  found: 2026-06-15
+  target: 2027-03-31
+- id: TD-02
+  name: Returns eligibility rules in controllers
+  type: code
+  quadrant: reckless-inadvertent
+  description: The rules that decide whether an item can be returned live in the HTTP controllers of the legacy returns module, mixed with request handling.
+  consequences: Each new return rule needs changes in three controllers, and marketplace returns cannot reuse the rules.
+  remediation: Pin the behaviour with characterization tests, then sprout the rules into a domain policy behind a flag and compare it with the old code on real returns.
+  reporter: Fulfilment team
+  assignee: Fulfilment team
+  principal: 10
+  interest: 4
+  status: open
+  found: 2026-09-01
+  target: 2027-06-30
+- id: TD-03
+  name: Refund amount computed twice
+  type: code
+  quadrant: reckless-inadvertent
+  description: The returns module and the Payment component each compute the refund amount, with different rounding for partial returns.
+  consequences: Finance reconciles a few mismatched refunds by hand every week, and marketplace returns would add a third calculation.
+  remediation: Make Payment the only owner of the refund amount and have returns request it through the payment port.
+  reporter: Finance systems team
+  assignee: Payment team
+  principal: 6
+  interest: 3
+  status: open
+  found: 2026-08-20
+  target: 2027-06-30
+- id: TD-04
+  name: Return status set from several code paths
+  type: code
+  quadrant: reckless-inadvertent
+  description: Four code paths update the return status directly in the database, each with its own idea of a valid transition.
+  consequences: Returns get stuck in states customer care cannot change, and every new status needs all four paths checked.
+  remediation: Introduce a Return aggregate with its state machine and route every change through it, as was done for orders.
+  reporter: Customer care systems team
+  assignee: Fulfilment team
+  principal: 8
+  interest: 3
+  status: open
+  found: 2026-09-01
+  target: 2027-09-30
+- id: TD-05
+  name: Pricing interface leaks promotion internals
+  type: architectural
+  quadrant: prudent-inadvertent
+  description: Callers of Pricing read promotion objects directly instead of a quote, so a change to the promotion model breaks Ordering and the storefront.
+  consequences: A new promotion type takes three to four weeks instead of one to two, because callers must change with it.
+  remediation: Introduce a pricing port that returns quotes only, move callers by branch by abstraction, add a rule against new dependencies and delete the old interface.
+  reporter: Pricing team
+  assignee: Pricing team
+  principal: 20
+  interest: 4
+  status: in-progress
+  found: 2026-07-10
+  target: 2027-06-30
+- id: TD-06
+  name: Single-provider settings in the payment adapter
+  type: design
+  quadrant: prudent-deliberate
+  description: The payment adapter reads one provider's credentials and endpoints from global settings, a shortcut taken for the first release.
+  consequences: The second payment provider cannot be added without touching every deployment's configuration.
+  remediation: Move provider settings under a routing rule by market inside the Payment component, behind the existing port.
+  reporter: Payment team
+  assignee: Payment team
+  principal: 5
+  interest: 2
+  status: open
+  found: 2026-10-05
+  target: 2027-06-30
+- id: TD-07
+  name: Deprecated internal HTTP client
+  type: infrastructure
+  quadrant: prudent-deliberate
+  description: Several modules still use the old internal HTTP client, which lacks the timeouts and tracing headers of the platform's current client.
+  consequences: Calls through it have no deadline propagation, and each module patches security fixes by hand.
+  remediation: Migrate all callers centrally with an automated rewrite owned by the platform team, then remove the old client.
+  reporter: Platform team
+  assignee: Platform team
+  principal: 6
+  interest: 2
+  status: open
+  found: 2026-05-12
+  target: 2027-06-30
+- id: TD-08
+  name: Order events version 1 still published
+  type: versioning
+  quadrant: prudent-deliberate
+  description: The Order service publishes order events in versions 1 and 2, because two consumers have not moved to version 2.
+  consequences: Every change to an order event is implemented and tested twice, and the old version carries the customer email it should not.
+  remediation: Set a sunset date with the consumers' owners, track their move with the event-compatibility fitness function and stop version 1.
+  reporter: Ordering team
+  assignee: Ordering team
+  principal: 4
+  interest: 2
+  status: open
+  found: 2026-04-01
+  target: 2027-09-30
+- id: TD-09
+  name: Consumers written before the inbox convention
+  type: design
+  quadrant: prudent-inadvertent
+  description: Some event consumers were written before the convention that every consumer keeps an inbox, so a redelivered message can repeat its effect.
+  consequences: Notification sent about two thousand customers repeated confirmation emails in incident INC-2026-231; the same can happen in any consumer not yet audited.
+  remediation: Audit every consumer (action AI-05), add an inbox where it is missing and keep the shared redelivery fixture in each consumer's build.
+  reporter: Postmortem of INC-2026-231
+  assignee: Platform team
+  principal: 6
+  interest: 3
+  status: in-progress
+  found: 2026-11-18
+  target: 2027-01-31
+- id: TD-10
+  name: Flaky end-to-end checkout suite
+  type: test
+  quadrant: prudent-inadvertent
+  description: About one run in ten of the end-to-end checkout suite fails for timing reasons, not for defects.
+  consequences: Developers re-run the pipeline and stop trusting red builds.
+  remediation: Move the covered behaviour into contract and component tests and keep a small smoke suite.
+  reporter: Ordering team
+  assignee: Ordering team
+  principal: 8
+  interest: 1
+  status: open
+  found: 2026-03-20
+  target: 2027-09-30
+- id: TD-11
+  name: Hand-maintained deployment manifests
+  type: build
+  quadrant: prudent-deliberate
+  description: Deployment manifests are copied per environment and edited by hand instead of generated from one template.
+  consequences: Settings drift between environments; one drift a quarter is found during a release.
+  remediation: Generate manifests from the platform's template and check drift in the pipeline.
+  reporter: Platform team
+  assignee: Platform team
+  principal: 5
+  interest: 1
+  status: open
+  found: 2026-02-10
+  target: 2027-12-31
+- id: TD-12
+  name: Early decisions without records
+  type: documentation
+  quadrant: reckless-inadvertent
+  description: Four structural decisions of the first release, such as the outbox relay design, were never written as decision records.
+  consequences: New developers ask the same questions, and one reversal was proposed without knowing the original reasons.
+  remediation: Write retrospective decision records for the four decisions and link them from the architecture description.
+  reporter: Ordering team's software architect
+  assignee: Ordering team
+  principal: 2
+  interest: 0.5
+  status: open
+  found: 2026-06-01
+  target: 2027-03-31

@@ -33,3 +33,8 @@ assumptions:
     used_in: [reference-arch]
     why: "The handbook describes these mechanisms across chapters; grouping them as a template is the example's."
     status: proposed
+  - id: debt-items
+    value: "the twelve register items other than the synchronous Fulfilment call, their principal and interest in person-days, dates, quadrants and owners"
+    used_in: [tech-debt-register]
+    why: "The handbook gives the register's size, its split by kind and the nine high-interest items, not the items themselves."
+    status: proposed

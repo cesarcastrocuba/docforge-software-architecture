@@ -173,6 +173,9 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 4. **Ownership checked where the data lives.** Every saved-method use case
    checks ownership, deny by default, with generated negative tests (threat
    model).
+5. **Decisions become house rules.** The API design guidelines turn the Order
+   API's decisions into numbered MUST and SHOULD rules with a registry of
+   problem types, so the next API starts where this one ended.
 
 ## Trade-offs accepted
 

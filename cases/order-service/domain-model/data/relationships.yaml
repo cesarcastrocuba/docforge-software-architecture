@@ -1,0 +1,32 @@
+- upstream: pricing
+  downstream: ordering
+  pattern: customer-supplier
+  notes: Ordering states its needs as a consumer contract; the quote is the only interface between them.
+- upstream: ordering
+  downstream: payment
+  pattern: partnership, shared-kernel
+  notes: The two plan changes to the payment commands together; the shared kernel is limited to identifiers and the Money type.
+- upstream: catalogue
+  downstream: pricing
+  pattern: customer-supplier
+  notes: Pricing reads products and list prices from the catalogue's events and states the attributes it needs.
+- upstream: ordering
+  downstream: fulfilment
+  pattern: open-host-service, published-language
+  notes: Fulfilment consumes the published language of order events; its own anti-corruption layer faces the warehouse system.
+- upstream: ordering
+  downstream: notification
+  pattern: open-host-service, published-language
+  notes: Notification turns order events into customer emails.
+- upstream: ordering
+  downstream: finance
+  pattern: open-host-service, published-language
+  notes: Finance raises an Invoice from the confirmed-order event.
+- upstream: ordering
+  downstream: customer-care
+  pattern: open-host-service, published-language
+  notes: Customer Care reads order and shipment facts from events and owns the returns process.
+- upstream: identity
+  downstream: ordering
+  pattern: conformist
+  notes: Ordering accepts the identity service's token claims as they are.

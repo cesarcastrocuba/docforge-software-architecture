@@ -1,0 +1,7 @@
+summary: "The Order service's debt register at the start of the evolution programme: twelve items ranked by interest."
+section: "23.6"
+shows:
+  - "Debt items in the SEI template, with principal and interest in person-days"
+  - "Fowler's quadrant and a summary generated from one data file"
+  - "Items mapped to the roadmap's work packages"
+  - "Governance: monthly review and capacity set aside for debt"

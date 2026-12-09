@@ -48,3 +48,8 @@ assumptions:
     used_in: [risk-register]
     why: "Every score is a judgement for the example."
     status: proposed
+  - id: payment-schema-and-allow-list
+    value: "table and column names of the payment schema's logical model; no allow-list entry touching Payment when the extraction was planned"
+    used_in: [data-architecture, migration-plan]
+    why: "The handbook names the payment schema, attempt records and the 117-violation allow-list, not the columns or the state of the list at extraction time."
+    status: proposed

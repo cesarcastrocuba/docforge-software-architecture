@@ -1,0 +1,129 @@
+- id: pricing
+  name: Pricing
+  type: core
+  team: Ordering team (pricing team after eighteen months)
+  responsibility: Prices a cart with stacked promotions and market tax plug-ins, and issues the quote that Ordering accepts.
+  purpose: Give every cart the price the marketing team intends, with the promotions of the day and the tax rules of the market.
+  business_model: revenue
+  evolution: custom-built
+  roles:
+  - Analysis context
+  inbound:
+  - 'Web storefront: PriceCart query'
+  - 'Catalogue: product and list-price events'
+  outbound:
+  - 'Ordering: quote, the only interface between the two contexts'
+  - 'External tax service: tax request through an adapter'
+  decisions:
+  - Promotions are precomputed into the price list when a promotion changes; prices are not cached at checkout
+  - Tax rules are plug-ins per market, so a new market adds a plug-in and configuration
+  metrics:
+  - 'Lead time of a new promotion type: one to two weeks'
+  questions:
+  - Should the pricing team own the cart as well as the quote?
+- id: ordering
+  name: Ordering
+  type: core
+  team: Ordering team
+  responsibility: Turns an accepted cart into an order and takes it through payment to a final state, enforcing the order's invariants.
+  purpose: Accept an order, see it through payment to a final state exactly once and tell the rest of the business about it.
+  business_model: revenue
+  evolution: custom-built
+  roles:
+  - Execution context
+  - Gateway context
+  inbound:
+  - 'Web and mobile backends for frontend: PlaceOrder and CancelOrder commands'
+  - 'Logistics partners: PlaceOrder through the partner channel'
+  - 'Payment: AuthorizationSucceeded and AuthorizationDeclined outcomes'
+  - 'Fulfilment: ShipmentDispatched event'
+  outbound:
+  - 'Pricing: quote request'
+  - 'Payment: AuthorizePayment command with a payment attempt identifier'
+  - 'Fulfilment, Notification, Finance, Customer Care, Loyalty and analytics: order events'
+  decisions:
+  - An order whose payment outcome is unknown waits in PAYMENT_PENDING and is resolved by reconciliation
+  - A confirmed order may be cancelled only before shipment, compared on business time
+  - Each use case changes one Order; other rules run after commit through the outbox
+  assumptions:
+  - A customer's limit on unpaid orders is a soft rule, checked by a query and corrected afterwards
+  metrics:
+  - 'Invariant violations reaching production: 0 in the first six months'
+  - 'Version conflicts: below 1 in 10,000 commands'
+  questions:
+  - Revisit the aggregate boundary if orders with more than about fifty payment attempts become common
+- id: payment
+  name: Payment
+  type: core
+  team: Ordering team (payment team after eighteen months)
+  responsibility: Authorizes, voids and refunds the payment attempts of an order through the external provider, and hides the provider's codes.
+  purpose: Turn the provider's protocol and decline codes into four domain outcomes for Ordering.
+  business_model: revenue
+  evolution: custom-built
+  roles:
+  - Gateway context
+  inbound:
+  - 'Ordering: AuthorizePayment, VoidPayment and RefundPayment commands'
+  - 'Payment provider: callbacks'
+  outbound:
+  - 'Ordering: the four authorization outcomes'
+  - 'Payment provider: authorization and status calls through an adapter'
+  decisions:
+  - A retried callback with a known payment attempt identifier changes nothing
+  - A payment call times out after 1.5 seconds; reconciliation asks the provider every five minutes
+  metrics:
+  - 'Authorizations per payment attempt identifier: at most 1'
+- id: catalogue
+  name: Catalogue
+  type: supporting
+  team: Catalogue team
+  responsibility: Publishes the products that can be sold and their attributes; built simply as a read-optimized service.
+  business_model: engagement
+  evolution: product
+  roles:
+  - Specification context
+- id: fulfilment
+  name: Fulfilment
+  type: supporting
+  team: Fulfilment team (separate system)
+  responsibility: Turns confirmed orders into shipments and protects its model from the warehouse system with an anti-corruption layer.
+  business_model: engagement
+  evolution: product
+  roles:
+  - Execution context
+- id: customer-care
+  name: Customer Care
+  type: supporting
+  team: Customer care systems team
+  responsibility: Handles returns and customer requests after shipment, under customer-service rules.
+  business_model: engagement
+  evolution: product
+  roles:
+  - Execution context
+- id: finance
+  name: Finance
+  type: supporting
+  team: Finance systems team
+  responsibility: Raises invoices from confirmed orders and settles them with the payment records.
+  business_model: compliance
+  evolution: product
+  roles:
+  - Audit context
+- id: notification
+  name: Notification
+  type: generic
+  team: Ordering team
+  responsibility: Sends customer emails through an adopted delivery service; a thin context.
+  business_model: engagement
+  evolution: commodity
+  roles:
+  - Gateway context
+- id: identity
+  name: Identity
+  type: generic
+  team: Platform team
+  responsibility: Authenticates customers and issues the token claims every context accepts; adopted as a service.
+  business_model: compliance
+  evolution: commodity
+  roles:
+  - Gateway context

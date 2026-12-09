@@ -133,6 +133,9 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
    blocks with a conformance check each.
 3. **Evolution by evidence.** The roadmap starts with guardrails and invests
    where the hotspot report and lead time point.
+4. **Debt ranked by interest.** The technical debt register records the items
+   the programme repays first, with principal and interest, and maps each to a
+   work package of the roadmap.
 
 ## Trade-offs accepted
 

@@ -2,34 +2,13 @@
 # `docforge site coverage .` fails while a covered item stays listed.
 # The document types left here work at enterprise or portfolio level (vision,
 # capability map, application portfolio, contracts, cost over years, continuity
-# across a business); the solutions and enterprise architecture example sites
-# cover them. The cloud icon packs stay pending because the handbook is vendor
-# neutral; the deployment views here use the Kubernetes pack only.
+# across a business, value streams, gap analysis between architectures,
+# operating model, business case, technology standards), and so do the
+# ArchiMate layered view and the value-stream diagram; the solutions and
+# enterprise architecture example sites cover them. The cloud icon packs stay
+# pending because the handbook is vendor neutral; the deployment views here use
+# the Kubernetes pack only.
 pending:
-  document_types: [arch-vision, capability-map, app-portfolio, tco, bcdr, arch-contract]
+  document_types: [arch-vision, capability-map, app-portfolio, tco, bcdr, arch-contract, value-stream, gap-analysis, operating-model, business-case, tech-standards]
+  diagram_types: [layered-view, value-stream]
   icon_packs: [aws, azure, gcp]
-
-# Documents the cases will add when DocForge ships the software-architecture
-# types they need. `docforge site coverage` does not read this list; it is the
-# plan, kept here so the gap is visible.
-planned:
-  - document: cases/order-service/domain-model
-    type: domain-model
-    status: waiting for DocForge (docforge pull request 30)
-    content: "The Order context's tactical model: aggregate, entities, value objects, domain events and the five invariants (handbook 9.7)"
-  - document: cases/order-service/quality-scenarios
-    type: quality-scenarios
-    status: waiting for DocForge (docforge pull request 30)
-    content: "The four ranked characteristics as six-part scenarios with tactics, costs and fitness functions (handbook 3.8)"
-  - document: cases/order-api/api-guidelines
-    type: api-guidelines
-    status: waiting for DocForge (after pull request 30)
-    content: "The house rules behind ORDER-API-v1: resource naming, problem details, idempotency keys, cursor pagination, versioning and deprecation (handbook 12.7)"
-  - document: cases/payment-extraction/context-map
-    type: context-map diagram, in a domain-model document
-    status: waiting for DocForge (docforge pull request 30)
-    content: "Payment's relationships after the extraction: customer-supplier with Ordering through the command contracts, conformist to the provider behind an anti-corruption layer (handbook 8.7, A.5)"
-  - document: cases/platform-evolution/tech-debt-register
-    type: tech-debt-register
-    status: waiting for DocForge (a later batch of the software-architecture types)
-    content: "The forty items of the debt register with kind, cause, interest and owner, and the nine high-interest ones ranked (handbook 23.6)"

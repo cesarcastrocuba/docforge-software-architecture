@@ -1,0 +1,7 @@
+summary: "The Order API's design decisions turned into numbered BCP 14 rules for every checkout API."
+section: "12.7"
+shows:
+  - "Rules in MUST, SHOULD and MAY with rationale, references and lint rule"
+  - "A registry of RFC 9457 problem types for the Order API"
+  - "Idempotency keys, action resources, long-running operations and bulk requests"
+  - "Versioning with six months' notice, rate limits per caller and published objectives"
