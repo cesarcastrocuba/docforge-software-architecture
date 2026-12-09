@@ -1,12 +1,16 @@
 name: Release
 
+# Runs when a tag vX.Y.Z is pushed, or by hand (workflow_dispatch from main).
+# By hand, a tag that does not exist yet is created on the dispatched commit of
+# main, so the owner can release without pushing a tag; an existing tag is
+# built and finished as it is.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to build and finish, such as v1.0.5
+        description: Release tag to create or finish, such as v1.0.5
         required: true
 
 permissions:
@@ -21,6 +25,21 @@ jobs:
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Create the tag on main when dispatched by hand
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag must be vX.Y.Z, got $TAG"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG exists; building it as it is."
+            exit 0
+          fi
+          main="refs/heads/${{ github.event.repository.default_branch }}"
+          [ "$GITHUB_REF" = "$main" ] || { echo "::error::dispatch from $main to create a new tag, not $GITHUB_REF"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          echo "Created $TAG on $GITHUB_SHA."
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}

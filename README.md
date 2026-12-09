@@ -65,6 +65,13 @@ make check    # validate every document
 make site     # the site pages and downloads under site/ (Quarto renders them)
 ```
 
+## Release
+
+The `Release` workflow builds the site from a tag, attaches the downloads to
+the GitHub release and deploys the pages to GitHub Pages. Run it from the
+Actions tab on `main` with a tag such as `v1.0.0`: a tag that does not exist
+yet is created on that commit of `main`. Pushing a tag `vX.Y.Z` runs it too.
+
 ## Licence
 
 The documents and diagrams are under CC BY-SA 4.0 (`LICENSE`); the build files
