@@ -43,3 +43,13 @@ assumptions:
     used_in: [sad, lld]
     why: "The handbook says inbox entries are kept for twice the redelivery window, not the window itself."
     status: proposed
+  - id: context-owners
+    value: "Customer Care owned by a customer care systems team; Finance classified supporting; Catalogue upstream of Pricing as customer-supplier; Notification owned by the ordering team"
+    used_in: [domain-model]
+    why: "The handbook names these contexts and the finance systems team but not every owner, classification or relationship; the map needs them to be complete."
+    status: proposed
+  - id: qas-ratings
+    value: "importance and difficulty ratings (H, M, L) of the nine quality scenarios"
+    used_in: [quality-scenarios]
+    why: "The handbook ranks the four characteristics but does not rate each scenario; the utility tree needs the ratings."
+    status: proposed

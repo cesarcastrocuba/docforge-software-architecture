@@ -1,0 +1,7 @@
+summary: "The checkout's subdomains, nine bounded contexts, their context map and the Order aggregate."
+section: "8.7"
+shows:
+  - "Subdomains classified core, supporting or generic, with the investment each receives"
+  - "A context map with Evans's relationship patterns, and a canvas per core context"
+  - "A glossary per context that resolves the three meanings of \"order\""
+  - "The Order aggregate as a UML class diagram and its states as a state machine"

@@ -36,6 +36,11 @@ sources:
     publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
     date: "2026-12-08"
     url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch04-architectural-styles.qmd"
+  - id: order-handbook-8-7
+    title: "Software Architecture Handbook, Section 8.7: Mapping the checkout's domain"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-08"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch08-strategic-ddd.qmd"
   - id: order-handbook-9-7
     title: "Software Architecture Handbook, Section 9.7: Modeling the Order aggregate"
     publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"

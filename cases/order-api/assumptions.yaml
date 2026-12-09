@@ -48,3 +48,8 @@ assumptions:
     used_in: [threat-model]
     why: "The handbook says a limit per customer; its window is the case's choice."
     status: proposed
+  - id: guideline-extras
+    value: "problem types validation-failed (400), order-not-cancellable (409) and bulk-too-large (413); lint rule names; exceptions approved by the head of engineering; six-monthly review of the guidelines"
+    used_in: [api-guidelines]
+    why: "The handbook gives the key-conflict and out-of-stock problems and the design decisions; a complete guideline needs the rest of the registry and its governance."
+    status: proposed

@@ -47,6 +47,25 @@ Two domains own the data. **Payment** owns attempts, the ledger, token reference
 
 An **order reference** has one or more **payment attempts**; the orchestrator in Ordering creates the `payment_attempt_id` and stores it with the order, so that a retried command is recognised [@pay-handbook-6-6]. Each attempt has a stream of **ledger events**: authorized, authorization failed, captured, voided, refunded. A **provider token reference** stands for the card or wallet at the provider; the card number never reaches the service. A **gift-card balance** is a stream of its own, debited and credited by ledger events. A **settlement record** is a line of the provider's daily settlement file. **Finance ledger projections** are read models derived from the ledger.
 
+@fig-payment-er shows the logical model of the `payment` schema. The order identifier is stored as a reference, not as a foreign key into the ordering schema, because each module's database user has rights only on its own schema [@pay-handbook-6-6]; the dashed line marks it.
+
+```diagram
+type: er-diagram
+id: fig-payment-er
+title: "Payment schema, logical model"
+entities:
+  - {id: order_ref, name: order_reference, attributes: ["PK order_id", "market", "currency"]}
+  - {id: attempt, name: payment_attempt, attributes: ["PK payment_attempt_id", "FK order_id", "FK token_ref_id", "amount_minor", "state"]}
+  - {id: token, name: provider_token_reference, attributes: ["PK token_ref_id", "provider", "expires_at"]}
+  - {id: ledger, name: ledger_event, attributes: ["PK stream_id", "PK sequence", "FK payment_attempt_id", "event_type", "occurred_at"]}
+  - {id: settlement, name: settlement_record, attributes: ["PK file_id", "PK line_no", "FK payment_attempt_id", "settled_amount_minor"]}
+relations:
+  - {from: order_ref, to: attempt, from_cardinality: one, to_cardinality: one-or-many, label: is paid by, identifying: false}
+  - {from: token, to: attempt, from_cardinality: one, to_cardinality: zero-or-many, label: funds}
+  - {from: attempt, to: ledger, from_cardinality: one, to_cardinality: one-or-many, label: records}
+  - {from: attempt, to: settlement, from_cardinality: zero-or-one, to_cardinality: zero-or-many, label: settles}
+```
+
 The ledger is the record finance needs: the history of authorizations, captures and refunds, which is why event sourcing was kept for Payment and not used for orders [@pay-handbook-10-8].
 
 ## Volumes {#sec-volumes}

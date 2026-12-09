@@ -1,0 +1,7 @@
+summary: "The Order service's quality requirements as nine six-part scenarios, with tactics and fitness functions."
+section: "3.8"
+shows:
+  - "A utility tree generated from a CSV file, rated by importance and difficulty"
+  - "Nine scenarios in the six parts, each with a measurable response"
+  - "Tactics with their accepted cost and the parameters on record"
+  - "A fitness function per scenario, and the campaign result"

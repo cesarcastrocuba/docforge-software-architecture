@@ -217,6 +217,11 @@ low-level design before the aggregate's code is merged.
    (ADR-0002).
 5. **Commit state and event together.** The order and its event are written in
    one transaction through an outbox; every consumer keeps an inbox.
+6. **Boundaries from evidence.** The domain model classifies the subdomains,
+   maps nine bounded contexts with their relationship patterns and resolves the
+   three meanings of "order" (domain model).
+7. **Qualities a test can check.** Nine six-part scenarios carry ratings,
+   tactics and a fitness function each (quality scenarios).
 
 ## Trade-offs accepted
 
@@ -257,6 +262,6 @@ choice sits behind a port or a platform boundary *(assumed)*.
 ## Provenance
 
 Derived from Appendix A.1 and A.2 and the worked examples in Sections 1.6, 3.8,
-4.8, 9.7 and 15.7 of the *Software Architecture Handbook* by Franz César Castro
+4.8, 8.7, 9.7 and 15.7 of the *Software Architecture Handbook* by Franz César Castro
 Cuba, release v1.0.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
 every figure marked *(assumed)* are fictitious.

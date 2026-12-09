@@ -1,0 +1,5 @@
+- {type: "https://api.harbourline.example/problems/validation-failed", title: The request is not valid, status: 400, use: A field is missing or has the wrong format; the invalid fields are listed in an errors extension member}
+- {type: "https://api.harbourline.example/problems/idempotency-key-conflict", title: The idempotency key was used with a different request, status: 422, use: The Idempotency-Key of a POST was already stored with a different body}
+- {type: "https://api.harbourline.example/problems/out-of-stock", title: Items are out of stock, status: 409, use: One or more lines can no longer be supplied; the affected line identifiers are listed in a lines extension member}
+- {type: "https://api.harbourline.example/problems/order-not-cancellable", title: The order can no longer be cancelled, status: 409, use: A cancellation arrives for an order that is shipped, rejected or already cancelled}
+- {type: "https://api.harbourline.example/problems/bulk-too-large", title: The bulk request has too many items, status: 413, use: A bulk tracking update holds more than 500 items; larger uploads use the asynchronous job}

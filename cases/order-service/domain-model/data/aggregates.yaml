@@ -1,0 +1,11 @@
+- id: AGG-01
+  context: ordering
+  name: Order
+  root: Order
+  invariants:
+  - Order lines cannot change after acceptance
+  - Only one payment attempt may be in progress
+  - Successful authorizations sum to the order total before confirmation
+  - A confirmed order may be cancelled only before shipment
+  - A rejected order cannot be confirmed
+  events: OrderAccepted, OrderConfirmed, OrderRejected, OrderCancelled, OrderCancellationRequested

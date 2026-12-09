@@ -62,6 +62,24 @@ model: ../model/estate.yaml
 view: {as_of: today, at: {core: [0, 0], payment-module: [0, 1], ambassador: [0, 2], provider: [0, 3], broker: [1, 1], core-db: [2, 0], payment-schema: [2, 2]}}
 ```
 
+Extraction is possible because the module boundary already holds in code. @fig-module-uses shows the uses relation the architecture tests enforce in the core: Ordering depends on the APIs of Cart and Pricing, Payment and Customer; nothing depends on Ordering's implementation, and Payment depends on no other module [@pay-handbook-6-6]. The 117 violations recorded on an allow-list when the modules were introduced were paid down at roughly ten percent of each iteration [@pay-handbook-6-6]; when the extraction was planned, the allow-list held no entry that touched Payment [@payment-assumptions].
+
+```diagram
+type: module-dependencies
+id: fig-module-uses
+title: "Modules of the core and their uses relation"
+layers: [Process, Domain services]
+modules:
+  - {id: ordering, label: Ordering, layer: Process}
+  - {id: pricing, label: Cart and Pricing API, layer: Domain services}
+  - {id: payment, label: Payment API, layer: Domain services}
+  - {id: customer, label: Customer API, layer: Domain services}
+dependencies:
+  - {from: ordering, to: pricing, label: final quote}
+  - {from: ordering, to: payment, label: payment commands}
+  - {from: ordering, to: customer, label: customer profile}
+```
+
 | Area | Baseline | Constraint |
 | :--- | :--- | :--- |
 | Code | Payment module with its own API and implementation projects; architecture tests forbid other modules from reaching its implementation | The extraction may not change Payment's public interface |

@@ -1,0 +1,33 @@
+- term: Cart
+  context: pricing
+  definition: The products a customer intends to buy, before an order exists; checking it out creates a valid Order.
+- term: Quote
+  context: pricing
+  definition: The price of a cart at a given moment, with promotions and the market's taxes applied; the only thing Ordering takes from Pricing.
+- term: Promotion
+  context: pricing
+  definition: A marketing rule that changes the price of a cart; several promotions can stack on one cart.
+- term: Order
+  context: ordering
+  definition: A priced cart the customer has committed to pay, with its lines, payment attempts and state.
+- term: Payment attempt
+  context: ordering
+  definition: One try to authorize the order total, identified by a payment attempt identifier that makes retries idempotent.
+- term: PAYMENT_PENDING
+  context: ordering
+  definition: The state of an order whose payment outcome is not yet known; reconciliation resolves it.
+- term: Authorization outcome
+  context: payment
+  definition: One of four domain results of an authorization, translated from the provider's codes.
+- term: Product
+  context: catalogue
+  definition: An item that can be sold, with the attributes the storefront shows.
+- term: Shipment
+  context: fulfilment
+  definition: The unit of work of the warehouse, created from a confirmed order; what the old system also called an order.
+- term: Return
+  context: customer-care
+  definition: A customer's request to send back shipped items, decided by customer-service rules.
+- term: Invoice
+  context: finance
+  definition: The financial record raised from a confirmed order; what the old system also called an order.
