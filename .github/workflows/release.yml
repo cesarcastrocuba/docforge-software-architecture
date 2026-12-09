@@ -61,6 +61,9 @@ jobs:
           base="https://github.com/${{ github.repository }}/releases/download/${TAG}/"
           docforge site build . --release-url "$base"
           docforge site check .
+      - name: Write the GitHub edition
+        # Every document as Markdown with its diagrams, from the exports the build just made.
+        run: python3 .github/scripts/read_edition.py . "$RUNNER_TEMP/read" --tag "$TAG"
       - name: Render the site
         run: |
           quarto render
@@ -87,6 +90,20 @@ jobs:
             sleep 1
           done
           gh release edit "$TAG" --draft=false --latest
+      - name: Publish the GitHub edition on the read branch
+        # Replaces the orphan `read` branch with this release's edition. Nothing is
+        # committed to main.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/read"
+          git init -q -b read
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "GitHub edition of $TAG"
+          git push --force -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" read
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

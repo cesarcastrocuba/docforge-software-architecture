@@ -72,6 +72,14 @@ the GitHub release and deploys the pages to GitHub Pages. Run it from the
 Actions tab on `main` with a tag such as `v1.0.0`: a tag that does not exist
 yet is created on that commit of `main`. Pushing a tag `vX.Y.Z` runs it too.
 
+## Reading on GitHub
+
+The [`read` branch](https://github.com/cesarcastrocuba/docforge-software-architecture/tree/read) has every
+document as Markdown with its diagrams, so a case can be read on github.com
+without the site. Each release replaces it: the `Release` workflow runs
+`.github/scripts/read_edition.py` on DocForge's Markdown exports and pushes the
+result. Edit the sources on `main`, never the `read` branch.
+
 ## Licence
 
 The documents and diagrams are under CC BY-SA 4.0 (`LICENSE`); the build files
