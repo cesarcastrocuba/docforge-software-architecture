@@ -51,7 +51,7 @@ Six principles and the template that carries them
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Principles
+Kicker: Principles
 # Every principle has a review question and a fitness function
 
 ## Data and messages
@@ -74,7 +74,7 @@ The failing examples in the principles document are our own: the saved-carts pro
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Template
+Kicker: Template
 # A new component starts with an inbox, an outbox and traces through the broker
 
 ## Code
@@ -104,7 +104,7 @@ Guardrails first, then providers, pricing and returns
 
 <!-- layout: content -->
 <!-- condensed: keep -->
-Kicker: 2 · Investment
+Kicker: Investment
 # Returns, the pricing interface and provider routing take most of the investment
 
 ```diagram
@@ -135,7 +135,7 @@ Lead time for returns is three times the service average, and the returns code t
 ---
 
 <!-- layout: cards -->
-Kicker: 2 · Plan
+Kicker: Plan
 # Four plateaus, each a stable state with a measure at exit
 
 ## Guardrails
@@ -164,7 +164,7 @@ What we ask for
 ---
 
 <!-- layout: cards -->
-Kicker: 3 · Decision
+Kicker: Decision
 # We ask you to endorse three things today
 
 ## The principles

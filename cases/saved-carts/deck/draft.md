@@ -52,7 +52,7 @@ One owner, one interface, one stated rule
 ---
 
 <!-- layout: comparison -->
-Kicker: 1 · Findings
+Kicker: Findings
 # Every Major finding has a resolution in version 2
 
 | Finding | Classification | Resolution |
@@ -71,7 +71,7 @@ The sixth finding, no decision record, is closed by a decision record that keeps
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Conflicts
+Kicker: Conflicts
 # No item a customer added is ever lost
 
 ## Added lines
@@ -101,7 +101,7 @@ What we ask for
 ---
 
 <!-- layout: cards -->
-Kicker: 2 · Decision
+Kicker: Decision
 # We ask you to endorse the revised design
 
 ## The design

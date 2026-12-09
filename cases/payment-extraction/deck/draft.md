@@ -52,7 +52,7 @@ Three answers to the audit
 ---
 
 <!-- layout: comparison -->
-Kicker: 1 · Options
+Kicker: Options
 # Extraction is the only answer that leaves the other teams alone
 
 | Criterion | Extract Payment | Controls on the whole core | Hosted orchestration |
@@ -77,7 +77,7 @@ Run, switch, move the data, then delete
 
 <!-- layout: content -->
 <!-- condensed: keep -->
-Kicker: 2 · Steps
+Kicker: Steps
 # Each step until the last can be reversed by configuration
 
 ```diagram
@@ -101,7 +101,7 @@ The steps follow the handbook's incremental pattern. First, deploy the Payments 
 
 <!-- layout: content -->
 <!-- condensed: omit -->
-Kicker: 2 · Target
+Kicker: Target
 # In the target, Payment has its own namespace and database
 
 ```diagram
@@ -122,7 +122,7 @@ The view is drawn from the same model as the migration plan's today, transition 
 ---
 
 <!-- layout: cards -->
-Kicker: 2 · Evidence
+Kicker: Evidence
 # No step goes live without evidence from the step before
 
 ## Before the switch
@@ -151,7 +151,7 @@ And when we would undo it
 ---
 
 <!-- layout: cards -->
-Kicker: 3 · Cost
+Kicker: Cost
 # The cost is real, and we record it
 
 ## We add
@@ -175,7 +175,7 @@ The merge-back condition is written into the decision record as its review trigg
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Decision
+Kicker: Decision
 # We ask you to endorse three things today
 
 ## The extraction

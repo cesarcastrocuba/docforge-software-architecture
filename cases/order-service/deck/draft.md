@@ -52,7 +52,7 @@ Four ranked characteristics, each with a measure
 ---
 
 <!-- layout: cards -->
-Kicker: 1 · Characteristics
+Kicker: Characteristics
 # Integrity first, then availability, performance and change
 
 ## Integrity
@@ -85,7 +85,7 @@ One deployable core, enforced modules, acknowledge then pay
 ---
 
 <!-- layout: content -->
-Kicker: 2 · Structure
+Kicker: Structure
 # Four modules in one core, each with its own schema and ports
 
 ```diagram
@@ -123,7 +123,7 @@ Why one deployable core, and why payment waits
 ---
 
 <!-- layout: comparison -->
-Kicker: 3 · Style decision
+Kicker: Style decision
 # A modular monolith keeps transactions local and operations small
 
 | Criterion | Modular monolith + Catalogue | Service-based, shared database | Eight microservices |
@@ -141,7 +141,7 @@ ADR-0001. Two teams of four cannot operate eight services with their pipelines, 
 ---
 
 <!-- layout: comparison -->
-Kicker: 3 · Workflow decision
+Kicker: Workflow decision
 # An orchestrated saga takes the provider out of the customer's wait
 
 | Criterion | Payment in the request | Choreography | Orchestrated saga |
@@ -165,7 +165,7 @@ Fitness functions, not good intentions
 ---
 
 <!-- layout: cards -->
-Kicker: 4 · Verification
+Kicker: Verification
 # Every rule has a test that fails the build or the night
 
 ## Every build
@@ -190,7 +190,7 @@ The first nightly fault-injection run failed: a retry in the reconciliation job 
 ---
 
 <!-- layout: cards -->
-Kicker: 5 · Decision
+Kicker: Decision
 # We ask you to endorse three things before release
 
 ## The pending state

@@ -38,7 +38,7 @@ The scope is the code the five stream-aligned teams, the pricing team and the pl
 
 # Principles {#sec-principles}
 
-The table is generated from the data file, so every document quotes the same wording.
+The principles below are generated from the data file and grouped by TOGAF domain (business, data, application, technology), so every document quotes the same wording.
 
 <!-- principles -->
 
