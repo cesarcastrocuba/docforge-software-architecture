@@ -19,6 +19,9 @@ shipped by CoreForge:
 It also runs the `content` workflow, the content tier: Markdown lint (markdownlint-cli2) and an
 offline link and anchor check (lychee) of the repository documentation, and Ruff on helper scripts.
 
+A weekly scheduled run of `content` also checks external URLs; list any that must be skipped in
+`.lycheeignore`.
+
 Both workflows report findings as warnings until they are switched to `enforce: true`.
 Dependabot keeps the pinned actions current, and [`SECURITY.md`](SECURITY.md) explains how to
 report a vulnerability.
