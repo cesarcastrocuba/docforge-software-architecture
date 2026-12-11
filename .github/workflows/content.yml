@@ -4,7 +4,7 @@ name: content
 # Source: https://github.com/cesarcastrocuba/coreforge/blob/main/sdlc/README.md
 # The case documents are built and checked by this repository's own `ci` workflow, so this one
 # checks only the documentation.
-# Dependabot keeps the pinned commit current. Set `enforce: true` once the documentation is clean.
+# Dependabot keeps the pinned commit current. Findings fail the job (`enforce: true`).
 #
 # Pull requests and pushes check links offline. The weekly scheduled run (Monday 06:17 UTC) also
 # checks external URLs; list URLs that must be skipped in `.lycheeignore` (one regex per line).
@@ -29,5 +29,5 @@ jobs:
       contents: read
     uses: cesarcastrocuba/coreforge/.github/workflows/reusable-content.yml@3af830b01d5aad9caff9a50a026d723b8d0b5948 # v0.6.0
     with:
-      enforce: false
+      enforce: true
       external-links: ${{ github.event_name == 'schedule' }}
