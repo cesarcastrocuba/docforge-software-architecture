@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 902.5 434.2" width="902.5pt" height="434.2pt" role="img">
+<title>Diagram</title>
+<desc>The backends for frontend and partners call the Order API. The Order API and the order consumers are deployments of the core, which stores orders, outbox and saga state in the core database. A change data capture relay publishes the outbox to the broker; the consumers read replies and events from the broker. The payment ambassador carries provider calls. Catalogue is a separate service that publishes price lists.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="237.5" y="1.0" width="451.5" height="405.2" fill="none" stroke="#444444" stroke-width="1" stroke-dasharray="5 3"/>
+<line x1="166.0" y1="77.0" x2="249.5" y2="77.0" stroke="#707070" stroke-width="1"/>
+<polygon points="249.5,77.0 241.5,81.0 241.5,73.0" fill="#707070"/>
+<line x1="409.5" y1="69.0" x2="517.0" y2="69.0" stroke="#707070" stroke-width="1"/>
+<polygon points="517.0,69.0 509.0,73.0 509.0,65.0" fill="#707070"/>
+<polyline points="409.5,195.0 417.5,195.0 417.5,63.0 517.0,63.0" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="517.0,63.0 509.0,67.0 509.0,59.0" fill="#707070"/>
+<line x1="597.0" y1="145.0" x2="597.0" y2="113.0" stroke="#707070" stroke-width="1"/>
+<polygon points="597.0,113.0 601.0,121.0 593.0,121.0" fill="#707070"/>
+<line x1="677.0" y1="195.0" x2="736.5" y2="195.0" stroke="#707070" stroke-width="1"/>
+<polygon points="736.5,195.0 728.5,199.0 728.5,191.0" fill="#707070"/>
+<polyline points="736.5,220.0 697.0,220.0 697.0,253.0 463.2,253.0 463.2,220.0 409.5,220.0" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="409.5,220.0 417.5,216.0 417.5,224.0" fill="#707070"/>
+<line x1="816.5" y1="113.0" x2="816.5" y2="145.0" stroke="#707070" stroke-width="1"/>
+<polygon points="816.5,145.0 812.5,137.0 820.5,137.0" fill="#707070"/>
+<line x1="329.5" y1="245.0" x2="329.5" y2="277.0" stroke="#707070" stroke-width="1"/>
+<polygon points="329.5,277.0 325.5,269.0 333.5,269.0" fill="#707070"/>
+<line x1="517.0" y1="327.0" x2="409.5" y2="327.0" stroke="#707070" stroke-width="1"/>
+<polygon points="409.5,327.0 417.5,323.0 417.5,331.0" fill="#707070"/>
+<line x1="249.5" y1="327.0" x2="166.0" y2="327.0" stroke="#707070" stroke-width="1"/>
+<polygon points="166.0,327.0 174.0,323.0 174.0,331.0" fill="#707070"/>
+<rect x="6.0" y="41.0" width="160.0" height="72.0" rx="6" ry="6" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<text x="86.0" y="64.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Clients</text>
+<text x="86.0" y="76.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Person]</text>
+<text x="86.0" y="87.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Backends for frontend,</text>
+<text x="86.0" y="98.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">partners</text>
+<rect x="249.5" y="13.0" width="160.0" height="100.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="329.5" y="50.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Order API</text>
+<text x="329.5" y="62.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Core, HTTP</text>
+<text x="329.5" y="73.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">adapter]</text>
+<text x="329.5" y="84.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Accepts and reads orders</text>
+<rect x="249.5" y="145.0" width="160.0" height="100.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="329.5" y="182.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Order consumers</text>
+<text x="329.5" y="194.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Core, message</text>
+<text x="329.5" y="205.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">adapters]</text>
+<text x="329.5" y="216.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Saga steps, inbox, read model</text>
+<rect x="517.0" y="277.0" width="160.0" height="100.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="597.0" y="319.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Scheduled jobs</text>
+<text x="597.0" y="331.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Core, single-run]</text>
+<text x="597.0" y="342.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Reconciliation, clean-up</text>
+<path d="M 517.0,25.0 L 517.0,101.0 A 80.0,12.0 0 0 0 677.0,101.0 L 677.0,25.0 Z" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<ellipse cx="597.0" cy="25.0" rx="80.0" ry="12.0" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="597.0" y="56.6" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Core database</text>
+<text x="597.0" y="68.4" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Database: Relational, one</text>
+<text x="597.0" y="79.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">schema per module]</text>
+<text x="597.0" y="90.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Orders, outbox, inbox, saga</text>
+<text x="597.0" y="102.1" font-size="9.0" text-anchor="middle" fill="#FFFFFF">state</text>
+<rect x="517.0" y="145.0" width="160.0" height="100.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="597.0" y="182.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Outbox relay</text>
+<text x="597.0" y="194.0" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Change data</text>
+<text x="597.0" y="205.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">capture]</text>
+<text x="597.0" y="216.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Publishes committed events</text>
+<rect x="736.5" y="145.0" width="160.0" height="100.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<line x1="882.5" y1="190.0" x2="890.5" y2="190.0" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="882.5" y1="195.0" x2="890.5" y2="195.0" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="882.5" y1="200.0" x2="890.5" y2="200.0" stroke="#FFFFFF" stroke-width="1"/>
+<text x="816.5" y="187.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Event broker</text>
+<text x="816.5" y="199.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Queue: At least once]</text>
+<text x="816.5" y="210.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Events and commands</text>
+<rect x="249.5" y="277.0" width="160.0" height="100.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="329.5" y="319.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Payment ambassador</text>
+<text x="329.5" y="331.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Sidecar proxy]</text>
+<text x="329.5" y="342.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Timeout, retry, breaker, mTLS</text>
+<rect x="736.5" y="13.0" width="160.0" height="100.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="816.5" y="55.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Catalogue</text>
+<text x="816.5" y="67.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Separate service]</text>
+<text x="816.5" y="78.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Products and price lists</text>
+<rect x="6.0" y="277.0" width="160.0" height="100.0" rx="6" ry="6" fill="#757575" stroke="#999999" stroke-width="1"/>
+<text x="86.0" y="319.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Payment provider</text>
+<text x="86.0" y="331.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="86.0" y="342.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Authorizes payments</text>
+<circle cx="86.0" cy="27.0" r="14.0" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<rect x="192.8" y="71.0" width="30.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="207.8" y="80.5" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS</text>
+<rect x="452.6" y="77.0" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="463.2" y="86.5" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="406.9" y="123.0" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="417.5" y="132.5" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="586.4" y="127.0" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="597.0" y="136.5" font-size="8.0" text-anchor="middle" fill="#222222">CDC</text>
+<rect x="694.0" y="189.0" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="706.8" y="198.5" font-size="8.0" text-anchor="middle" fill="#222222">AMQP</text>
+<rect x="567.3" y="247.0" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="580.1" y="256.5" font-size="8.0" text-anchor="middle" fill="#222222">AMQP</text>
+<rect x="803.7" y="119.0" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="816.5" y="128.5" font-size="8.0" text-anchor="middle" fill="#222222">AMQP</text>
+<rect x="316.7" y="251.0" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="329.5" y="260.5" font-size="8.0" text-anchor="middle" fill="#222222">HTTP</text>
+<rect x="450.4" y="321.0" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="463.2" y="330.5" font-size="8.0" text-anchor="middle" fill="#222222">HTTP</text>
+<rect x="181.8" y="321.0" width="52.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="207.8" y="330.5" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS mTLS</text>
+<rect x="241.5" y="388.0" width="68.4" height="13.2" fill="#FFFFFF"/>
+<text x="243.5" y="400.2" font-size="9.0" text-anchor="start" fill="#444444">Order service</text>
+<g class="diagram-legend">
+<rect x="20.0" y="420.2" width="26.0" height="8.0" rx="6" ry="6" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<circle cx="33.0" cy="416.8" r="2.5" fill="#08427B" stroke="#08427B" stroke-width="1"/>
+<text x="51.0" y="424.2" font-size="8.0" text-anchor="start" fill="#444444">Person</text>
+<rect x="93.4" y="414.2" width="26.0" height="14.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="124.4" y="424.2" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<path d="M 180.0,417.8 L 180.0,424.8 A 13.0,3.5 0 0 0 206.0,424.8 L 206.0,417.8 Z" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<ellipse cx="193.0" cy="417.8" rx="13.0" ry="3.5" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<text x="211.0" y="424.2" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<rect x="262.2" y="414.2" width="26.0" height="14.0" rx="6" ry="6" fill="#2C79C4" stroke="#438DD5" stroke-width="1"/>
+<line x1="274.2" y1="416.2" x2="282.2" y2="416.2" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="274.2" y1="421.2" x2="282.2" y2="421.2" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="274.2" y1="426.2" x2="282.2" y2="426.2" stroke="#FFFFFF" stroke-width="1"/>
+<text x="293.2" y="424.2" font-size="8.0" text-anchor="start" fill="#444444">Queue</text>
+<rect x="331.2" y="414.2" width="26.0" height="14.0" rx="6" ry="6" fill="#757575" stroke="#999999" stroke-width="1"/>
+<text x="362.2" y="424.2" font-size="8.0" text-anchor="start" fill="#444444">External Software System</text>
+<rect x="483.8" y="415.2" width="26.0" height="12.0" fill="none" stroke="#444444" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="514.8" y="424.2" font-size="8.0" text-anchor="start" fill="#444444">Boundary</text>
+<line x1="566.0" y1="421.2" x2="592.0" y2="421.2" stroke="#707070" stroke-width="1"/>
+<polygon points="592.0,421.2 584.0,425.2 584.0,417.2" fill="#707070"/>
+<text x="597.0" y="424.2" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

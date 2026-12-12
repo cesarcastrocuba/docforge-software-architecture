@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660.0 312.0" width="660.0pt" height="312.0pt" role="img">
+<title>Diagram</title>
+<desc>The web backend for frontend and the mobile backend for frontend call the cart interface of the Cart and Pricing module to read and change the cart. The cart service in the module writes cart lines to the cart schema and publishes CartChanged through its outbox to the mobile backend. The mobile backend turns CartChanged into a push notification for the app. At checkout, Ordering asks Cart and Pricing for a final quote.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="180.0" y1="70.0" x2="250.0" y2="70.0" stroke="#707070" stroke-width="1"/>
+<polygon points="250.0,70.0 242.0,74.0 242.0,66.0" fill="#707070"/>
+<line x1="176.7" y1="170.0" x2="253.3" y2="120.0" stroke="#707070" stroke-width="1"/>
+<polygon points="253.3,120.0 248.8,127.7 244.4,121.0" fill="#707070"/>
+<line x1="330.0" y1="120.0" x2="330.0" y2="170.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,170.0 326.0,162.0 334.0,162.0" fill="#707070"/>
+<line x1="410.0" y1="220.0" x2="480.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="480.0,220.0 472.0,224.0 472.0,216.0" fill="#707070"/>
+<line x1="250.0" y1="220.0" x2="180.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="180.0,220.0 188.0,216.0 188.0,224.0" fill="#707070"/>
+<line x1="480.0" y1="70.0" x2="410.0" y2="70.0" stroke="#707070" stroke-width="1"/>
+<polygon points="410.0,70.0 418.0,66.0 418.0,74.0" fill="#707070"/>
+<rect x="20.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="100.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Web BFF</text>
+<text x="100.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Storefront team]</text>
+<text x="100.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Pages and checkout</text>
+<rect x="20.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="100.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Mobile BFF</text>
+<text x="100.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Mobile team]</text>
+<text x="100.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">App screens, push</text>
+<rect x="250.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="330.0" y="57.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Cart interface</text>
+<text x="330.0" y="69.0" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Module API]</text>
+<text x="330.0" y="80.2" font-size="9.0" text-anchor="middle" fill="#000000">addItem, changeLine, getCart,</text>
+<text x="330.0" y="91.5" font-size="9.0" text-anchor="middle" fill="#000000">mergeLines</text>
+<rect x="250.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="330.0" y="207.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Cart service</text>
+<text x="330.0" y="219.0" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Module</text>
+<text x="330.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#000000">implementation]</text>
+<text x="330.0" y="241.5" font-size="9.0" text-anchor="middle" fill="#000000">Lines, versions, merge rule</text>
+<rect x="480.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="560.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Ordering</text>
+<text x="560.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Module]</text>
+<text x="560.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">Final quote at checkout</text>
+<path d="M 480.0,182.0 L 480.0,258.0 A 80.0,12.0 0 0 0 640.0,258.0 L 640.0,182.0 Z" fill="#999999" stroke="#999999" stroke-width="1"/>
+<ellipse cx="560.0" cy="182.0" rx="80.0" ry="12.0" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="560.0" y="218.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">cart schema</text>
+<text x="560.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Database: Relational]</text>
+<rect x="199.8" y="59.0" width="30.4" height="22.0" fill="#FFFFFF"/>
+<text x="215.0" y="68.0" font-size="8.0" text-anchor="middle" fill="#444444">Read,</text>
+<text x="215.0" y="78.0" font-size="8.0" text-anchor="middle" fill="#444444">change</text>
+<rect x="184.4" y="134.0" width="61.2" height="22.0" fill="#FFFFFF"/>
+<text x="215.0" y="143.0" font-size="8.0" text-anchor="middle" fill="#444444">Read, change,</text>
+<text x="215.0" y="153.0" font-size="8.0" text-anchor="middle" fill="#444444">merge</text>
+<rect x="290.6" y="139.0" width="78.8" height="12.0" fill="#FFFFFF"/>
+<text x="330.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">Commands, queries</text>
+<rect x="421.0" y="209.0" width="48.0" height="22.0" fill="#FFFFFF"/>
+<text x="445.0" y="218.0" font-size="8.0" text-anchor="middle" fill="#444444">Lines with</text>
+<text x="445.0" y="228.0" font-size="8.0" text-anchor="middle" fill="#444444">versions</text>
+<rect x="193.2" y="204.0" width="43.6" height="32.0" fill="#FFFFFF"/>
+<text x="215.0" y="213.0" font-size="8.0" text-anchor="middle" fill="#444444">CartChang</text>
+<text x="215.0" y="223.0" font-size="8.0" text-anchor="middle" fill="#444444">ed, via</text>
+<text x="215.0" y="233.0" font-size="8.0" text-anchor="middle" fill="#444444">outbox</text>
+<rect x="418.8" y="64.0" width="52.4" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="73.0" font-size="8.0" text-anchor="middle" fill="#444444">Final quote</text>
+<g class="diagram-legend">
+<rect x="20.0" y="278.0" width="26.0" height="14.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="51.0" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">External Container</text>
+<rect x="146.2" y="278.0" width="26.0" height="14.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="146.2" y="281.5" width="11.7" height="3.9" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="146.2" y="285.4" width="11.7" height="3.9" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="177.2" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Component</text>
+<path d="M 232.8,281.5 L 232.8,288.5 A 13.0,3.5 0 0 0 258.8,288.5 L 258.8,281.5 Z" fill="#999999" stroke="#999999" stroke-width="1"/>
+<ellipse cx="245.8" cy="281.5" rx="13.0" ry="3.5" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="263.8" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">External Database</text>
+<line x1="354.6" y1="285.0" x2="380.6" y2="285.0" stroke="#707070" stroke-width="1"/>
+<polygon points="380.6,285.0 372.6,289.0 372.6,281.0" fill="#707070"/>
+<text x="385.6" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

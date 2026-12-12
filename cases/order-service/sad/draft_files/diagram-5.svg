@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 304.0" width="890.0pt" height="304.0pt" role="img">
+<title>Diagram</title>
+<desc>The backend for frontend sends POST orders to the Order API, which commits the order with its outbox row and replies 202 Accepted. The relay publishes OrderAccepted; after the stock reservation, which the figure leaves out, the consumers authorize with the provider through the payment ambassador; on AUTHORIZED the order is confirmed and OrderConfirmed is published.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="100.0" y1="80.0" x2="100.0" y2="284.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="330.0" y1="80.0" x2="330.0" y2="284.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="560.0" y1="80.0" x2="560.0" y2="284.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="790.0" y1="80.0" x2="790.0" y2="284.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="100.0" y1="114.0" x2="330.0" y2="114.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,114.0 322.0,118.0 322.0,110.0" fill="#707070"/>
+<line x1="330.0" y1="148.0" x2="100.0" y2="148.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,144.0 100.0,148.0 108.0,152.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="560.0" y1="182.0" x2="790.0" y2="182.0" stroke="#707070" stroke-width="1"/>
+<polygon points="790.0,182.0 782.0,186.0 782.0,178.0" fill="#707070"/>
+<line x1="790.0" y1="216.0" x2="560.0" y2="216.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="568.0,212.0 560.0,216.0 568.0,220.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="560.0" y1="250.0" x2="100.0" y2="250.0" stroke="#707070" stroke-width="1"/>
+<polyline points="108.0,246.0 100.0,250.0 108.0,254.0" fill="none" stroke="#707070" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="100.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Backend for frontend</text>
+<text x="100.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<rect x="250.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="330.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Order API</text>
+<text x="330.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="480.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="560.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Order consumers</text>
+<text x="560.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="710.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="790.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Provider</text>
+<text x="790.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<rect x="142.6" y="95.0" width="144.8" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="104.0" font-size="8.0" text-anchor="middle" fill="#444444">POST /v1/orders, Idempotency-Key</text>
+<rect x="162.4" y="129.0" width="105.2" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="138.0" font-size="8.0" text-anchor="middle" fill="#444444">202 Accepted (ACCEPTED)</text>
+<rect x="604.8" y="163.0" width="140.4" height="12.0" fill="#FFFFFF"/>
+<text x="675.0" y="172.0" font-size="8.0" text-anchor="middle" fill="#444444">Authorize via ambassador, 1.5 s</text>
+<rect x="651.0" y="197.0" width="48.0" height="12.0" fill="#FFFFFF"/>
+<text x="675.0" y="206.0" font-size="8.0" text-anchor="middle" fill="#444444">AUTHORIZED</text>
+<rect x="372.6" y="231.0" width="144.8" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="240.0" font-size="8.0" text-anchor="middle" fill="#444444">OrderConfirmed (via subscribers)</text>
+</g>
+</svg>

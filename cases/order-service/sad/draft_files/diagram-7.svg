@@ -1,0 +1,425 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 857.4 516.2" width="857.4pt" height="516.2pt" role="img">
+<title>Diagram</title>
+<desc>An ingress routes HTTPS to the Order API deployment, scaled by a horizontal pod autoscaler. The order consumers deployment, with the payment ambassador beside it, and the reconciliation cron job run in the same namespace and read credentials from secrets. All of them use the core database; the relay reads the database log and publishes to the broker, which delivers to the consumers; the consumers call the payment provider.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="6.0" y="6.0" width="408.4" height="462.2" fill="none" stroke="#444444" stroke-width="1"/>
+<line x1="178.0" y1="84.2" x2="242.4" y2="84.2" stroke="#707070" stroke-width="1"/>
+<polygon points="242.4,84.2 234.4,88.2 234.4,80.2" fill="#707070"/>
+<polyline points="178.0,248.2 186.0,248.2 186.0,92.2 242.4,92.2" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="242.4,92.2 234.4,96.2 234.4,88.2" fill="#707070"/>
+<line x1="402.4" y1="88.2" x2="691.4" y2="88.2" stroke="#707070" stroke-width="1"/>
+<polygon points="691.4,88.2 683.4,92.2 683.4,84.2" fill="#707070"/>
+<line x1="771.4" y1="184.2" x2="771.4" y2="152.3" stroke="#707070" stroke-width="1"/>
+<polygon points="771.4,152.3 775.4,160.3 767.4,160.3" fill="#707070"/>
+<line x1="691.4" y1="248.2" x2="626.9" y2="248.2" stroke="#707070" stroke-width="1"/>
+<polygon points="626.9,248.2 634.9,244.2 634.9,252.2" fill="#707070"/>
+<line x1="466.9" y1="248.2" x2="402.4" y2="248.2" stroke="#707070" stroke-width="1"/>
+<polygon points="402.4,248.2 410.4,244.2 410.4,252.2" fill="#707070"/>
+<polyline points="402.4,273.9 410.4,273.9 410.4,366.6 691.4,366.6" fill="none" stroke="#707070" stroke-width="1"/>
+<polygon points="691.4,366.6 683.4,370.6 683.4,362.6" fill="#707070"/>
+<rect x="18.0" y="24.2" width="160.0" height="128.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="98.0" y="95.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Ingress</text>
+<text x="98.0" y="106.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: TLS termination]</text>
+<text x="98.0" y="118.1" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Routes order traffic</text>
+<rect x="242.4" y="24.2" width="160.0" height="128.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="322.4" y="89.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Order API</text>
+<text x="322.4" y="101.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Deployment, 4-12</text>
+<text x="322.4" y="112.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">replicas]</text>
+<text x="322.4" y="123.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Accepts and reads orders</text>
+<rect x="18.0" y="184.2" width="160.0" height="128.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="98.0" y="249.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Autoscaler</text>
+<text x="98.0" y="261.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Requests per</text>
+<text x="98.0" y="272.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">second]</text>
+<text x="98.0" y="283.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Scales the API</text>
+<rect x="242.4" y="184.2" width="160.0" height="128.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="322.4" y="249.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Order consumers</text>
+<text x="322.4" y="261.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Deployment with</text>
+<text x="322.4" y="272.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">ambassador]</text>
+<text x="322.4" y="283.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Saga steps and read model</text>
+<rect x="242.4" y="328.2" width="160.0" height="128.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="322.4" y="393.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Reconciliation</text>
+<text x="322.4" y="405.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: CronJob, every 5</text>
+<text x="322.4" y="416.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">min]</text>
+<text x="322.4" y="427.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Resolves pending payments</text>
+<rect x="18.0" y="328.2" width="160.0" height="128.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="98.0" y="393.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Secrets</text>
+<text x="98.0" y="405.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: Kubernetes Secret]</text>
+<text x="98.0" y="416.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Database and provider</text>
+<text x="98.0" y="427.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">credentials</text>
+<path d="M 691.4,36.2 L 691.4,140.2 A 80.0,12.0 0 0 0 851.4,140.2 L 851.4,36.2 Z" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<ellipse cx="771.4" cy="36.2" rx="80.0" ry="12.0" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="771.4" y="75.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Core database</text>
+<text x="771.4" y="87.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Database: Managed PostgreSQL,</text>
+<text x="771.4" y="98.5" font-size="9.0" text-anchor="middle" fill="#FFFFFF">standby]</text>
+<text x="771.4" y="109.8" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Schemas per module</text>
+<rect x="691.4" y="184.2" width="160.0" height="128.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="771.4" y="241.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Outbox relay</text>
+<text x="771.4" y="252.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container: CDC connector]</text>
+<text x="771.4" y="264.1" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Publishes the outbox</text>
+<rect x="466.9" y="184.2" width="160.0" height="128.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<line x1="612.9" y1="243.2" x2="620.9" y2="243.2" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="612.9" y1="248.2" x2="620.9" y2="248.2" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="612.9" y1="253.2" x2="620.9" y2="253.2" stroke="#FFFFFF" stroke-width="1"/>
+<text x="546.9" y="241.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Event broker</text>
+<text x="546.9" y="252.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Queue: Platform broker]</text>
+<text x="546.9" y="264.1" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Events and commands</text>
+<rect x="691.4" y="328.2" width="160.0" height="128.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="771.4" y="385.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Payment provider</text>
+<text x="771.4" y="396.9" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<text x="771.4" y="408.1" font-size="9.0" text-anchor="middle" fill="#FFFFFF">Authorizes payments</text>
+<rect x="83.0" y="53.1" width="30.0" height="30.0" rx="3" ry="3" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="24.0" height="23.3" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon1-svg13826" ns1:version="0.91 r13725" ns2:docname="ing.svg" x="86.0" y="56.5" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ingress">
+  <defs id="icon1-defs13820" />
+  <ns2:namedview id="icon1-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="28.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon1-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon1-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon1-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon1-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon1-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <path id="icon1-path7709" pointer-events="none" d="m 12.75799,13.997178 -2.270701,0 -4.9209009,-6.1558617 -1.42366,0 0,-2.0149069 2.31473,0 4.9230119,6.1558536 1.37752,0 0,-1.593474 3.119869,2.599882 -3.119869,2.601983 z m -2.47616,-4.7552751 1.09864,-1.3754256 1.37752,0 0,1.593475 3.119869,-2.5998829 -3.119869,-2.601983 0,1.593483 -2.270701,0 -1.4571904,1.8241102 z m -3.5979219,1.3649431 -1.11752,1.400578 -1.42366,0 0,2.014915 2.31473,0 1.4781699,-1.849278 z" ns1:connector-curvature="0" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.20966817" />
+  </g>
+</svg>
+<rect x="307.4" y="47.5" width="30.0" height="30.0" rx="3" ry="3" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="24.0" height="23.3" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon2-svg13826" ns1:version="0.91 r13725" ns2:docname="deploy.svg" x="310.4" y="50.9" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Deployment">
+  <defs id="icon2-defs13820" />
+  <ns2:namedview id="icon2-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-12.090004" ns1:cy="33.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon2-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon2-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon2-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon2-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon2-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon2-g3340" transform="translate(-0.65385546,0.63370063)">
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:none;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10" ns1:connector-curvature="0" d="m 10.225062,13.731632 0,0 C 7.7824218,13.847177 5.7050116,11.968386 5.5753417,9.5264634 5.4456516,7.0845405 7.3124018,4.9962905 9.7535318,4.8524795 c 2.4411202,-0.143811 4.5401412,1.71081 4.6980812,4.1510682 l -1.757081,0.1137208 c -0.0954,-1.473818 -1.36311,-2.593935 -2.8374602,-2.50708 -1.47434,0.08686 -2.60178,1.3480761 -2.52346,2.8228991 0.0783,1.4748224 1.333,2.6095384 2.8082502,2.5397534 z" id="icon2-path1222" />
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:none;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10" ns1:connector-curvature="0" d="m 11.135574,9.0088015 1.39745,3.4205085 3.2263,-3.4205085 z" id="icon2-path1224" />
+    </g>
+  </g>
+</svg>
+<rect x="83.0" y="207.5" width="30.0" height="30.0" rx="3" ry="3" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="24.0" height="23.3" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon3-svg13826" ns1:version="0.91 r13725" ns2:docname="hpa.svg" x="86.0" y="210.9" preserveAspectRatio="xMidYMid meet" role="img" aria-label="HorizontalPodAutoscaler">
+  <defs id="icon3-defs13820" />
+  <ns2:namedview id="icon3-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="23.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon3-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon3-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon3-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon3-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon3-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon3-g3342" transform="matrix(0.91708941,0,0,0.88661142,0.84998242,1.6871552)">
+      <path ns2:nodetypes="ccccccccccccccccccc" style="fill:#ffffff;fill-rule:evenodd;stroke:none;stroke-width:0.15791963;stroke-linecap:square;stroke-miterlimit:10" ns1:connector-curvature="0" d="m 2.329607,9.2906665 2.255639,-2.2556387 0,1.127819 0.830308,0 0,-3.3834573 9.14581,0 0,3.3834573 0.830309,0 0,-1.127819 2.25564,2.2556387 -2.25564,2.2556475 0,-1.127819 -0.830309,0 0,3.383457 -9.14581,0 0,-3.383457 -0.830308,0 0,1.127819 z" id="icon3-path7034" />
+      <path id="icon3-path7157" d="M 6.483827,6.8352828 9.9884656,5.8189795 13.493095,6.8352828 9.9884656,7.8515858 Z" ns1:connector-curvature="0" style="fill:#326ce5;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.25609222;stroke-linecap:square;stroke-miterlimit:10" />
+      <path id="icon3-path7159" d="m 6.483827,7.2244688 0,3.7291262 3.2653426,1.808777 0.01616,-4.5619332 z" ns1:connector-curvature="0" style="fill:#326ce5;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.25609222;stroke-linecap:square;stroke-miterlimit:10" />
+      <path id="icon3-path7161" d="m 13.493095,7.2244688 0,3.7291262 -3.265343,1.808777 -0.01616,-4.5619332 z" ns1:connector-curvature="0" style="fill:#326ce5;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.25609222;stroke-linecap:square;stroke-miterlimit:10" />
+    </g>
+  </g>
+</svg>
+<rect x="307.4" y="207.5" width="30.0" height="30.0" rx="3" ry="3" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="24.0" height="23.3" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon4-svg13826" ns1:version="0.91 r13725" ns2:docname="deploy.svg" x="310.4" y="210.9" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Deployment">
+  <defs id="icon4-defs13820" />
+  <ns2:namedview id="icon4-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-12.090004" ns1:cy="33.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon4-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon4-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon4-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon4-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon4-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon4-g3340" transform="translate(-0.65385546,0.63370063)">
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:none;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10" ns1:connector-curvature="0" d="m 10.225062,13.731632 0,0 C 7.7824218,13.847177 5.7050116,11.968386 5.5753417,9.5264634 5.4456516,7.0845405 7.3124018,4.9962905 9.7535318,4.8524795 c 2.4411202,-0.143811 4.5401412,1.71081 4.6980812,4.1510682 l -1.757081,0.1137208 c -0.0954,-1.473818 -1.36311,-2.593935 -2.8374602,-2.50708 -1.47434,0.08686 -2.60178,1.3480761 -2.52346,2.8228991 0.0783,1.4748224 1.333,2.6095384 2.8082502,2.5397534 z" id="icon4-path1222" />
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:none;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10" ns1:connector-curvature="0" d="m 11.135574,9.0088015 1.39745,3.4205085 3.2263,-3.4205085 z" id="icon4-path1224" />
+    </g>
+  </g>
+</svg>
+<rect x="307.4" y="351.5" width="30.0" height="30.0" rx="3" ry="3" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="24.0" height="23.3" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon5-svg13826" ns1:version="0.91 r13725" ns2:docname="cronjob.svg" x="310.4" y="354.9" preserveAspectRatio="xMidYMid meet" role="img" aria-label="CronJob">
+  <defs id="icon5-defs13820" />
+  <ns2:namedview id="icon5-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="23.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="771" ns1:window-x="106" ns1:window-y="92" ns1:window-maximized="0" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon5-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon5-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon5-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon5-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon5-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon5-g3340" transform="translate(-0.57788824,0.77481116)">
+      <path ns2:nodetypes="cccccccsccccccccccccccccccccccscc" ns1:connector-curvature="0" id="icon5-rect9061" d="m 11.672502,3.9600347 0,2.142506 2.20296,0 0,-2.142506 z m 0,3.08405 0,0.5462191 c 0.2587,-0.06122 0.52685,-0.09715 0.80357,-0.09715 0.49701,0 0.96978,0.106323 1.39939,0.2945548 l 0,-0.7436239 z m -6.2838598,0.03307 0,2.1425051 2.20297,0 0,-2.1425051 z m 3.1419301,0 0,2.1425051 0.9281098,0 C 9.7689722,8.6993308 10.208272,8.2650438 10.733542,7.9623709 l 0,-0.8852163 z m -3.1620802,3.1171223 0,2.142506 2.2029701,0 0,-2.142506 z m 3.1517501,0 0,2.142506 0.7064101,0 c -0.16935,-0.410763 -0.26458,-0.859621 -0.26458,-1.329635 0,-0.28008 0.0371,-0.551296 0.0997,-0.812871 z" style="opacity:1;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.70899999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:1.418, 1.418;stroke-dashoffset:23.0452919;stroke-opacity:1" />
+      <path id="icon5-path9087" d="m 12.608072,7.9394728 c -1.7599,0 -3.1997998,1.439912 -3.1997998,3.1998052 0,1.759893 1.4398998,3.199805 3.1997998,3.199805 1.75989,0 3.199799,-1.439912 3.199799,-3.199805 0,-1.7598932 -1.439909,-3.1998052 -3.199799,-3.1998052 z m 1.34392,4.5437232 -1.6639,-1.023938 0,-1.9198832 0.47997,0 0,1.6639002 1.43992,0.863947 z" ns1:connector-curvature="0" style="fill:#ffffff;fill-opacity:1;stroke-width:0.31998053" />
+    </g>
+  </g>
+</svg>
+<rect x="83.0" y="351.5" width="30.0" height="30.0" rx="3" ry="3" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="24.0" height="23.3" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon6-svg13826" ns1:version="0.91 r13725" ns2:docname="secret.svg" x="86.0" y="354.9" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Secret">
+  <defs id="icon6-defs13820" />
+  <ns2:namedview id="icon6-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="28.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon6-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon6-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon6-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon6-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon6-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon6-g3347" transform="translate(0.05710921,0.77487342)">
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 10.414299,8.0912253 3.708331,0" id="icon6-path922" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79400003;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1" ns1:connector-curvature="0" d="m 8.2976282,5.9745582 5.8250018,0" id="icon6-path930" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 5.7837382,5.9745582 1.45834,0" id="icon6-path934" />
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:#326ce5;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 7.7183782,8.4321603 0,0 c 0,-1.1667021 1.0110897,-2.1125011 2.2583305,-2.1125011 1.2472403,0 2.2583303,0.945799 2.2583303,2.1125011 l -1.05624,0 0,0 c 0,-0.583351 -0.5382,-1.0562501 -1.2020903,-1.0562501 -0.6638904,0 -1.2020808,0.4728991 -1.2020808,1.0562501 z" id="icon6-path936" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 10.414299,10.207893 3.708331,0" id="icon6-path942" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 8.2976282,12.32456 5.8250018,0" id="icon6-path950" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 5.7837382,12.32456 1.45834,0" id="icon6-path954" />
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:#326ce5;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 7.1622182,8.3691063 5.6166608,0 0,3.6583337 -5.6166608,0 z" id="icon6-path956" />
+      <circle r="0.55515254" cy="10.198272" cx="9.9705448" id="icon6-path7280" style="opacity:1;fill:#326ce5;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.26478875;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:0.52957746, 0.26478873;stroke-dashoffset:5.01860619;stroke-opacity:1" />
+    </g>
+  </g>
+</svg>
+<rect x="9.0" y="9.0" width="22.0" height="22.0" rx="3" ry="3" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="16.0" height="15.5" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon7-svg13826" ns1:version="0.91 r13725" ns2:docname="ns.svg" x="12.0" y="12.2" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Namespace">
+  <defs id="icon7-defs13820" />
+  <ns2:namedview id="icon7-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="23.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon7-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon7-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon7-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon7-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon7-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <rect y="6.5793304" x="6.1734986" height="6.6900792" width="7.6735892" id="icon7-rect8790" style="opacity:1;fill:none;fill-opacity:1;fill-rule:nonzero;stroke:#ffffff;stroke-width:0.40000001;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:0.80000001, 0.4;stroke-dashoffset:3.44000006;stroke-opacity:1" />
+  </g>
+</svg>
+<rect x="195.2" y="78.2" width="30.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="210.2" y="87.8" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS</text>
+<rect x="157.8" y="164.2" width="56.4" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="186.0" y="173.8" font-size="8.0" text-anchor="middle" fill="#222222">Metrics API</text>
+<rect x="536.3" y="82.2" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="546.9" y="91.8" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="743.1" y="166.2" width="56.4" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="771.4" y="175.8" font-size="8.0" text-anchor="middle" fill="#222222">Replication</text>
+<rect x="646.3" y="242.2" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="659.1" y="251.8" font-size="8.0" text-anchor="middle" fill="#222222">AMQP</text>
+<rect x="421.9" y="242.2" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="434.7" y="251.8" font-size="8.0" text-anchor="middle" fill="#222222">AMQP</text>
+<rect x="524.9" y="360.6" width="52.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="550.9" y="370.1" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS mTLS</text>
+<rect x="30.0" y="11.0" width="157.5" height="13.2" fill="#FFFFFF"/>
+<text x="32.0" y="21.0" font-size="9.0" text-anchor="start" fill="#444444">Namespace ordering · Kubernetes</text>
+<g class="diagram-legend">
+<rect x="20.0" y="476.2" width="26.0" height="14.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="51.0" y="486.2" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<path d="M 106.6,479.8 L 106.6,486.8 A 13.0,3.5 0 0 0 132.6,486.8 L 132.6,479.8 Z" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<ellipse cx="119.6" cy="479.8" rx="13.0" ry="3.5" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="137.6" y="486.2" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<rect x="188.8" y="476.2" width="26.0" height="14.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<line x1="200.8" y1="478.2" x2="208.8" y2="478.2" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="200.8" y1="483.2" x2="208.8" y2="483.2" stroke="#FFFFFF" stroke-width="1"/>
+<line x1="200.8" y1="488.2" x2="208.8" y2="488.2" stroke="#FFFFFF" stroke-width="1"/>
+<text x="219.8" y="486.2" font-size="8.0" text-anchor="start" fill="#444444">Queue</text>
+<rect x="257.8" y="476.2" width="26.0" height="14.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="288.8" y="486.2" font-size="8.0" text-anchor="start" fill="#444444">External Software System</text>
+<rect x="410.4" y="477.2" width="26.0" height="12.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="441.4" y="486.2" font-size="8.0" text-anchor="start" fill="#444444">Deployment node</text>
+<line x1="523.4" y1="483.2" x2="549.4" y2="483.2" stroke="#707070" stroke-width="1"/>
+<polygon points="549.4,483.2 541.4,487.2 541.4,479.2" fill="#707070"/>
+<text x="554.4" y="486.2" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+<text x="20.0" y="506.2" font-size="8.0" text-anchor="start" fill="#444444">Icons:</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="14.4" height="14.0" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon1008-svg13826" ns1:version="0.91 r13725" ns2:docname="ing.svg" x="68.2" y="496.2" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ingress">
+  <defs id="icon1008-defs13820" />
+  <ns2:namedview id="icon1008-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="28.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon1008-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon1008-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon1008-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon1008-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon1008-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <path id="icon1008-path7709" pointer-events="none" d="m 12.75799,13.997178 -2.270701,0 -4.9209009,-6.1558617 -1.42366,0 0,-2.0149069 2.31473,0 4.9230119,6.1558536 1.37752,0 0,-1.593474 3.119869,2.599882 -3.119869,2.601983 z m -2.47616,-4.7552751 1.09864,-1.3754256 1.37752,0 0,1.593475 3.119869,-2.5998829 -3.119869,-2.601983 0,1.593483 -2.270701,0 -1.4571904,1.8241102 z m -3.5979219,1.3649431 -1.11752,1.400578 -1.42366,0 0,2.014915 2.31473,0 1.4781699,-1.849278 z" ns1:connector-curvature="0" style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.20966817" />
+  </g>
+</svg>
+<text x="93.4" y="506.2" font-size="8.0" text-anchor="start" fill="#444444">Ingress</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="14.4" height="14.0" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon1009-svg13826" ns1:version="0.91 r13725" ns2:docname="deploy.svg" x="146.0" y="496.2" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Deployment">
+  <defs id="icon1009-defs13820" />
+  <ns2:namedview id="icon1009-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-12.090004" ns1:cy="33.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon1009-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon1009-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon1009-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon1009-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon1009-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon1009-g3340" transform="translate(-0.65385546,0.63370063)">
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:none;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10" ns1:connector-curvature="0" d="m 10.225062,13.731632 0,0 C 7.7824218,13.847177 5.7050116,11.968386 5.5753417,9.5264634 5.4456516,7.0845405 7.3124018,4.9962905 9.7535318,4.8524795 c 2.4411202,-0.143811 4.5401412,1.71081 4.6980812,4.1510682 l -1.757081,0.1137208 c -0.0954,-1.473818 -1.36311,-2.593935 -2.8374602,-2.50708 -1.47434,0.08686 -2.60178,1.3480761 -2.52346,2.8228991 0.0783,1.4748224 1.333,2.6095384 2.8082502,2.5397534 z" id="icon1009-path1222" />
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:none;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10" ns1:connector-curvature="0" d="m 11.135574,9.0088015 1.39745,3.4205085 3.2263,-3.4205085 z" id="icon1009-path1224" />
+    </g>
+  </g>
+</svg>
+<text x="171.2" y="506.2" font-size="8.0" text-anchor="start" fill="#444444">Deployment</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="14.4" height="14.0" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon1010-svg13826" ns1:version="0.91 r13725" ns2:docname="hpa.svg" x="237.0" y="496.2" preserveAspectRatio="xMidYMid meet" role="img" aria-label="HorizontalPodAutoscaler">
+  <defs id="icon1010-defs13820" />
+  <ns2:namedview id="icon1010-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="23.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon1010-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon1010-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon1010-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon1010-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon1010-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon1010-g3342" transform="matrix(0.91708941,0,0,0.88661142,0.84998242,1.6871552)">
+      <path ns2:nodetypes="ccccccccccccccccccc" style="fill:#ffffff;fill-rule:evenodd;stroke:none;stroke-width:0.15791963;stroke-linecap:square;stroke-miterlimit:10" ns1:connector-curvature="0" d="m 2.329607,9.2906665 2.255639,-2.2556387 0,1.127819 0.830308,0 0,-3.3834573 9.14581,0 0,3.3834573 0.830309,0 0,-1.127819 2.25564,2.2556387 -2.25564,2.2556475 0,-1.127819 -0.830309,0 0,3.383457 -9.14581,0 0,-3.383457 -0.830308,0 0,1.127819 z" id="icon1010-path7034" />
+      <path id="icon1010-path7157" d="M 6.483827,6.8352828 9.9884656,5.8189795 13.493095,6.8352828 9.9884656,7.8515858 Z" ns1:connector-curvature="0" style="fill:#326ce5;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.25609222;stroke-linecap:square;stroke-miterlimit:10" />
+      <path id="icon1010-path7159" d="m 6.483827,7.2244688 0,3.7291262 3.2653426,1.808777 0.01616,-4.5619332 z" ns1:connector-curvature="0" style="fill:#326ce5;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.25609222;stroke-linecap:square;stroke-miterlimit:10" />
+      <path id="icon1010-path7161" d="m 13.493095,7.2244688 0,3.7291262 -3.265343,1.808777 -0.01616,-4.5619332 z" ns1:connector-curvature="0" style="fill:#326ce5;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.25609222;stroke-linecap:square;stroke-miterlimit:10" />
+    </g>
+  </g>
+</svg>
+<text x="262.2" y="506.2" font-size="8.0" text-anchor="start" fill="#444444">HorizontalPodAutoscaler</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="14.4" height="14.0" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon1011-svg13826" ns1:version="0.91 r13725" ns2:docname="cronjob.svg" x="385.2" y="496.2" preserveAspectRatio="xMidYMid meet" role="img" aria-label="CronJob">
+  <defs id="icon1011-defs13820" />
+  <ns2:namedview id="icon1011-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="23.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="771" ns1:window-x="106" ns1:window-y="92" ns1:window-maximized="0" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon1011-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon1011-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon1011-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon1011-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon1011-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon1011-g3340" transform="translate(-0.57788824,0.77481116)">
+      <path ns2:nodetypes="cccccccsccccccccccccccccccccccscc" ns1:connector-curvature="0" id="icon1011-rect9061" d="m 11.672502,3.9600347 0,2.142506 2.20296,0 0,-2.142506 z m 0,3.08405 0,0.5462191 c 0.2587,-0.06122 0.52685,-0.09715 0.80357,-0.09715 0.49701,0 0.96978,0.106323 1.39939,0.2945548 l 0,-0.7436239 z m -6.2838598,0.03307 0,2.1425051 2.20297,0 0,-2.1425051 z m 3.1419301,0 0,2.1425051 0.9281098,0 C 9.7689722,8.6993308 10.208272,8.2650438 10.733542,7.9623709 l 0,-0.8852163 z m -3.1620802,3.1171223 0,2.142506 2.2029701,0 0,-2.142506 z m 3.1517501,0 0,2.142506 0.7064101,0 c -0.16935,-0.410763 -0.26458,-0.859621 -0.26458,-1.329635 0,-0.28008 0.0371,-0.551296 0.0997,-0.812871 z" style="opacity:1;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.70899999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:1.418, 1.418;stroke-dashoffset:23.0452919;stroke-opacity:1" />
+      <path id="icon1011-path9087" d="m 12.608072,7.9394728 c -1.7599,0 -3.1997998,1.439912 -3.1997998,3.1998052 0,1.759893 1.4398998,3.199805 3.1997998,3.199805 1.75989,0 3.199799,-1.439912 3.199799,-3.199805 0,-1.7598932 -1.439909,-3.1998052 -3.199799,-3.1998052 z m 1.34392,4.5437232 -1.6639,-1.023938 0,-1.9198832 0.47997,0 0,1.6639002 1.43992,0.863947 z" ns1:connector-curvature="0" style="fill:#ffffff;fill-opacity:1;stroke-width:0.31998053" />
+    </g>
+  </g>
+</svg>
+<text x="410.4" y="506.2" font-size="8.0" text-anchor="start" fill="#444444">CronJob</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="14.4" height="14.0" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon1012-svg13826" ns1:version="0.91 r13725" ns2:docname="secret.svg" x="463.0" y="496.2" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Secret">
+  <defs id="icon1012-defs13820" />
+  <ns2:namedview id="icon1012-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="28.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon1012-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon1012-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon1012-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon1012-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon1012-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <g id="icon1012-g3347" transform="translate(0.05710921,0.77487342)">
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 10.414299,8.0912253 3.708331,0" id="icon1012-path922" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79400003;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:none;stroke-opacity:1" ns1:connector-curvature="0" d="m 8.2976282,5.9745582 5.8250018,0" id="icon1012-path930" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 5.7837382,5.9745582 1.45834,0" id="icon1012-path934" />
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:#326ce5;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 7.7183782,8.4321603 0,0 c 0,-1.1667021 1.0110897,-2.1125011 2.2583305,-2.1125011 1.2472403,0 2.2583303,0.945799 2.2583303,2.1125011 l -1.05624,0 0,0 c 0,-0.583351 -0.5382,-1.0562501 -1.2020903,-1.0562501 -0.6638904,0 -1.2020808,0.4728991 -1.2020808,1.0562501 z" id="icon1012-path936" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 10.414299,10.207893 3.708331,0" id="icon1012-path942" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 8.2976282,12.32456 5.8250018,0" id="icon1012-path950" />
+      <path style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:0.79374999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 5.7837382,12.32456 1.45834,0" id="icon1012-path954" />
+      <path style="fill:#ffffff;fill-rule:evenodd;stroke:#326ce5;stroke-width:0.26458332;stroke-linecap:square;stroke-miterlimit:10;stroke-opacity:1" ns1:connector-curvature="0" d="m 7.1622182,8.3691063 5.6166608,0 0,3.6583337 -5.6166608,0 z" id="icon1012-path956" />
+      <circle r="0.55515254" cy="10.198272" cx="9.9705448" id="icon1012-path7280" style="opacity:1;fill:#326ce5;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.26478875;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:0.52957746, 0.26478873;stroke-dashoffset:5.01860619;stroke-opacity:1" />
+    </g>
+  </g>
+</svg>
+<text x="488.2" y="506.2" font-size="8.0" text-anchor="start" fill="#444444">Secret</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns4="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="14.4" height="14.0" viewBox="0 0 18.035334 17.500378" version="1.1" id="icon1013-svg13826" ns1:version="0.91 r13725" ns2:docname="ns.svg" x="536.4" y="496.2" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Namespace">
+  <defs id="icon1013-defs13820" />
+  <ns2:namedview id="icon1013-base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="8" ns1:cx="-2.090004" ns1:cy="23.752239" ns1:document-units="mm" ns1:current-layer="layer1" showgrid="false" ns1:window-width="1440" ns1:window-height="775" ns1:window-x="0" ns1:window-y="1" ns1:window-maximized="1" fit-margin-top="0" fit-margin-left="0" fit-margin-right="0" fit-margin-bottom="0" />
+  <metadata id="icon1013-metadata13823">
+    <rdf:RDF>
+      <ns4:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </ns4:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Calque 1" ns1:groupmode="layer" id="icon1013-layer1" transform="translate(-0.99262638,-1.174181)">
+    <g id="icon1013-g70" transform="matrix(1.0148887,0,0,1.0148887,16.902146,-2.698726)">
+      <path ns1:export-ydpi="250.55" ns1:export-xdpi="250.55" ns1:export-filename="new.png" ns1:connector-curvature="0" id="icon1013-path3055" d="m -6.8492015,4.2724668 a 1.1191255,1.1099671 0 0 0 -0.4288818,0.1085303 l -5.8524037,2.7963394 a 1.1191255,1.1099671 0 0 0 -0.605524,0.7529759 l -1.443828,6.2812846 a 1.1191255,1.1099671 0 0 0 0.151943,0.851028 1.1191255,1.1099671 0 0 0 0.06362,0.08832 l 4.0508,5.036555 a 1.1191255,1.1099671 0 0 0 0.874979,0.417654 l 6.4961011,-0.0015 a 1.1191255,1.1099671 0 0 0 0.8749788,-0.416906 L 1.3818872,15.149453 A 1.1191255,1.1099671 0 0 0 1.5981986,14.210104 L 0.15212657,7.9288154 A 1.1191255,1.1099671 0 0 0 -0.45339794,7.1758396 L -6.3065496,4.3809971 A 1.1191255,1.1099671 0 0 0 -6.8492015,4.2724668 Z" style="fill:#326ce5;fill-opacity:1;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="icon1013-path3054-2-9" d="M -6.8523435,3.8176372 A 1.1814304,1.171762 0 0 0 -7.3044284,3.932904 l -6.1787426,2.9512758 a 1.1814304,1.171762 0 0 0 -0.639206,0.794891 l -1.523915,6.6308282 a 1.1814304,1.171762 0 0 0 0.160175,0.89893 1.1814304,1.171762 0 0 0 0.06736,0.09281 l 4.276094,5.317236 a 1.1814304,1.171762 0 0 0 0.92363,0.440858 l 6.8576188,-0.0015 a 1.1814304,1.171762 0 0 0 0.9236308,-0.44011 l 4.2745966,-5.317985 a 1.1814304,1.171762 0 0 0 0.228288,-0.990993 L 0.53894439,7.6775738 A 1.1814304,1.171762 0 0 0 -0.10026101,6.8834313 L -6.2790037,3.9321555 A 1.1814304,1.171762 0 0 0 -6.8523435,3.8176372 Z m 0.00299,0.4550789 a 1.1191255,1.1099671 0 0 1 0.5426517,0.1085303 l 5.85315169,2.7948425 A 1.1191255,1.1099671 0 0 1 0.15197811,7.9290648 L 1.598051,14.21035 a 1.1191255,1.1099671 0 0 1 -0.2163123,0.939348 l -4.0493032,5.037304 a 1.1191255,1.1099671 0 0 1 -0.8749789,0.416906 l -6.4961006,0.0015 a 1.1191255,1.1099671 0 0 1 -0.874979,-0.417652 l -4.0508,-5.036554 a 1.1191255,1.1099671 0 0 1 -0.06362,-0.08832 1.1191255,1.1099671 0 0 1 -0.151942,-0.851028 l 1.443827,-6.2812853 a 1.1191255,1.1099671 0 0 1 0.605524,-0.7529758 l 5.8524036,-2.7963395 a 1.1191255,1.1099671 0 0 1 0.4288819,-0.1085303 z" style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;baseline-shift:baseline;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0;stroke-miterlimit:4;stroke-dasharray:none;marker:none;enable-background:accumulate" ns1:connector-curvature="0" />
+    </g>
+    <rect y="6.5793304" x="6.1734986" height="6.6900792" width="7.6735892" id="icon1013-rect8790" style="opacity:1;fill:none;fill-opacity:1;fill-rule:nonzero;stroke:#ffffff;stroke-width:0.40000001;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:0.80000001, 0.4;stroke-dashoffset:3.44000006;stroke-opacity:1" />
+  </g>
+</svg>
+<text x="561.6" y="506.2" font-size="8.0" text-anchor="start" fill="#444444">Namespace</text>
+</g>
+</g>
+</svg>

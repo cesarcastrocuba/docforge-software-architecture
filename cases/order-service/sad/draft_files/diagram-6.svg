@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 372.0" width="890.0pt" height="372.0pt" role="img">
+<title>Diagram</title>
+<desc>The consumers ask the ambassador to authorize; the provider does not answer within the timeout; the attempt is recorded as unknown and the order stays PAYMENT_PENDING. Later the reconciliation job asks the provider for the status of the same attempt, receives AUTHORIZED and confirms the order without a second charge.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="100.0" y1="80.0" x2="100.0" y2="352.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="330.0" y1="80.0" x2="330.0" y2="352.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="560.0" y1="80.0" x2="560.0" y2="352.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="790.0" y1="80.0" x2="790.0" y2="352.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="100.0" y1="114.0" x2="330.0" y2="114.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,114.0 322.0,118.0 322.0,110.0" fill="#707070"/>
+<line x1="330.0" y1="148.0" x2="560.0" y2="148.0" stroke="#707070" stroke-width="1"/>
+<polygon points="560.0,148.0 552.0,152.0 552.0,144.0" fill="#707070"/>
+<line x1="330.0" y1="182.0" x2="100.0" y2="182.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,178.0 100.0,182.0 108.0,186.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="790.0" y1="216.0" x2="330.0" y2="216.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,216.0 338.0,212.0 338.0,220.0" fill="#707070"/>
+<line x1="330.0" y1="250.0" x2="560.0" y2="250.0" stroke="#707070" stroke-width="1"/>
+<polygon points="560.0,250.0 552.0,254.0 552.0,246.0" fill="#707070"/>
+<line x1="560.0" y1="284.0" x2="790.0" y2="284.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="782.0,288.0 790.0,284.0 782.0,280.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="790.0" y1="318.0" x2="100.0" y2="318.0" stroke="#707070" stroke-width="1"/>
+<polyline points="108.0,314.0 100.0,318.0 108.0,322.0" fill="none" stroke="#707070" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="100.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Order consumers</text>
+<text x="100.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="250.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="330.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Payment ambassador</text>
+<text x="330.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="480.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#999999" stroke="#999999" stroke-width="1"/>
+<text x="560.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Provider</text>
+<text x="560.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Software System]</text>
+<rect x="710.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="790.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Reconciliation job</text>
+<text x="790.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="149.2" y="95.0" width="131.6" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="104.0" font-size="8.0" text-anchor="middle" fill="#444444">Authorize, payment_attempt_id</text>
+<rect x="423.2" y="129.0" width="43.6" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="138.0" font-size="8.0" text-anchor="middle" fill="#444444">Authorize</text>
+<rect x="160.2" y="163.0" width="109.6" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="172.0" font-size="8.0" text-anchor="middle" fill="#444444">Timeout: outcome unknown</text>
+<rect x="611.4" y="197.0" width="127.2" height="12.0" fill="#FFFFFF"/>
+<text x="675.0" y="206.0" font-size="8.0" text-anchor="middle" fill="#444444">Status of payment_attempt_id</text>
+<rect x="390.2" y="231.0" width="109.6" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="240.0" font-size="8.0" text-anchor="middle" fill="#444444">Query by idempotency key</text>
+<rect x="651.0" y="265.0" width="48.0" height="12.0" fill="#FFFFFF"/>
+<text x="675.0" y="274.0" font-size="8.0" text-anchor="middle" fill="#444444">AUTHORIZED</text>
+<rect x="642.2" y="299.0" width="65.6" height="12.0" fill="#FFFFFF"/>
+<text x="675.0" y="308.0" font-size="8.0" text-anchor="middle" fill="#444444">ConfirmPayment</text>
+</g>
+</svg>
