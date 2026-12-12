@@ -35,4 +35,4 @@ jobs:
       - name: Build and validate every document
         run: docforge site build . --documents-only
       - name: The GitHub edition can be written
-        run: python3 .github/scripts/read_edition.py . "$RUNNER_TEMP/read"
+        run: docforge site read-edition . "$RUNNER_TEMP/read"
