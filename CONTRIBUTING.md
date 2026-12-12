@@ -41,6 +41,6 @@ or this table drift.
 | Quarto | 1.11.9 |
 | uv | 0.13.14 |
 | Runner | ubuntu-24.04 |
-| CoreForge | v0.15.0 |
+| CoreForge | v0.16.0 |
 | DocForge | v0.8.0 |
 <!-- coreforge:stack:end -->
