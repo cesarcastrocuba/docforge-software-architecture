@@ -42,5 +42,5 @@ or this table drift.
 | uv | 0.13.14 |
 | Runner | ubuntu-24.04 |
 | CoreForge | v0.13.1 |
-| DocForge | v0.5.3 |
+| DocForge | v0.6.0 |
 <!-- coreforge:stack:end -->
