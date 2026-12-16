@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660.0 312.0" width="660.0pt" height="312.0pt" role="img">
+<title>Diagram</title>
+<desc>The HTTP adapter and the message adapter call Ordering, which asks Cart and Pricing for a quote and Payment for authorizations; Customer keeps the order-history read model; Ordering's repository adapter writes orders and outbox rows to its schema.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="176.7" y1="120.0" x2="253.3" y2="170.0" stroke="#707070" stroke-width="1"/>
+<polygon points="253.3,170.0 244.4,169.0 248.8,162.3" fill="#707070"/>
+<line x1="180.0" y1="220.0" x2="250.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="250.0,220.0 242.0,224.0 242.0,216.0" fill="#707070"/>
+<line x1="330.0" y1="170.0" x2="330.0" y2="120.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,120.0 334.0,128.0 326.0,128.0" fill="#707070"/>
+<line x1="406.7" y1="170.0" x2="483.3" y2="120.0" stroke="#707070" stroke-width="1"/>
+<polygon points="483.3,120.0 478.8,127.7 474.4,121.0" fill="#707070"/>
+<line x1="410.0" y1="220.0" x2="480.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="480.0,220.0 472.0,224.0 472.0,216.0" fill="#707070"/>
+<rect x="20.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="100.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">HTTP adapter</text>
+<text x="100.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Driving adapter]</text>
+<text x="100.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">Maps requests</text>
+<rect x="20.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="100.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Message adapter</text>
+<text x="100.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Inbox]</text>
+<text x="100.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#000000">Saga replies</text>
+<rect x="250.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="330.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Cart and Pricing</text>
+<text x="330.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Module]</text>
+<text x="330.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">Quotes, tax plug-ins</text>
+<rect x="250.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="330.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Ordering</text>
+<text x="330.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Module]</text>
+<text x="330.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#000000">Order, saga</text>
+<rect x="480.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="560.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Payment</text>
+<text x="560.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Module]</text>
+<text x="560.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">Attempts, outcomes</text>
+<rect x="480.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="560.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Customer</text>
+<text x="560.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Module]</text>
+<text x="560.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#000000">History read model</text>
+<rect x="191.0" y="139.0" width="48.0" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">PlaceOrder</text>
+<rect x="197.6" y="214.0" width="34.8" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="223.0" font-size="8.0" text-anchor="middle" fill="#444444">Replies</text>
+<rect x="317.0" y="139.0" width="26.0" height="12.0" fill="#FFFFFF"/>
+<text x="330.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">Quote</text>
+<rect x="423.2" y="139.0" width="43.6" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">Authorize</text>
+<rect x="429.8" y="214.0" width="30.4" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="223.0" font-size="8.0" text-anchor="middle" fill="#444444">Events</text>
+<g class="diagram-legend">
+<rect x="20.0" y="278.0" width="26.0" height="14.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="20.0" y="281.5" width="11.7" height="3.9" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="20.0" y="285.4" width="11.7" height="3.9" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="51.0" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Component</text>
+<line x1="106.6" y1="285.0" x2="132.6" y2="285.0" stroke="#707070" stroke-width="1"/>
+<polygon points="132.6,285.0 124.6,289.0 124.6,281.0" fill="#707070"/>
+<text x="137.6" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 440.0" width="890.0pt" height="440.0pt" role="img">
+<title>Diagram</title>
+<desc>The Ordering orchestrator sends payment commands to the command handler, which writes attempts to D1 and appends events to D2 Ledger streams, exchanging authorization requests and outcomes with the payment provider. The projector reads ledger events and writes D3 Finance projections, which finance reads. Reconciliation reads the provider's settlement file and the ledger events, writes D4 Settlement records and sends a differences report to finance.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="180.0" y1="70.0" x2="270.0" y2="70.0" stroke="#707070" stroke-width="1"/>
+<polygon points="270.0,70.0 262.0,74.0 262.0,66.0" fill="#707070"/>
+<line x1="388.8" y1="60.0" x2="480.0" y2="60.0" stroke="#707070" stroke-width="1"/>
+<polygon points="480.0,60.0 472.0,64.0 472.0,56.0" fill="#707070"/>
+<line x1="480.0" y1="80.0" x2="388.8" y2="80.0" stroke="#707070" stroke-width="1"/>
+<polygon points="388.8,80.0 396.8,76.0 396.8,84.0" fill="#707070"/>
+<line x1="282.7" y1="100.8" x2="126.1" y2="203.0" stroke="#707070" stroke-width="1"/>
+<polygon points="126.1,203.0 130.6,195.3 135.0,202.0" fill="#707070"/>
+<line x1="330.0" y1="120.0" x2="330.0" y2="203.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,203.0 326.0,195.0 334.0,195.0" fill="#707070"/>
+<line x1="303.9" y1="237.0" x2="147.3" y2="339.2" stroke="#707070" stroke-width="1"/>
+<polygon points="147.3,339.2 151.8,331.5 156.1,338.2" fill="#707070"/>
+<line x1="160.0" y1="370.0" x2="250.0" y2="370.0" stroke="#707070" stroke-width="1"/>
+<polygon points="250.0,370.0 242.0,374.0 242.0,366.0" fill="#707070"/>
+<line x1="410.0" y1="370.0" x2="480.0" y2="370.0" stroke="#707070" stroke-width="1"/>
+<polygon points="480.0,370.0 472.0,374.0 472.0,366.0" fill="#707070"/>
+<line x1="410.0" y1="220.0" x2="500.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="500.0,220.0 492.0,224.0 492.0,216.0" fill="#707070"/>
+<line x1="560.0" y1="87.0" x2="560.0" y2="170.0" stroke="#707070" stroke-width="1"/>
+<polygon points="560.0,170.0 556.0,162.0 564.0,162.0" fill="#707070"/>
+<line x1="620.0" y1="220.0" x2="710.0" y2="220.0" stroke="#707070" stroke-width="1"/>
+<polygon points="710.0,220.0 702.0,224.0 702.0,216.0" fill="#707070"/>
+<line x1="560.0" y1="270.0" x2="560.0" y2="353.0" stroke="#707070" stroke-width="1"/>
+<polygon points="560.0,353.0 556.0,345.0 564.0,345.0" fill="#707070"/>
+<rect x="20.0" y="53.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="100.0" y="74.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Ordering orchestrator</text>
+<ellipse cx="330.0" cy="70.0" rx="60.0" ry="50.0" fill="#438DD5" stroke="#1168BD" stroke-width="1"/>
+<text x="330.0" y="67.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">1. Command</text>
+<text x="330.0" y="81.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">handler</text>
+<rect x="480.0" y="53.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="560.0" y="74.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Payment provider</text>
+<path d="M 180.0,203.0 L 20.0,203.0 L 20.0,237.0 L 180.0,237.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="100.0" y="224.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D1 Attempts</text>
+<path d="M 410.0,203.0 L 250.0,203.0 L 250.0,237.0 L 410.0,237.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="330.0" y="224.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D2 Ledger streams</text>
+<ellipse cx="560.0" cy="220.0" rx="60.0" ry="50.0" fill="#438DD5" stroke="#1168BD" stroke-width="1"/>
+<text x="560.0" y="224.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">3. Reconcile</text>
+<path d="M 870.0,203.0 L 710.0,203.0 L 710.0,237.0 L 870.0,237.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="790.0" y="224.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D4 Settlement records</text>
+<ellipse cx="100.0" cy="370.0" rx="60.0" ry="50.0" fill="#438DD5" stroke="#1168BD" stroke-width="1"/>
+<text x="100.0" y="374.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">2. Projector</text>
+<rect x="480.0" y="353.0" width="160.0" height="34.0" fill="#FFFFFF" stroke="#999999" stroke-width="1"/>
+<text x="560.0" y="374.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">Finance</text>
+<path d="M 410.0,353.0 L 250.0,353.0 L 250.0,387.0 L 410.0,387.0" fill="none" stroke="#444444" stroke-width="1"/>
+<text x="330.0" y="374.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#333333">D3 Finance projections</text>
+<rect x="205.4" y="59.0" width="39.2" height="22.0" fill="#FFFFFF"/>
+<text x="225.0" y="68.0" font-size="8.0" text-anchor="middle" fill="#444444">payment</text>
+<text x="225.0" y="78.0" font-size="8.0" text-anchor="middle" fill="#444444">commands</text>
+<rect x="410.4" y="37.0" width="48.0" height="22.0" fill="#FFFFFF"/>
+<text x="434.4" y="46.0" font-size="8.0" text-anchor="middle" fill="#444444">authorize,</text>
+<text x="434.4" y="56.0" font-size="8.0" text-anchor="middle" fill="#444444">capture</text>
+<rect x="414.8" y="81.0" width="39.2" height="12.0" fill="#FFFFFF"/>
+<text x="434.4" y="90.0" font-size="8.0" text-anchor="middle" fill="#444444">outcomes</text>
+<rect x="173.8" y="145.9" width="61.2" height="12.0" fill="#FFFFFF"/>
+<text x="204.4" y="154.9" font-size="8.0" text-anchor="middle" fill="#444444">attempt state</text>
+<rect x="314.8" y="155.5" width="30.4" height="12.0" fill="#FFFFFF"/>
+<text x="330.0" y="164.5" font-size="8.0" text-anchor="middle" fill="#444444">events</text>
+<rect x="210.4" y="282.1" width="30.4" height="12.0" fill="#FFFFFF"/>
+<text x="225.6" y="291.1" font-size="8.0" text-anchor="middle" fill="#444444">events</text>
+<rect x="189.8" y="364.0" width="30.4" height="12.0" fill="#FFFFFF"/>
+<text x="205.0" y="373.0" font-size="8.0" text-anchor="middle" fill="#444444">totals</text>
+<rect x="427.6" y="364.0" width="34.8" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="373.0" font-size="8.0" text-anchor="middle" fill="#444444">reports</text>
+<rect x="439.8" y="214.0" width="30.4" height="12.0" fill="#FFFFFF"/>
+<text x="455.0" y="223.0" font-size="8.0" text-anchor="middle" fill="#444444">events</text>
+<rect x="525.0" y="122.5" width="70.0" height="12.0" fill="#FFFFFF"/>
+<text x="560.0" y="131.5" font-size="8.0" text-anchor="middle" fill="#444444">settlement file</text>
+<rect x="634.4" y="214.0" width="61.2" height="12.0" fill="#FFFFFF"/>
+<text x="665.0" y="223.0" font-size="8.0" text-anchor="middle" fill="#444444">matched lines</text>
+<rect x="533.8" y="305.5" width="52.4" height="12.0" fill="#FFFFFF"/>
+<text x="560.0" y="314.5" font-size="8.0" text-anchor="middle" fill="#444444">differences</text>
+</g>
+</svg>

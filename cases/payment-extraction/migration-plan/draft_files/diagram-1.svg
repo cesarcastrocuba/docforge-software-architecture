@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 782.7 411.9" width="782.7pt" height="411.9pt" role="img">
+<title>Diagram</title>
+<desc>Today the Order service core and its Payment module run in the ordering namespace of the container platform. The core sends payment commands through the event broker, which delivers them to the Payment module. The core writes orders to the core database; the Payment module writes the payment schema in the same database server with its own user, and calls the payment provider through the ambassador.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="6.0" y="6.0" width="432.5" height="241.4" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="14.4" y="277.2" width="424.1" height="114.6" fill="none" stroke="#424242" stroke-width="1.25"/>
+<rect x="14.4" y="24.2" width="266.4" height="109.2" fill="none" stroke="#424242" stroke-width="1.25"/>
+<polyline points="78.8,125.0 78.8,204.6 168.4,204.6" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="168.4,204.6 160.4,208.6 160.4,200.6" fill="#424242"/>
+<line x1="220.4" y1="170.2" x2="220.4" y2="118.1" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="220.4,118.1 224.4,126.1 216.4,126.1" fill="#424242"/>
+<polyline points="70.8,125.0 70.8,301.1 74.8,301.1" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="74.8,301.1 66.8,305.1 66.8,297.1" fill="#424242"/>
+<polyline points="272.4,87.8 288.4,87.8 288.4,339.5 326.1,339.5" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="326.1,339.5 318.1,343.5 318.1,335.5" fill="#424242"/>
+<line x1="272.4" y1="79.8" x2="326.1" y2="79.8" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="326.1,79.8 318.1,83.8 318.1,75.8" fill="#424242"/>
+<line x1="430.1" y1="83.8" x2="514.1" y2="83.8" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="514.1,83.8 506.1,87.8 506.1,79.8" fill="#424242"/>
+<rect x="22.8" y="42.5" width="104.0" height="82.5" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="74.8" y="58.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Order service</text>
+<text x="74.8" y="72.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">core</text>
+<text x="74.8" y="84.0" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container:</text>
+<text x="74.8" y="95.2" font-size="9.0" text-anchor="middle" fill="#1565C0">Modular monolith]</text>
+<text x="74.8" y="106.5" font-size="9.0" text-anchor="middle" fill="#1565C0">Cart, Pricing,</text>
+<text x="74.8" y="117.8" font-size="9.0" text-anchor="middle" fill="#1565C0">Ordering, Customer</text>
+<rect x="168.4" y="49.4" width="104.0" height="68.8" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="220.4" y="65.4" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Payment module</text>
+<text x="220.4" y="77.1" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container: Module</text>
+<text x="220.4" y="88.4" font-size="9.0" text-anchor="middle" fill="#1565C0">in the core]</text>
+<text x="220.4" y="99.6" font-size="9.0" text-anchor="middle" fill="#1565C0">Attempts, ledger,</text>
+<text x="220.4" y="110.9" font-size="9.0" text-anchor="middle" fill="#1565C0">reconciliation</text>
+<rect x="326.1" y="42.5" width="104.0" height="82.5" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="378.1" y="58.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Payment</text>
+<text x="378.1" y="72.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">ambassador</text>
+<text x="378.1" y="84.0" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container: Egress</text>
+<text x="378.1" y="95.2" font-size="9.0" text-anchor="middle" fill="#1565C0">gateway]</text>
+<text x="378.1" y="106.5" font-size="9.0" text-anchor="middle" fill="#1565C0">Timeouts, breaker,</text>
+<text x="378.1" y="117.8" font-size="9.0" text-anchor="middle" fill="#1565C0">mTLS</text>
+<rect x="168.4" y="170.2" width="104.0" height="68.8" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<line x1="258.4" y1="199.6" x2="266.4" y2="199.6" stroke="#1565C0" stroke-width="1"/>
+<line x1="258.4" y1="204.6" x2="266.4" y2="204.6" stroke="#1565C0" stroke-width="1"/>
+<line x1="258.4" y1="209.6" x2="266.4" y2="209.6" stroke="#1565C0" stroke-width="1"/>
+<text x="220.4" y="186.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Event broker</text>
+<text x="220.4" y="198.0" font-size="9.0" text-anchor="middle" fill="#1565C0">[Queue: At</text>
+<text x="220.4" y="209.2" font-size="9.0" text-anchor="middle" fill="#1565C0">least once]</text>
+<text x="220.4" y="220.5" font-size="9.0" text-anchor="middle" fill="#1565C0">Commands and</text>
+<text x="220.4" y="231.8" font-size="9.0" text-anchor="middle" fill="#1565C0">events</text>
+<path d="M 22.8,305.1 L 22.8,373.9 A 52.0,4.0 0 0 0 126.8,373.9 L 126.8,305.1 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="74.8" cy="305.1" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="74.8" y="325.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Core database</text>
+<text x="74.8" y="336.9" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database:</text>
+<text x="74.8" y="348.1" font-size="9.0" text-anchor="middle" fill="#1565C0">Relational]</text>
+<text x="74.8" y="359.4" font-size="9.0" text-anchor="middle" fill="#1565C0">cart, ordering,</text>
+<text x="74.8" y="370.6" font-size="9.0" text-anchor="middle" fill="#1565C0">customer schemas</text>
+<path d="M 326.1,299.5 L 326.1,379.5 A 52.0,4.0 0 0 0 430.1,379.5 L 430.1,299.5 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="378.1" cy="299.5" rx="52.0" ry="4.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="378.1" y="319.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Payment schema</text>
+<text x="378.1" y="331.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database: Schema</text>
+<text x="378.1" y="342.5" font-size="9.0" text-anchor="middle" fill="#1565C0">in the core</text>
+<text x="378.1" y="353.8" font-size="9.0" text-anchor="middle" fill="#1565C0">database]</text>
+<text x="378.1" y="365.0" font-size="9.0" text-anchor="middle" fill="#1565C0">Attempts and</text>
+<text x="378.1" y="376.2" font-size="9.0" text-anchor="middle" fill="#1565C0">ledger streams</text>
+<rect x="514.1" y="48.1" width="104.0" height="71.2" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="566.1" y="64.1" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Payment</text>
+<text x="566.1" y="77.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">provider</text>
+<text x="566.1" y="89.6" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System]</text>
+<text x="566.1" y="100.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">Authorizes and</text>
+<text x="566.1" y="112.1" font-size="9.0" text-anchor="middle" fill="#B71C1C">captures</text>
+<rect x="110.8" y="198.6" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="123.6" y="208.1" font-size="8.0" text-anchor="middle" fill="#222222">AMQP</text>
+<rect x="207.6" y="138.2" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="220.4" y="147.7" font-size="8.0" text-anchor="middle" fill="#222222">AMQP</text>
+<rect x="60.2" y="207.1" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="70.8" y="216.6" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="277.8" y="207.6" width="21.2" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="288.4" y="217.1" font-size="8.0" text-anchor="middle" fill="#222222">SQL</text>
+<rect x="286.5" y="73.8" width="25.6" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="299.3" y="83.2" font-size="8.0" text-anchor="middle" fill="#222222">HTTP</text>
+<rect x="446.1" y="77.8" width="52.0" height="12.0" rx="6" ry="6" fill="#FFFFFF" stroke="#8A8886" stroke-width="1"/>
+<text x="472.1" y="87.2" font-size="8.0" text-anchor="middle" fill="#222222">HTTPS mTLS</text>
+<rect x="10.0" y="11.0" width="157.5" height="13.2" fill="#FFFFFF"/>
+<text x="12.0" y="21.0" font-size="9.0" text-anchor="start" fill="#424242">Container platform · Kubernetes</text>
+<rect x="86.8" y="282.2" width="88.2" height="13.2" fill="#FFFFFF"/>
+<text x="88.8" y="292.2" font-size="9.0" text-anchor="start" fill="#424242">Managed databases</text>
+<rect x="18.4" y="29.2" width="93.1" height="13.2" fill="#FFFFFF"/>
+<text x="20.4" y="39.2" font-size="9.0" text-anchor="start" fill="#424242">Namespace ordering</text>
+<g class="diagram-legend">
+<rect x="626.1" y="6.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<text x="657.1" y="16.0" font-size="8.0" text-anchor="start" fill="#444444">Container</text>
+<rect x="626.1" y="26.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<line x1="638.1" y1="28.0" x2="646.1" y2="28.0" stroke="#1565C0" stroke-width="1"/>
+<line x1="638.1" y1="33.0" x2="646.1" y2="33.0" stroke="#1565C0" stroke-width="1"/>
+<line x1="638.1" y1="38.0" x2="646.1" y2="38.0" stroke="#1565C0" stroke-width="1"/>
+<text x="657.1" y="36.0" font-size="8.0" text-anchor="start" fill="#444444">Queue</text>
+<path d="M 626.1,49.5 L 626.1,56.5 A 13.0,3.5 0 0 0 652.1,56.5 L 652.1,49.5 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<ellipse cx="639.1" cy="49.5" rx="13.0" ry="3.5" fill="#FFFFFF" stroke="#1565C0" stroke-width="1"/>
+<text x="657.1" y="56.0" font-size="8.0" text-anchor="start" fill="#444444">Database</text>
+<rect x="626.1" y="66.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<text x="657.1" y="76.0" font-size="8.0" text-anchor="start" fill="#444444">External Software System</text>
+<rect x="626.1" y="87.0" width="26.0" height="12.0" fill="none" stroke="#424242" stroke-width="1.25"/>
+<text x="657.1" y="96.0" font-size="8.0" text-anchor="start" fill="#444444">Deployment node</text>
+<line x1="626.1" y1="113.0" x2="652.1" y2="113.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="652.1,113.0 644.1,117.0 644.1,109.0" fill="#424242"/>
+<text x="657.1" y="116.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>
