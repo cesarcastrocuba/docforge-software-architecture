@@ -16,6 +16,11 @@ shipped by CoreForge:
 - a secret scan of the whole history (gitleaks);
 - spelling (typos), with this repository's exceptions in `_typos.toml`.
 
+The `CI` workflow builds and validates every document (`documents`) and, in its "Site build"
+job, runs the release's site steps without publishing: `docforge site build`, `docforge site
+check`, `quarto render` and `docforge site audit _site`. A change that would break the release's
+site fails its pull request instead of the release (CoreForge `CF-DEC-015`).
+
 It also runs the `content` workflow, the content tier: Markdown lint (markdownlint-cli2) and an
 offline link and anchor check (lychee) of the repository documentation, and Ruff on helper scripts.
 
