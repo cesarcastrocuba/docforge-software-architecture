@@ -8,7 +8,9 @@
 # enterprise architecture example sites cover them. The cloud icon packs stay
 # pending because the handbook is vendor neutral; the deployment views here use
 # the Kubernetes pack only.
+# mindmap arrived with DocForge 0.10.0 for the learning pack's study pages; no case of
+# this repository draws one.
 pending:
   document_types: [arch-vision, capability-map, app-portfolio, tco, bcdr, arch-contract, value-stream, gap-analysis, operating-model, business-case, tech-standards]
-  diagram_types: [layered-view, value-stream]
+  diagram_types: [layered-view, value-stream, mindmap]
   icon_packs: [aws, azure, gcp]
