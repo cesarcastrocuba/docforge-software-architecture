@@ -1,0 +1,55 @@
+# Figures the handbook does not give. Each one is illustrative and needs the
+# owner's approval (status: proposed -> approved). Handbook figures are not listed:
+# the documents cite the section they come from.
+case: order-assistant
+assumptions:
+  - id: client-profile
+    value: "Harbourline Outfitters, as in the Order service case; about 8,400 order contacts a month"
+    used_in: [case]
+    why: "Keeps one company across the cases; the handbook gives the problem, not the contact volume."
+    status: proposed
+  - id: document-dates
+    value: "work started 2025-10-06; decision record 2025-10-10; design 2025-11-14; quality scenarios 2025-11-21; launch to 1% of one market 2025-11-24; all markets by 2025-12-15, before the January 2026 sale; RFC 2026-11-16 (review until 2027-01-15); threat model 2.0.0 2026-11-20; deck 2026-11-27"
+    used_in: [case, adr, lld, quality-scenarios, threat-model, rfc, deck]
+    why: "The handbook does not date the assistant; the dates put the first documents before the OWASP LLM 2026 list and the RFC after the agentic list."
+    status: proposed
+  - id: launch-gate
+    value: "about half of order questions answered without hand-off after three months as the target; staff accounts before the first 1% of one market; a 1% production sample for citation checks"
+    used_in: [case, quality-scenarios, deck]
+    why: "The handbook gives the gates (Section 25.2) and the results (Section 25.6), not the business target, the staff step or the production sample."
+    status: proposed
+  - id: peak-load
+    value: "40 questions per second at the sale's peak: the busiest hour of the previous sale times the expected share of assistant users"
+    used_in: [quality-scenarios, lld]
+    why: "The handbook does not size the load."
+    status: proposed
+  - id: design-figures
+    value: "3.5 s adapter deadline inside the 4 s objective; four turns, one order summary and three articles per call (about 2,500 input tokens); 10 questions per customer per minute; bulkhead of 64 concurrent model calls per instance; breaker probes after 30 s; budget alert at 80%; first text within 1.5 s at p95; a schema retry only while nothing has been streamed and at least 1.5 s remain; three instances at the peak; questions up to 500 characters; six next-step values; replacement of a model within 5 working days"
+    used_in: [lld, quality-scenarios]
+    why: "The handbook names the tactics (deadline, fallback, limits, budget), not their values."
+    status: proposed
+  - id: retention
+    value: "conversations 30 days; telemetry 90 days without message text; agreed with the data protection officer"
+    used_in: [lld, threat-model, rfc]
+    why: "The handbook requires a retention period, not its length."
+    status: proposed
+  - id: evaluation-findings
+    value: "the streaming test where customers saw no text for up to two seconds; a larger model raising correctness by three points in an early run; the review trigger of fallback above 2% of requests in a week"
+    used_in: [quality-scenarios, lld, adr]
+    why: "Illustrative findings that explain design choices the handbook describes."
+    status: proposed
+  - id: rfc-figures
+    value: "cancellations and address changes about a quarter of the remaining hand-offs; half of them from the app; rollout to all markets over four weeks; intent wrong in 1.6% of sampled cancellation conversations last quarter; signed proposal expires after two minutes; at most two actions per conversation; ten-minute reversal on the order page where the command allows it; 30 further adversarial cases; release gate of zero unrequested proposals and zero unconfirmed executions; new addresses excluded"
+    used_in: [rfc, threat-model, deck]
+    why: "The handbook stops at answering; the RFC is the case's own next step and every figure in it is illustrative."
+    status: proposed
+  - id: threat-ratings
+    value: "likelihood and impact of each threat; no leak in production since launch"
+    used_in: [threat-model]
+    why: "Every rating is a judgement for the example."
+    status: proposed
+  - id: customer-disclosure
+    value: "customers are told they are talking to an automated assistant and can reach a person at any turn"
+    used_in: [case]
+    why: "A design choice consistent with the EU AI Act transparency duty; the handbook does not state the wording."
+    status: proposed

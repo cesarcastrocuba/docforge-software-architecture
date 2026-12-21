@@ -1,0 +1,5 @@
+summary: "Where the order-support assistant lives and how much it may do on its own."
+section: "25.6"
+shows:
+  - "A decision in MADR 4.0.0 with four considered options, from a hosted widget to an agent with write tools"
+  - "Fitness functions and evaluation gates as the confirmation of the decision"
