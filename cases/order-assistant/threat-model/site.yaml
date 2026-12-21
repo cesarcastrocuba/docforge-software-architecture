@@ -1,0 +1,6 @@
+summary: "The assistant's threats by element, mapped to the OWASP LLM Top 10 2026 and, for the proposed actions, the agentic Top 10."
+section: "25.2"
+shows:
+  - "A data-flow diagram of what reaches the model and from where"
+  - "Fifteen threats, a risk matrix and two OWASP mapping tables"
+  - "Threats of a proposed design kept open until the proposal is decided"

@@ -215,3 +215,47 @@ sources:
     title: "Platform evolution case: illustrative assumptions (cases/platform-evolution/assumptions.yaml)"
     publisher: "DocForge software architecture examples"
     date: "2026-12-08"
+  - id: assist-handbook-25-1
+    title: "Software Architecture Handbook, Section 25.1: Model-backed components"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-17"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.5/manuscript/chapters/ch25-ai-in-software-architecture.qmd"
+  - id: assist-handbook-25-2
+    title: "Software Architecture Handbook, Section 25.2: Quality attributes of model-backed components"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-17"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.5/manuscript/chapters/ch25-ai-in-software-architecture.qmd"
+  - id: assist-handbook-25-5
+    title: "Software Architecture Handbook, Section 25.5: Guarding the architecture against generated code"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-17"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.5/manuscript/chapters/ch25-ai-in-software-architecture.qmd"
+  - id: assist-handbook-25-6
+    title: "Software Architecture Handbook, Section 25.6: An order-support assistant built with specifications"
+    publisher: "Franz César Castro Cuba (CC BY-SA 4.0)"
+    date: "2026-12-17"
+    url: "https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.5/manuscript/chapters/ch25-ai-in-software-architecture.qmd"
+  - id: assist-owasp-llm-2025
+    title: "OWASP Top 10 for LLM Applications 2025"
+    publisher: "OWASP GenAI Security Project"
+    date: "2024-11-18"
+    url: "https://genai.owasp.org/llm-top-10/"
+  - id: assist-owasp-llm-2026
+    title: "OWASP Top 10 for LLM Applications, 2026 edition"
+    publisher: "OWASP GenAI Security Project"
+    date: "2026-08-03"
+    url: "https://genai.owasp.org/llm-top-10/"
+  - id: assist-owasp-agentic
+    title: "OWASP Top 10 for Agentic Applications for 2026"
+    publisher: "OWASP GenAI Security Project"
+    date: "2025-12-09"
+    url: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+  - id: assist-eu-ai-act
+    title: "Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 50, as amended by Regulation (EU) 2026/1744"
+    publisher: "European Union"
+    date: "2026-07-24"
+    url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+  - id: assist-assumptions
+    title: "Order-support assistant case: illustrative assumptions (cases/order-assistant/assumptions.yaml)"
+    publisher: "DocForge software architecture examples"
+    date: "2026-12-20"

@@ -1,0 +1,6 @@
+summary: "What works means for a model-backed feature: rates over an evaluation set, a deadline, a budget and a fallback."
+section: "25.2"
+shows:
+  - "A utility tree of nine scenarios under five ISO/IEC 25010 characteristics, generated from a CSV file"
+  - "Evaluation gates and architecture rules as fitness functions"
+  - "Measured results of four prompt versions before the first widening step"

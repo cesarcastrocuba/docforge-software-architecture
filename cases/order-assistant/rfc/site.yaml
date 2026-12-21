@@ -1,0 +1,6 @@
+summary: "Two actions the assistant may prepare and the customer must confirm, reviewed against the agentic Top 10."
+section: "25.6"
+shows:
+  - "A component diagram where the model proposes, a command use case decides and the customer confirms"
+  - "Limits enforced by command use cases, not by the prompt"
+  - "Adversarial evaluation before the tools are exposed"

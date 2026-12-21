@@ -1,0 +1,6 @@
+summary: "The Support module from question to cited answer: ports, decorators, read-only tools, validation and fallback."
+section: "25.1"
+shows:
+  - "A component diagram with the model behind a port and decorators for redaction, deadline and telemetry"
+  - "A sequence diagram of one question answered through a read-only tool"
+  - "Requirements traced to design elements and tests, generated from a CSV file"

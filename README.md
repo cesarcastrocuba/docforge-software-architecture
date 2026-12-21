@@ -20,6 +20,7 @@ and record how they are structured, modelled, exposed, tested, evolved and run.
 | [The annual sale](cases/annual-sale/case.md) | Take checkout through a sale at three times last year's peak after last year's eightfold slowdown, by removing measured contention and proving readiness before the day | Technology evaluation, production readiness review, deck |
 | [Saved carts across devices](cases/saved-carts/case.md) | Let a cart follow the customer across web and mobile, offline included, and use a one-hour design review to keep it inside the module that owns carts | RFC, architecture review, ADR, deck |
 | [Two years of evolution](cases/platform-evolution/case.md) | Keep the Order service changeable two years on, after lead time tripled and a convention broke in production, by turning rules into checks and steering by evidence | Postmortem, principles, reference architecture, roadmap, technical debt register, deck |
+| [The order-support assistant](cases/order-assistant/case.md) | Answer order questions with a language model inside the order service, held to a correctness gate, a fallback and a budget, and then propose two actions the customer must confirm | ADR, low-level design, quality scenarios, threat model, RFC, deck |
 
 The cases were added one pull request at a time, each with its brief, its
 assumptions and its documents. The documents that use the software-architecture
