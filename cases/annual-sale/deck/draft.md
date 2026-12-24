@@ -143,7 +143,7 @@ Kicker: Payment provider
 Source: [@sale-assumptions]
 
 Note:
-The stress test ran with the simulated provider's limit switched off, to measure placement alone, so it could not show this. Order placement itself is not affected, because the customer gets the order number before the payment is authorized. Finance has asked the provider for the higher limit. If the answer is no, the sale can still open, with a longer confirmation time announced on the order page.
+The stress test ran with the simulated provider's limit switched off, to measure placement alone, so it could not show this. Order placement itself is not affected, because the customer gets the order number before the payment is authorized. Finance has asked the provider for the higher limit. The condition closes in one of two ways: the provider confirms it in writing, or the fallback is ready and signed by the head of engineering. The fallback is a longer confirmation time announced on the order page and in the e-mail, a 30-minute alert and a support briefing.
 
 ---
 
@@ -152,7 +152,7 @@ Kicker: Decision
 # We ask for go with five conditions
 
 ## By 22 December [@sale-assumptions]
-- Provider's temporary limit: finance
+- Provider's higher limit, or the signed fallback: finance
 - Final best-seller list: ordering team
 - Approver for history limits: storefront team
 
@@ -166,7 +166,7 @@ Kicker: Decision
 Source: [@sale-assumptions]
 
 Note:
-The rate limits are still set for one and a half times last year's traffic and would turn away about half of the customers we expect. If a condition is still open, the head of engineering decides whether to cap traffic at the gateway or to move the start of the sale.
+The rate limits are still set for one and a half times last year's traffic and would turn away about half of the customers we expect. If one condition has no evidence on 7 January, the answer is no-go. The head of engineering then moves the start of the sale or opens it with traffic capped at the gateway.
 
 ---
 

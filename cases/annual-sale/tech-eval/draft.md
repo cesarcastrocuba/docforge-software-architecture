@@ -141,7 +141,7 @@ messages:
 ```
 
 - **Number of shards.** A placement holds its stock row for about eight milliseconds, so one row serves about 125 orders per second. The headline item of this year's sale is expected in one order in five, up to 300 per second at the peak, and needs at least three rows; eight leave room for an uneven spread [@sale-assumptions].
-- **No false refusals.** If no single shard covers the quantity, the placement locks all eight from the first to the last and takes units from several. It refuses the order only when the eight together are not enough. Every placement takes these locks in the same order, items first and then shards, so two placements never wait for each other.
+- **No false refusals.** If no single shard covers the quantity, the placement locks all eight from the first to the last and takes units from several. It refuses the order only when the eight together are not enough. Every placement takes these locks in the same order, items first and then shards, so two placements can never deadlock. They can still wait for each other on a shard, for the few milliseconds that one of them holds it.
 - **Rebalancing.** A job evens out the shards every minute, in small transactions, so that few orders need a second attempt.
 - **Updates from Inventory.** Inventory's `StockLevelChanged` events correct the sellable count as before; for a sharded item the change is spread over its eight rows in one transaction.
 - **No other reader.** The product page and the warehouse feed keep using Inventory's events. They never read the shards, so their number can change without anyone outside Ordering noticing.

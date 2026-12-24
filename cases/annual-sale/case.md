@@ -148,7 +148,8 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
    and soak tests, a game day and switches with named people.
 5. **Look past the system's edge.** The stress test ran with the simulated
    provider's limit switched off, to measure placement alone. The review noticed it, calculated what the real limit would
-   do to customers, and made a temporary limit a condition of the sale.
+   do to customers, and made it a condition of the sale that the provider raises
+   the limit or that a signed fallback is ready.
 
 ## Trade-offs accepted
 

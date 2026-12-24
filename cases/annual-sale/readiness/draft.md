@@ -32,7 +32,7 @@ document_control:
     - version: "1.1.0"
       date: "2025-12-15"
       author: "Ordering team's software architect"
-      changes: "Go/no-go rule, capacity figures, stress test repeated with saved carts and the assistant (PE-06), the payment provider's limit (RE-06), SE-03 raised to high, degradation switches with named approvers, sale-day plan and stand-down"
+      changes: "Go/no-go rule, capacity figures, stress test repeated with saved carts and the assistant (PE-06), the payment provider's limit (RE-06), SE-03 raised to high, degradation switches and who may use them, sale-day plan and stand-down"
 ---
 
 # Summary and Decision {#sec-summary_and_decision}
@@ -44,10 +44,10 @@ Five high-risk conditions must close before the sale:
 - **OE-04:** the person who may use the history limits switch is named.
 - **SE-03:** the rate limits, still set for 1.5 times last year's traffic, are raised to the sale target. As they are, they would turn away about half of the expected customers.
 - **RE-05:** the shard plan covers merchandising's final list of campaign items.
-- **RE-06:** the payment provider confirms a temporary limit. The stress test ran with the simulated provider's limit switched off, so that it measured placement alone. It therefore did not show that real authorizations would fall behind.
+- **RE-06:** either the payment provider confirms a temporary limit, or the fallback for its normal limit is ready and signed by the head of engineering. The stress test ran with the simulated provider's limit switched off, so that it measured placement alone. It therefore did not show that real authorizations would fall behind.
 - **PE-05:** instance counts are set the day before.
 
-The panel meets again on 7 January at 16:00, two hours after the last of them is due, to check the evidence. If one is still open, the head of engineering decides whether to cap the sale's traffic at the gateway or to move its start.
+The panel meets again on 7 January at 16:00, two hours after the last of them is due, to check the evidence. Evidence for all five gives a go. If it is missing for one of them, the answer is no-go: the sale does not open as planned, and the head of engineering decides what happens instead (@sec-go_no_go).
 
 <!-- standards -->
 
@@ -56,8 +56,10 @@ The panel meets again on 7 January at 16:00, two hours after the last of them is
 The rule was agreed before the review, so the result cannot bend it:
 
 - **Go** if every `high` and `medium` item is `met`.
-- **Go with conditions** if every `high` item is `met` or has an owner and a date before the sale, and the same holds for every `medium` item. On the eve of the sale each condition needs evidence attached.
+- **Go with conditions** if every `high` item is `met` or has an owner and a date before the sale, and the same holds for every `medium` item. The open `high` items are the conditions; an open `medium` item that misses its date becomes one too. On the eve of the sale each condition needs evidence attached.
 - **No-go** in every other case, and also when a condition has no evidence on the eve.
+
+A condition can name two ways to close it, as RE-06 does. It must do so before the eve, and each way needs its own evidence. After a no-go the head of engineering has two choices: move the start of the sale until the evidence exists, or open it with traffic capped at the gateway to a rate for which the missing evidence is not needed. The rate and the reason are written into this review. Opening at the full target with a condition open is not one of the choices.
 
 `low` items never block the sale; they are tracked with owners and dates. The head of engineering signs the decision; security engineering can veto on any security item rated `high`.
 
@@ -128,15 +130,24 @@ The provider accepts at most 600 authorizations per second [@order-handbook-1-6]
 
 : Authorizations waiting at the sale's opening {#tbl-provider}
 
-With the ordinary limit, hundreds of thousands of customers would wait up to a quarter of an hour to learn whether their payment went through. Many would contact support or order again, and the alert on orders older than fifteen minutes would fire although nothing was broken. Finance has therefore asked the provider for 1,600 authorizations per second in the week of the sale, and the ordering team tests that Payment's consumers can send at that rate.
+With the ordinary limit, hundreds of thousands of customers would wait up to a quarter of an hour to learn whether their payment went through. Many would contact support or order again, and the alert on orders older than fifteen minutes would fire although nothing was broken. Finance has therefore asked the provider for 1,600 authorizations per second in the week of the sale.
 
-If the provider refuses, the sale can still open. The order page and the e-mail then say that the confirmation may take up to 30 minutes, the alert moves to 30 minutes for the day, and support is told in advance. More customers would also ask the assistant where their payment is. Its answer comes from the order's state, so above 20 calls per instance it gives the standard status message instead of a model's answer. The head of engineering takes that decision on 22 December, not on the morning of the sale.
+RE-06 closes in one of two ways, and both are prepared in parallel so that it closes on 22 December whatever the provider answers.
+
+| Way to close RE-06 | Evidence | Who signs |
+| :--- | :--- | :--- |
+| Higher limit | The provider's written confirmation of 1,600 per second for the week of the sale; a test in which Payment's consumers send at that rate to the simulated provider | Finance systems lead |
+| Fallback at 600 | The order page and the e-mail, ready to say that the confirmation may take up to 30 minutes; the alert on old orders set to 30 minutes for the day; a briefing that support has received | Head of engineering, who accepts the wait for the customers |
+
+: Evidence that closes RE-06 {#tbl-re06}
+
+With the fallback in place, the sale can open at the full target, because placement does not depend on the provider's limit. More customers would also ask the assistant where their payment is. Its answer comes from the order's state, so above 20 calls per instance it gives the standard status message instead of a model's answer.
 
 # Results by Pillar {#sec-results_by_pillar}
 
 <!-- readiness-summary -->
 
-Performance efficiency is the strongest pillar: the stress test, the soak test and the budget tests all pass, and the capacity model matched the measurement. Reliability has two open items, and each depends on someone outside engineering. The sharding protects only the items on merchandising's list, and the temporary limit needs the provider's agreement. Operational excellence depends on people more than on code: every switch must have a named person who may use it, and the rota must be complete.
+Performance efficiency is the strongest pillar: the stress test, the soak test and the budget tests all pass, and the capacity model matched the measurement. Reliability has two open items, and each depends on someone outside engineering. The sharding protects only the items on merchandising's list, and the higher limit needs the provider's agreement; only its fallback is in our own hands. Operational excellence depends on people more than on code: every switch must have a named person who may use it, and the rota must be complete.
 
 # Open Items and Conditions {#sec-open_items}
 
@@ -146,7 +157,7 @@ The high-risk open items are the conditions of the sale. The medium one, the rot
 
 # Rollback and Launch Plan {#sec-rollback}
 
-The sale is not a release: the code is frozen from two days before. Its "rollback" is a set of switches, each rehearsed in the stress test and each with a named person who may use it [@sale-handbook-19-6].
+The sale is not a release: the code is frozen from two days before. Its "rollback" is a set of switches, each rehearsed in the stress test [@sale-handbook-19-6]. The table names who may use each one. The history limits are the exception: their approver is still to be named, which is why OE-04 is open.
 
 | Step | When | Switch or action | Who may use it |
 | :--- | :--- | :--- | :--- |
@@ -155,7 +166,7 @@ The sale is not a release: the code is frozen from two days before. Its "rollbac
 | Placement p99 above 800 ms for 5 minutes | Any time | Turn off recommendations | Storefront team on call |
 | Still above objective | Any time | Lengthen the cart page's refresh from 3 to 30 seconds, which cuts its reads from 5,000 to 500 per second | Storefront team on call |
 | Assistant slow, over its budget or taking capacity | Any time | Kill switch: the assistant gives only the standard order-status message | Ordering team on call |
-| Still above objective | Any time | Lower the history page's limits; history shedding already runs automatically | Ordering team on call |
+| Still above objective | Any time | Lower the history page's limits; history shedding already runs automatically | To be named (OE-04) |
 | Oldest order waiting for payment above 5 minutes | Any time | Show the longer confirmation time on the order page; call the provider's sale-day contact | Ordering team on call |
 | Errors above 1% for 5 minutes | Any time | Cap traffic at the gateway to the stress-tested rate; queue page for the excess | Incident commander |
 | Stand-down | 2026-01-09, 10:00 | Scale back; lift the freeze | Platform team |
@@ -169,7 +180,7 @@ The panel signs the decision once each high-risk condition has evidence attached
 | Role | Decision |
 | :--- | :--- |
 | Head of engineering | Go with conditions |
-| Ordering team's software architect | Go with conditions; RE-06 tracked with finance |
+| Ordering team's software architect | Go with conditions; RE-05 owned, RE-06 tracked with finance |
 | Storefront team lead | Go with conditions; OE-04 and SE-03 owned |
 | Platform team lead | Go with conditions; PE-05 owned |
 | Security engineering | Go with conditions; no veto if SE-03 closes on its date |

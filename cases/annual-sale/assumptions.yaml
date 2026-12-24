@@ -44,7 +44,7 @@ assumptions:
     why: "Saved carts and the assistant went live in the same core shortly before the sale; the handbook's stress test does not mention them."
     status: proposed
   - id: provider-limit
-    value: "opening ten minutes at the full 1,500 orders per second, then 300 per second; temporary limit of 1,600 authorizations per second; simulated provider with its limit of 600 calls per second switched off in the stress test; saga alert moved to 30 minutes for the sale if the limit stays at 600"
+    value: "opening ten minutes at the full 1,500 orders per second, then 300 per second; temporary limit of 1,600 authorizations per second; simulated provider with its limit of 600 calls per second switched off in the stress test; RE-06 closes with the higher limit or with a signed fallback (messages, saga alert at 30 minutes for the sale, support briefing)"
     used_in: [case, readiness, deck]
     why: "The handbook gives the provider's limit (600 per second, 1.6) and the sale's target (1,500 per second, 19.6) but does not say how the two were reconciled."
     status: proposed
