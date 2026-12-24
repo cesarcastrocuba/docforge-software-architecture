@@ -9,7 +9,7 @@ owner: "Payment team's software architect"
 review_date: "2025-12-15"
 scale: 5
 language: en
-date: "2025-12-08"
+date: "2025-12-15"
 data:
   items: "data/items.csv"
 document_control:
@@ -101,8 +101,8 @@ Each treatment names its actions with dates, the trigger that says the risk is m
 | R-05 | Security engineering lists the evidence for each control by 2025-12-19 and checks it at each decision date | Evidence for a control missing at a decision date | 1 × 4 = 4 |
 | R-06 | Decision date per step; step 4 may wait until after the campaign, since the core loses its payment database user and provider certificate when step 3 is accepted | A decision date passes undecided | 2 × 2 = 4 |
 | R-07 | Runbooks written and followed once by someone other than their author before step 2; the core's rotation backs up the Payment team for the first month | More than two out-of-hours pages a week in the first month | 2 × 2 = 4 |
-| R-08 | Read the database audit log for the payment schema for seven days before step 4; name an owner for any reader found | A read of the old schema after step 3 | 1 × 3 = 3 |
-| R-09 | Retained: step 4 starts only after seven days without reads of the old schema; fix forward with the contract tests | A defect traced to the extraction after step 4 | 2 × 3 = 6 |
+| R-08 | Read the database audit log for the payment schema for seven days before step 4; name an owner for any reader found | A read of the old schema after step 3 by anything but the reverse copy and the step 3 comparison | 1 × 3 = 3 |
+| R-09 | Retained: step 4 starts only after seven days without other reads of the old schema; fix forward with the contract tests | A defect traced to the extraction after step 4 | 2 × 3 = 6 |
 | R-10 | Include routes, endpoints and the read-only setting in both rehearsals, by 2026-01-16 and 2026-02-06; compare every saved method and the audit log before writes resume | A request or callback still reaching the core after step 2, or a saved method that differs at T 0:10 of the step 3 window | 1 × 3 = 3 |
 
 # Monitoring and Review {#sec-monitoring_and_review}

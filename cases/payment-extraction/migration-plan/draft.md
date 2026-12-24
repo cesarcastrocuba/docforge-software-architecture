@@ -144,7 +144,7 @@ A step starts only when its entry criteria hold, and it is accepted only when it
 | 1 Deploy and shadow | 2026-01-12 to 2026-01-19 | Payment namespace, access group and pipeline approved by security engineering; contract tests for the payment port and the HTTP endpoints, ownership tests included, pass against both deployments; the threat model of saved payment methods reviewed for the new deployment | Seven days of shadow comparison with no unexplained difference; on-call rotation for the Payments service staffed; dashboards and alerts live | 2026-01-19 |
 | 2 Switch consumers | Tuesday 2026-01-20, 10:00 to 12:00 | Step 1 accepted; reversal rehearsed in the pre-production environment | Five working days with every command, saved-method request and callback served by the Payments service; daily reconciliation with the provider shows no difference [@pay-handbook-a5] | 2026-01-27 |
 | 3 Move the schema | Tuesday 2026-02-10, 06:00 to 08:00 | Step 2 accepted; CDC lag under five seconds for three days; restore of the new database rehearsed | Row counts and ledger checksums equal; every saved method present with its owner, and no removed one; three days of dual-run with no difference; finance projections rebuilt and equal. On acceptance the core's payment database user is locked and its provider certificate revoked, so that only the Payments service can reach payment data or the provider | 2026-02-13 |
-| 4 Remove from the core | 2026-02-18 to 2026-02-20 | Step 3 accepted; no reads of the old schema for the seven days from 11 to 17 February in the database audit log, apart from the reverse copy | Core released without Payment; old schema archived and dropped; the core's locked payment user removed | 2026-02-20 |
+| 4 Remove from the core | 2026-02-18 to 2026-02-20 | Step 3 accepted; no reads of the old schema for the seven days from 11 to 17 February in the database audit log, apart from the reverse copy and, until 13 February, the dual-run comparison of step 3 | Core released without Payment; old schema archived and dropped; the core's locked payment user removed | 2026-02-20 |
 
 # Dependencies {#sec-dependencies}
 
@@ -162,7 +162,7 @@ Only the payment schema moves. It holds three kinds of data whose validation dif
 | :--- | :--- | :--- | :--- | :--- |
 | Payment attempts, token references and settlement records (relational rows) | Change data capture into the new database | Initial snapshot on 2026-02-02; CDC lag watched daily | Pause consumers, wait for lag zero, point the Payments service at the new database, resume | Row counts per table; checksums of every row changed in the last 30 days; attempts by status and by day equal |
 | Saved methods and their audit log (relational rows) | Change data capture, deletions included | Same snapshot and stream | Same pause; saved methods are read-only | Count and checksum of all saved methods with their owners; count and last entry of the audit log; no method in the new database whose removal is in the log |
-| Ledger streams (event-sourced) | Change data capture of the append-only event table | Same snapshot and stream | Same pause | Event count and last sequence number per stream equal; a hash chain over each stream's events compared end to end |
+| Ledger streams (event-sourced) | Change data capture of the append-only event table | Same snapshot and stream; every stream compared on 2026-02-09 | Same pause; only the streams changed since that comparison are compared again | Event count and last sequence number per stream equal; a hash chain over each stream's events compared end to end |
 | Finance ledger projections | Rebuilt from the ledger in the new database | Rebuild rehearsed on a copy | Rebuild started after the switch | Projection totals by day and by method equal to the old projections |
 
 The pause in step 3 is short because the orchestrator in Ordering already tolerates a slow payment: an order whose authorization is not answered in time is held in `PAYMENT_PENDING` and resolved by the status query every five minutes [@swa-handbook-a7]. Commands that arrive during the pause wait on the broker's queue and are consumed after it. The HTTP endpoints have no queue, so for the pause they accept no writes. A customer can list saved cards and pay with one, but an attempt to add or remove one gets a `503` with `Retry-After`; so does the support screen's lookup, which writes an audit entry. A provider callback also gets a `503`, and the provider repeats it, newly signed, until it is accepted; the next status query after the pause also resolves an authorization whose callback is late [@payment-assumptions]. Around 06:00 on an ordinary Tuesday less than one order a second arrives, about 1,300 in 25 minutes. The plan allows for ten a second, so the pause leaves at most about 15,000 commands. The Payments service drains them at 400 a second in under a minute, below the provider's limit of 600 [@payment-assumptions].
@@ -173,11 +173,12 @@ Steps 2 and 3 are the cut-overs. Both run on a Tuesday, away from the weekend pe
 
 | Time | Step | Owner | Go/no-go check |
 | :--- | :--- | :--- | :--- |
-| Day before, 15:00 | Go/no-go: entry criteria, rehearsal result, staffing of both teams | Payment team's software architect | All entry criteria met |
+| Day before, from 08:00 | Compare event count, last sequence number and hash of every ledger stream; note the ledger position reached | Payment team | Every stream matches |
+| Day before, 15:00 | Go/no-go: entry criteria, result of the ledger comparison and of the rehearsal, staffing of both teams | Payment team's software architect | All entry criteria met |
 | T−1 h | Freeze deployments of the core and the Payments service; confirm CDC lag under five seconds | Payment team lead | Lag under five seconds |
 | T 0:00 | Silence the alert on old saga instances for the window; pause the Payments service's consumers and scheduled jobs and set its HTTP endpoints to read-only; commands queue on the broker | Payment team | Queue depth rising; no consumer errors; no write to the old schema |
 | T 0:05 | Wait for CDC lag to reach zero; stop CDC | Payment team | Lag zero |
-| T 0:10 | Compare row counts, last sequence numbers and stream hashes | Payment team | Every check matches |
+| T 0:10 | Compare row counts, and the last sequence numbers and hashes of the streams changed since the comparison of the day before | Payment team | Every check matches |
 | T 0:20 | Switch the Payments service's connection to the new database; revoke its write rights on the old schema | Platform team | Service healthy on the new database |
 | T 0:22 | Start the reverse copy from the new database to the old schema, under a database user of its own; write one row to a test table | Payment team | The test row arrives in the old schema; reverse lag under five seconds. Without this check, consumers do not resume |
 | T 0:25 | Resume consumers and jobs and open the HTTP endpoints for writes; watch queue depth drain, authorization latency and reverse lag | Payment team | Queue drained within 10 minutes; p99 authorization under 1.5 s; reverse lag under five seconds |
@@ -190,7 +191,7 @@ Consumers resume only once the reverse copy runs, because from that moment the n
 1. Pause the Payments service's consumers and jobs and set its HTTP endpoints to read-only; commands queue on the broker again.
 2. Wait until the reverse copy has no lag, then compare the old schema with the new database: attempts by status, the saved methods and their audit log, and the event count, last sequence number and hash of every stream changed since the switch.
 3. Stop the reverse copy. Point the Payments service at the old schema and give back its write rights there.
-4. Resume the consumers and jobs and open the endpoints for writes. The old finance projections continue from the last sequence number they include.
+4. Resume the consumers and jobs and open the endpoints for writes. The old finance projections continue from the last ledger position they include.
 5. Take a new snapshot before a second attempt; the new database is not reused.
 
 If the comparison in item 2 finds a difference, the service stays on the new database and the team repairs the copy first. Going back to a schema that lacks a payment would be worse than waiting.
@@ -208,7 +209,7 @@ Each step until the last is reversible by configuration [@pay-handbook-a5]. The 
 | 3 | Step 4 starts | The five reversal steps above: the reverse copy, which runs from the switch until step 4, has kept the old schema complete, and the Payments service returns to it | Under 30 minutes |
 | 4 | — | None by configuration. The previous core release could be deployed again, but its module would find a schema that has been archived | — |
 
-Step 4 is the point of no return, and it starts only after seven days without any read of the old schema. A defect found after it is fixed forward in the Payments service.
+Step 4 is the point of no return, and it starts only after seven days in which nothing but the reverse copy and the comparison of step 3 has read the old schema. A defect found after it is fixed forward in the Payments service.
 
 # Validation and Acceptance {#sec-validation_and_acceptance}
 
@@ -217,7 +218,7 @@ The verification combines the two patterns the handbook gives for capabilities t
 | Check | When | Pass condition |
 | :--- | :--- | :--- |
 | Contract tests for the payment port and the HTTP endpoints | Every build of the core and of the Payments service, from step 1 | Pass against both deployments, with the generated tests that ask for another customer's method and the tests with forged and late callbacks |
-| Shadow comparison | Seven days in step 1 | For every command, the Payments service in shadow builds the same provider request and the same ledger events as the module; it does not call the provider. Each listing of saved methods gets the same answer from both. Adding, removing and callbacks would take effect twice, so only the contract tests cover them |
+| Shadow comparison | Seven days in step 1 | For every command, the Payments service in shadow builds the same provider request and the same ledger events as the module; it does not call the provider. The broker delivers a copy of every command to a queue of its own for the shadow, so the module still gets each command once. Each listing of saved methods gets the same answer from both. Adding, removing and callbacks would take effect twice, so only the contract tests cover them |
 | Reconciliation with the provider | Daily from step 2 | No difference between the ledger and the provider's settlement file |
 | Authorization latency | Continuous from step 2 | p99 of the authorization call under 1.5 seconds, the timeout the saga uses [@swa-handbook-a7] |
 | Ledger integrity | Step 3 window and three days after | Event counts, last sequence numbers and stream hashes equal |

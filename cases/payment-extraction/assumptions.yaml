@@ -24,12 +24,12 @@ assumptions:
     why: "The handbook says the cadences differ; two quarters is the measure ADR-0001's trigger uses."
     status: proposed
   - id: step-windows
-    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run before acceptance; the reverse copy started before consumers resume and kept until step 4; a reversal of the schema move in five steps within 30 minutes; the core's payment user locked and its certificate revoked when step 3 is accepted; seven days without reads before code removal; deployments frozen for three hours at each switch, from one hour before the window"
+    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run before acceptance; the reverse copy started before consumers resume and kept until step 4; a reversal of the schema move in five steps within 30 minutes; the core's payment user locked and its certificate revoked when step 3 is accepted; seven days without reads, other than the reverse copy and the dual-run comparison, before code removal; every ledger stream compared on the day before the move and the changed ones in its window; deployments frozen for three hours at each switch, from one hour before the window"
     used_in: [migration-plan, risk-register, deck]
     why: "The handbook gives the steps and a week of shadow comparison, not the length of each window."
     status: proposed
   - id: shadow-method
-    value: "the shadow builds provider requests and ledger events without calling the provider"
+    value: "the shadow builds provider requests and ledger events without calling the provider, from a copy of every command on a queue of its own"
     used_in: [migration-plan, risk-register, deck]
     why: "The handbook says the shadow compared authorizations from both paths; calling the provider twice would charge twice."
     status: proposed
