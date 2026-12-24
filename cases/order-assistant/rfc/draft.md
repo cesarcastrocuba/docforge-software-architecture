@@ -75,7 +75,7 @@ Two new command use cases, `CancelOrderLine` and `ChangeDeliveryAddress`, join `
 
 : What changes in the Order aggregate {#tbl-aggregate}
 
-The amount refunded for a line is what the customer paid for it, after its share of any discount. If the rest of the order no longer reaches the threshold of a promotion, the customer keeps the discount. The pricing team prefers this to recalculating an accepted order [@assist-assumptions].
+The amount refunded for a line is what the customer paid for it, after its share of any discount. In an order paid with a gift card and a card, it goes back to the card first, up to what the card paid, and the rest to the gift card, as ORDER-EVENTS-v1 has it. If the rest of the order no longer reaches the threshold of a promotion, the customer keeps the discount. The pricing team prefers this to recalculating an accepted order [@assist-assumptions].
 
 Ordering does not know whether an item is being picked at this moment; Fulfilment does. @fig-line-cancel shows that Ordering asks for a hold before it cancels anything. The answer normally takes seconds, and the customer sees "requested" until it arrives.
 
@@ -104,7 +104,7 @@ The change of address follows the same steps with a hold on the parcel. Two even
 
 | Action | Allowed when | Effect shown to the customer | Refused when |
 | :--- | :--- | :--- | :--- |
-| Cancel an item | The item is not yet picked; the order is not shipped | Item, quantity, amount to be refunded to the original payment method | Item picked or shipped; last item of the order (the whole order goes through the order page) |
+| Cancel an item | The item is not yet picked; the order is not shipped | Item, quantity, amount to be refunded, and to which of the order's payment methods | Item picked or shipped; last item of the order (the whole order goes through the order page) |
 | Change the delivery address | The order is not yet handed to the carrier; the new address is in the customer's address book and in the same market | Old and new address, new promised date | Order already handed to the carrier; address not in the address book or in another market |
 
 New addresses are not offered: adding one to the address book stays in the customer's account, where it is checked as today [@assist-assumptions]. These limits are enforced by the command use cases, not by the prompt.
