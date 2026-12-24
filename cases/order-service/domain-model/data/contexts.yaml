@@ -58,7 +58,7 @@
   name: Payment
   type: core
   team: Payment team (ordering team until February 2026)
-  responsibility: Authorizes, voids and refunds the payment attempts of an order through the external provider, and hides the provider's codes.
+  responsibility: Authorizes, captures, voids and refunds the payment attempts of an order, through the external provider for cards and from its own ledger for gift cards, and hides the provider's codes.
   purpose: Turn the provider's protocol and its more than forty decline codes into four failure reasons that Ordering understands.
   business_model: revenue
   evolution: custom-built

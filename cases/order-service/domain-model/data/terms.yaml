@@ -15,7 +15,7 @@
   definition: The number the customer reads in e-mails and quotes to the contact centre; other systems refer to an order by its identifier.
 - term: Payment attempt
   context: ordering
-  definition: One try to authorize the order total, identified by a payment attempt identifier that makes retries idempotent.
+  definition: One try to authorize the order total, or the part of it that one payment method pays, identified by a payment attempt identifier that makes retries idempotent.
 - term: PAYMENT_PENDING
   context: ordering
   definition: The state of an order whose payment outcome is not yet known; reconciliation resolves it.

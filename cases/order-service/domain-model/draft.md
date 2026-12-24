@@ -145,7 +145,7 @@ relations:
   - {from: repo, to: order, kind: dependency, label: loads and saves}
 ```
 
-@fig-order-states shows the order's states, written down before the code because every consumer and every screen depends on them [@order-handbook-9-7]. Each transition is a method on the aggregate that checks the invariants; those that other contexts react to record a domain event. A cancellation asked for while a payment is in progress does not change the state at once: the order records the request and becomes `CANCELLED`, with a void, if the authorization arrives, `CANCELLED` without one if the attempt fails for a technical reason, or `REJECTED` if the bank declines the payment. When no attempt is in progress, a pending order is cancelled at once [@order-assumptions].
+@fig-order-states shows the order's states, written down before the code because every consumer and every screen depends on them [@order-handbook-9-7]. Each transition is a method on the aggregate that checks the invariants; those that other contexts react to record a domain event. A cancellation asked for while a payment is in progress does not change the state at once: the order records the request and becomes `CANCELLED` if the authorization arrives or the attempt fails for a technical reason, or `REJECTED` if the payment is declined. Every attempt that was authorized by then is voided. When no attempt is in progress, a pending order is cancelled at once [@order-assumptions]. An order paid with a gift card and a card has one attempt for each, one after the other, and stays `PAYMENT_PENDING` until the authorizations add up to its total.
 
 ```diagram
 id: fig-order-states
@@ -165,7 +165,7 @@ transitions:
   - {from: accepted, to: pending, trigger: payment started}
   - {from: accepted, to: rejected, trigger: no stock}
   - {from: accepted, to: cancelled, trigger: cancel}
-  - {from: pending, to: confirmed, trigger: authorized}
+  - {from: pending, to: confirmed, trigger: total authorized}
   - {from: pending, to: rejected, trigger: "declined, time over or stock lost"}
   - {from: pending, to: cancelled, trigger: cancel, guard: no attempt in progress}
   - {from: pending, to: cancelled, trigger: authorized or technical failure, guard: cancel requested}
