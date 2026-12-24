@@ -3,13 +3,13 @@ title: "Keep saved carts in the Cart and Pricing module, merged per line across 
 doc_type: "adr"
 adr_id: 5
 status: "accepted"
-date: "2026-12-11"
+date: "2025-09-11"
 decision_makers:
   - "Storefront team"
   - "Ordering team's software architect"
 consulted:
   - "Mobile team"
-  - "Pricing team"
+  - "Catalogue team"
   - "Product owner, storefront"
 informed:
   - "Ordering team"
@@ -59,7 +59,7 @@ Status: accepted. The browser-only option is kept in this record as the baseline
 - Good, because the cart has one owner and one system of record; the architecture tests that forbid cross-schema access keep holding.
 - Good, because no added item is lost in a merge, and the rule can be explained to customers and tested.
 - Good, because prices are computed at checkout through Pricing, so a cart saved for a week never shows last week's price.
-- Bad, because last-writer-wins depends on device clocks; the server replaces a client timestamp more than five minutes off its own.
+- Bad, because last-writer-wins depends on device clocks for offline changes. The app sends its own time with each batch, and the server uses it to correct the timestamps; a clock changed between the edit and the synchronization is the remaining gap.
 - Bad, because every cart change now publishes an event, which adds load to the broker and the push service.
 - Neutral, because the web storefront needs a network call to read the cart on page load, which its query cache already makes for other server data [@carts-handbook-13-8].
 
@@ -68,7 +68,7 @@ Status: accepted. The browser-only option is kept in this record as the baseline
 | Test or control | Pass condition |
 | :--- | :--- |
 | Architecture tests | No module other than Cart and Pricing reads the `cart` schema; no backend for frontend reads any schema |
-| Property-based tests of the merge rule | No added line lost for random interleavings of offline and online changes |
+| Property-based tests of the merge rule | No added line lost, and no older change beating a newer one, for random interleavings of offline and online changes, clock errors and delays |
 | Synthetic journey across two devices in pre-production | Change visible on the other device within 5 seconds at p95 |
 | Contract test for `CartChanged` | Schema registered; mobile backend's consumer passes |
 
@@ -80,7 +80,7 @@ Review trigger: customers ask to share a cart with other people, which would mak
 
 - Good, because it reuses the existing module and interfaces [@carts-handbook-a6].
 - Good, because the merge rule is explicit and testable.
-- Bad, because the rule depends on clocks, bounded by the server's correction.
+- Bad, because the rule depends on device clocks for offline changes, which the server has to correct.
 
 ## Browser and app carts synchronized to a table in the ordering schema
 
@@ -103,4 +103,4 @@ Review trigger: customers ask to share a cart with other people, which would mak
 
 - Derived from the handbook's worked case on reviewing a design proposal, Appendix A.6.
 - The RFC in this case describes the design, its measures and its rollout.
-- The architecture review records the six findings on the first proposal and their resolution.
+- The architecture review records the six findings on the first proposal, the two of the second reading and their resolution.

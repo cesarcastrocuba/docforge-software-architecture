@@ -153,7 +153,3 @@ The tables below come from `data/work_packages.csv`: the packages in start order
 # Governance {#sec-governance}
 
 The teams track lead time, change failure rate, fitness-function results and the size of the debt register every month [@evo-handbook-23-6]. The architecture forum reviews each plateau's exit; decisions inside a plateau follow the advice process, with decision records [@evo-handbook-24-6]. A plateau whose measure is not met stays in production as it is, and the next one waits.
-
-# References {#sec-references}
-
-The handbook passages cited above. The principles and the reference architecture in this case state the rules the guardrails enforce; the postmortem shows why a convention needs a machine to check it.

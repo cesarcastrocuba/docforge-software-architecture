@@ -117,9 +117,3 @@ Commands run with the customer's identity, never a service identity, and only th
 # Decision Record {#sec-decision_record}
 
 If accepted, the decision is recorded as decision record 0009, superseding the autonomy part of 0006.
-
-# References {#sec-references}
-
-- Decision record 0006; threat model of the assistant, version 2.0.0 (20 November 2026); low-level design of the `Support` module, version 1.1.0.
-- Handbook Sections 25.1.4 and 25.6 [@assist-handbook-25-1] [@assist-handbook-25-6].
-- OWASP Top 10 for Agentic Applications for 2026 and OWASP Top 10 for LLM Applications 2026 [@assist-owasp-agentic] [@assist-owasp-llm-2026].
