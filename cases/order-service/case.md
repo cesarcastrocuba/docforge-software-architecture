@@ -258,9 +258,9 @@ scenarios again before the first campaign.
 | --- | --- | --- |
 | May 2024 | Legacy analysis and event storming give the first context boundaries | Domain model 0.9.0 |
 | 17 June 2024 | The ordering team takes over the prototype; the two decision records and the first architecture description follow in the same week | ADR-0001, ADR-0002, SAD 1.0.0 |
-| 1 July 2024 | Design review: three points confirmed, two risks (an unbounded payment pool, no timeout on the inventory call), two trade-off points | SAD 1.1.0, deck |
+| 1 July 2024 | Design review: three points confirmed, two risks (an unbounded payment pool, no timeout on the inventory call), two trade-off points. A classification of the fields finds the customer's e-mail address in the draft order event; a customer reference replaces it before the contract is published on 5 July | SAD 1.1.0, deck |
 | 15 July 2024 | First release | |
-| October 2024 | Quality review before the campaign: the fault-injection test finds a reconciliation retry that could have charged twice, and a customer e-mail address is taken out of the order event | SAD 1.2.0, quality scenarios 1.1.0 |
+| October 2024 | Quality review before the campaign: the fault-injection test finds a reconciliation retry that could have charged twice, and the load test a connection pool sized for the old peak | SAD 1.2.0, quality scenarios 1.1.0 |
 | November 2024 | First campaign: Payment is partly unavailable for twelve minutes; 3,100 orders wait in `PAYMENT_PENDING` and are completed within forty minutes, with no duplicate charge | Quality scenarios 1.2.0 |
 | January 2025 | The first annual sale reaches 500 orders a second again, and this time checkout slows to eight seconds. The annual sale case finds out why | |
 | January 2025 | A delayed cancellation exposes a rule written against processing time; the rule now compares business times | Low-level design 1.2.0 |

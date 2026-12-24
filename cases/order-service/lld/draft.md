@@ -137,7 +137,8 @@ Unless another owner is named, the operations are methods of `Order`.
 | `recordPaymentOutcome` | Attempt identifier; `AUTHORIZED`, `UNKNOWN`, or `FAILED` with one of four reasons | Updated attempt; no change if the same outcome is already recorded | `UnknownAttempt`, `ConflictingOutcome` |
 | `confirmPayment` | None | State `CONFIRMED` with `OrderConfirmed`; or, if a cancellation was requested, `CANCELLED` with `OrderCancelled` | `AuthorizationShort`, `IllegalTransition` |
 | `reject` | Reason: `OUT_OF_STOCK` (before the payment, or after it when the reservation was lost), `PAYMENT_DECLINED` or `PAYMENT_NOT_COMPLETED` | State `REJECTED` with `OrderRejected` | `IllegalTransition` |
-| `cancel` | `requestedAt`, the business time at which the customer asked | State `CANCELLED` with `OrderCancelled`; in `PAYMENT_PENDING`, the state stays and `OrderCancellationRequested` is recorded | `AlreadyShipped`, `IllegalTransition` |
+| `cancelIfRequested` | None; called after a technical failure | State `CANCELLED` with `OrderCancelled` if a cancellation was requested; no change otherwise | `AttemptInProgress` |
+| `cancel` | `requestedAt`, the business time at which the customer asked | State `CANCELLED` with `OrderCancelled`; while an attempt is in progress, the state stays and `OrderCancellationRequested` is recorded | `AlreadyShipped`, `IllegalTransition` |
 | `recordShipment` | `shippedAt`, the business time of dispatch, and the tracking number | Both recorded; no event, because Fulfilment has already published the dispatch | `IllegalTransition` |
 | `get` / `save` on `OrderRepository` | Identifier / order with its loaded version | Order / new version | `NotFound`, `VersionConflict` |
 
@@ -211,7 +212,7 @@ The state machine was written before the code, because every consumer and every 
 | `PAYMENT_PENDING` | Outcome `AUTHORIZED` | Cancellation requested | Record `OrderCancelled`; saga voids and releases stock | `CANCELLED` |
 | `PAYMENT_PENDING` | Outcome `FAILED`, declined by the bank | None | Record `OrderRejected` (`PAYMENT_DECLINED`); saga releases stock | `REJECTED` |
 | `PAYMENT_PENDING` | Outcome `FAILED`, technical | No cancellation requested | Close the attempt; a new one may start | `PAYMENT_PENDING` |
-| `PAYMENT_PENDING` | Outcome `FAILED`, technical | Cancellation requested | Record `OrderCancelled`; saga releases stock | `CANCELLED` |
+| `PAYMENT_PENDING` | Outcome `FAILED`, technical | Cancellation requested | Close the attempt; `cancelIfRequested` records `OrderCancelled`; saga releases stock | `CANCELLED` |
 | `PAYMENT_PENDING` | Retry time expired | No attempt in progress | Record `OrderRejected` (`PAYMENT_NOT_COMPLETED`); saga releases stock | `REJECTED` |
 | `CONFIRMED` | `CancelOrder` | `requestedAt` before `shippedAt`, or not shipped | Record `OrderCancelled`; saga voids or refunds | `CANCELLED` |
 | `CONFIRMED` | Shipment dispatched | None | Record `shippedAt` and the tracking number | `CONFIRMED` |
@@ -245,9 +246,15 @@ use case ConfirmPayment(orderId, attemptId, outcome):
   if outcome = AUTHORIZED and order is fully authorized:
     if saga.reservationLost(orderId): order.reject(OUT_OF_STOCK)
     else: order.confirmPayment()                   # CANCELLED if requested
+  if outcome = FAILED(TECHNICAL):
+    order.cancelIfRequested()                      # else stays PAYMENT_PENDING
+  if outcome = FAILED(any other reason):
+    order.reject(PAYMENT_DECLINED)                 # also if cancellation requested
   repository.save(order)                           # version check; events to outbox
   on VersionConflict: reload once and re-run; then return Retryable
 ```
+
+An `UNKNOWN` outcome is saved with the attempt and changes nothing else; reconciliation calls the use case again when the outcome is known. After a technical failure without a cancellation, the saga reads the order and decides whether to start the second attempt. `RejectOrder` handles the two rejections that no payment outcome causes: stock unavailable before the payment, and a retry time that has expired.
 
 # Resources {#sec-resources}
 

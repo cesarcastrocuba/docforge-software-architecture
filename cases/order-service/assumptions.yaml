@@ -34,7 +34,7 @@ assumptions:
     why: "The handbook gives 100 submissions per second on an ordinary day (1.6, A.7) and about thirty million orders a year (10.8), which is one a second on average. Read as the busiest minute, the first figure fits the second. Every case uses this profile."
     status: proposed
   - id: load-after-recovery
-    value: "at most 300 new orders a second once a campaign's opening minutes are over; 450,000 waiting orders are then authorized in 25 minutes within the provider's limit of 600 calls a second"
+    value: "at most 300 new orders a second once a campaign's opening minutes are over; 450,000 waiting orders are then authorized in 25 minutes within the provider's limit of 600 calls a second, because Payment sends waiting authorizations before captures; an authorization stays valid for days"
     used_in: [case, sad, quality-scenarios]
     why: "The handbook gives the outage of up to fifteen minutes at 500 submissions a second and one hour to recover (3.8), and the provider's limit (1.6), but not the load after recovery. At 500 a second the hour cannot be met. The annual sale uses the same rate after its opening."
     status: proposed

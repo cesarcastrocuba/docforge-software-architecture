@@ -28,11 +28,11 @@ document_control:
     - version: "1.1.0"
       date: "2024-07-05"
       author: "Ordering team"
-      changes: "After the evaluation of 1 July: failure paths in the runtime view, token flow, quality scenarios with measures, fitness functions, risks with owners"
+      changes: "After the evaluation of 1 July: failure paths in the runtime view, token flow, quality scenarios with measures, fitness functions, risks with owners; e-mail address out of the draft order event"
     - version: "1.2.0"
       date: "2024-10-18"
       author: "Ordering team"
-      changes: "After the quality review before the first campaign: reconciliation retry corrected, e-mail address out of the order event, pools set from the capacity model, recovery time after a provider outage calculated against the provider's limit, last inherited cross-schema query removed"
+      changes: "After the quality review before the first campaign: reconciliation retry corrected, pools set from the capacity model, recovery time after a provider outage calculated against the provider's limit, last inherited cross-schema query removed"
 ---
 
 # Introduction and Goals {#sec-introduction_and_goals}
@@ -352,7 +352,7 @@ flows:
 6. The API returns `202 Accepted` with the order resource in `ACCEPTED`; the client shows "We are confirming your payment". This is the acknowledgment; its latency is the API, one quote from memory and one short transaction.
 7. The relay publishes `OrderAccepted`; the orchestrator sends `ReserveStock` and, on `StockReserved`, moves the order to `PAYMENT_PENDING` and asks Payment to authorize with a new `payment_attempt_id`.
 8. Payment calls the provider through the ambassador with a 1.5-second timeout [@order-handbook-3-8]. A known outcome is recorded with the attempt; an unknown one is queried (scenario 2).
-9. On `PaymentAuthorized`, the inbox discards duplicates and `ConfirmPayment` moves the order to `CONFIRMED`, the pivot of the saga; `OrderConfirmed` is published and Notification, Loyalty and Fulfilment react on their own [@order-handbook-a2]. The saga then sends `CapturePayment`.
+9. On `PaymentAuthorized`, the inbox discards duplicates and `ConfirmPayment` moves the order to `CONFIRMED`, the pivot of the saga; `OrderConfirmed` is published and Notification, Loyalty and Fulfilment react on their own [@order-handbook-a2]. The saga then sends `CapturePayment`. When authorizations are waiting, Payment sends them to the provider first and captures with what is left of the provider's limit; an authorization stays valid for days, so a late capture harms nobody [@order-assumptions].
 
 @fig-sequence shows who waits for whom: the backend for frontend waits only for the first reply and then polls, while the provider call happens between the consumers and the provider. The stock reservation, which comes before the authorization, is left out of the figure.
 
@@ -403,7 +403,7 @@ The first run of the nightly fault-injection test, before the November campaign,
 
 ### How long the recovery takes {#sec-runtime_recovery}
 
-While the breaker is open, authorizations wait in Payment's queue. They were never sent, so they do not count as failed attempts and the ten-minute retry time described below does not start for them. When the provider answers again, the queue is worked off at whatever its limit of 600 calls per second leaves after new orders. The worst case is fifteen silent minutes at the campaign peak, which leaves 500 × 900 = 450,000 orders waiting.
+While the breaker is open, authorizations wait in Payment's queue. They were never sent, so they do not count as failed attempts and the ten-minute retry time described below does not start for them. When the provider answers again, the queue is worked off at whatever its limit of 600 calls per second leaves after new orders. Captures wait until the backlog is gone. The worst case is fifteen silent minutes at the campaign peak, which leaves 500 × 900 = 450,000 orders waiting.
 
 | New orders per second after recovery | Calls left for the backlog | Time until the last waiting order is final |
 | :--- | ---: | ---: |
@@ -440,7 +440,7 @@ A consumer fails on a message, for instance an event with a field it cannot pars
 | Provider slow or silent | Calls time out at 1.5 s; the breaker opens when half of at least twenty calls in ten seconds fail and probes again after thirty seconds; orders wait in `PAYMENT_PENDING` [@order-handbook-3-8] and are worked off within the provider's limit (@tbl-recovery) | Breaker state; pending count | Nightly fault injection: Payments errors for fifteen minutes |
 | Provider charged, answer lost | Status query finds the authorization; order confirmed; no second charge | Reconciliation result log | Fault injection: drop the response after the charge |
 | Inventory fails after authorization | Authorization voided; order rejected; customer told why | Compensation counter | Saga fault-injection suite |
-| Broker unavailable | Orders acknowledged; outbox grows and drains on return | Outbox lag alert at 30 s | Broker blocked for ten minutes at peak rate |
+| Broker unavailable | Orders acknowledged; outbox grows and drains on return | Outbox lag alert at 30 s | Outbox drain test: broker stopped until 360,000 rows wait, an hour at the rate of an ordinary day's busiest minute (QS-4) |
 | Item sold out between the count and the reservation | Order rejected with `OUT_OF_STOCK` before any charge; customer told | Rejections after acceptance, by reason | Count set above the real stock in the saga suite |
 | Relay crash after publish | Row published again; inboxes discard it | Duplicate-suppression counter | Kill the relay between publish and position |
 | Message delivered twice or out of order | Inbox makes the second a no-operation; the aggregate rejects an impossible transition | Inbox hit counter | Shared fixture delivers every message twice |
@@ -532,7 +532,7 @@ The build also flags pull requests that add a dependency, a schema migration or 
 | State | Meaning | Next states |
 | :--- | :--- | :--- |
 | `ACCEPTED` | Durable and acknowledged; stock not yet reserved | `PAYMENT_PENDING`, `REJECTED`, `CANCELLED` |
-| `PAYMENT_PENDING` | Stock reserved; authorization requested, its outcome unknown or a new attempt possible | `CONFIRMED`, `REJECTED`, `CANCELLED` (cancellation requested and the attempt authorized) |
+| `PAYMENT_PENDING` | Stock reserved; authorization requested, its outcome unknown or a new attempt possible | `CONFIRMED`, `REJECTED`, `CANCELLED` (at once when no attempt is in progress; otherwise when the attempt is authorized or fails for a technical reason) |
 | `CONFIRMED` | Payment authorized; the pivot of the saga | `CANCELLED` (requested before shipment) |
 | `REJECTED` | Stock unavailable or payment failed; the customer pays nothing | (terminal) |
 | `CANCELLED` | Cancelled before shipment; any authorization voided or payment refunded | (terminal) |
@@ -568,7 +568,7 @@ Retrying the authorization inside the request was rejected: at peak it multiplie
 - Tokens stay out of the browser: the backend for frontend holds the customer's session and adds the token server-side [@order-handbook-a2].
 - Authorization happens in the component that owns the resource: `PlaceOrder` and every order query check that the caller may act for this customer, so an order identifier alone never grants access.
 - Card numbers are entered in the provider's hosted fields and never reach the service; Payment handles tokens and references only.
-- Events carry a customer reference, not the customer's e-mail address. A field-level classification found the address in the order event, which several consumers did not need, and it was removed [@order-handbook-3-8].
+- Events carry a customer reference, not the customer's e-mail address. A field-level classification found the address in the draft of the order event, although several consumers did not need it. It was replaced by the reference before version 1.0.0 of the event contract was published [@order-handbook-3-8].
 - The provider's client certificate is held by the ambassador and mounted from a secret; the application code never sees it.
 
 ## Observability {#sec-concept_observability}
