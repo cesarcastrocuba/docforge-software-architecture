@@ -40,7 +40,7 @@ document_control:
     - version: "1.2.0"
       date: "2025-06-16"
       author: "Ordering team"
-      changes: "Default date range on the order list and five other compatible changes after a first year of usage data"
+      changes: "Default date range on the order list and five other compatible changes, drawn from almost a year of usage data"
 ---
 
 # Overview and Parties {#sec-overview}
@@ -111,7 +111,7 @@ The table is generated from the OpenAPI contract named in the front matter.
 The API answers `202 Accepted` with a `Location` header pointing to `/v1/orders/{orderId}` and a body with the order identifier, the customer-facing order number and the status:
 
 ```json
-{ "orderId": "ord_01JP4XHMFR", "orderNumber": "HL-2503-48213", "status": "ACCEPTED",
+{ "orderId": "ord_01JP4XHMFR", "orderNumber": "HL-2503-0941207", "status": "ACCEPTED",
   "total": {"amount": 12950, "currency": "EUR"}, "placedAt": "2025-03-12T10:14:03Z" }
 ```
 
@@ -163,7 +163,7 @@ Actions that are not simple updates are modelled as action resources [@api-handb
 
 | Field | Type | Rule |
 | :--- | :--- | :--- |
-| `orderId` | string | Opaque and stable; safe to show in partner systems |
+| `orderId` | string | Opaque and stable; the key in links, calls and events |
 | `orderNumber` | string | Customer-facing number used in e-mails and the contact centre |
 | `status` | string | `ACCEPTED`, `PAYMENT_PENDING`, `CONFIRMED`, `REJECTED` or `CANCELLED` [@swa-handbook-a7] |
 | `statusReason` | string | Present for `REJECTED` and `CANCELLED`: `out_of_stock`, `payment_declined`, `payment_not_completed`, `customer_request` |
@@ -266,9 +266,10 @@ The major version is in the path. Compatible changes, such as an optional field,
 | Consumer-driven contract per consumer | Every consumer's recorded expectations pass against the provider |
 | Repeat `POST /v1/orders` with the same key and body | One order; identical response |
 | Same key, different body | `422` with the key-conflict problem type |
-| Read another customer's order | `404` |
-| 501 tracking items | `413` with the batch-too-large problem type |
+| Read another customer's order | `404` | | Call any operation without its scope | `403` with the insufficient-scope problem type |
+| 501 tracking items | `413` with the batch-too-large problem type | | Empty batch of tracking items | `422` with the validation problem type |
 | Exceed a partner's rate limit | `429` with `Retry-After` |
+| Any operation while the database is unavailable | `503` with `Retry-After`; the same key succeeds later |
 | Mock server from the contract | Each consumer's prototype runs against it before implementation |
 
 # Change Log {#sec-change_log}

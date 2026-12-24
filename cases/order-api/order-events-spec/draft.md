@@ -116,7 +116,7 @@ Every message carries an envelope and a body [@api-handbook-14-7]. The envelope 
 
 ```json
 {
-  "orderId": "ord_01JP4XHMFR", "orderNumber": "HL-2503-48213", "customerRef": "cus_7Q2M",
+  "orderId": "ord_01JP4XHMFR", "orderNumber": "HL-2503-0941207", "customerRef": "cus_7Q2M",
   "lines": [{"sku": "JKT-ALP-M-BLU", "quantity": 1,
              "unitPrice": {"amount": 12950, "currency": "EUR"},
              "lineTotal": {"amount": 12950, "currency": "EUR"}}],

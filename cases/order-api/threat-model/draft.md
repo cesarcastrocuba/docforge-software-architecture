@@ -72,33 +72,42 @@ Card numbers are not an asset of the service. The provider's hosted fields colle
 
 # Data-Flow Diagram {#sec-data_flow_diagram}
 
-@fig-dfd shows the feature's processes, stores and external entities. The browser talks to the web backend for frontend (process 1) across the internet boundary; the backend for frontend calls the Payment module inside the service boundary; Payment calls the provider across the external boundary, and the provider calls back to a dedicated endpoint [@api-handbook-18-8].
+@fig-dfd shows the feature's processes, stores and external entities. The browser talks to the web backend for frontend (process 1) across the internet boundary; inside the service boundary the backend for frontend calls the Payment module, and places orders through the Order API; Payment calls the provider across the external boundary, and the provider calls back to a dedicated endpoint [@api-handbook-18-8]. The dashed frames are the zones on either side of each trust boundary.
 
 ```diagram
 type: dataflow
 id: fig-dfd
 title: "Saved payment methods: data flow"
 orientation: landscape
-alt: "The customer's browser sends requests to the web backend for frontend, which calls the Payment module. Payment reads and writes the saved-method store, appends to the audit log and writes redacted logs and traces. Payment calls the payment provider; the provider calls back to the callback endpoint, which updates Payment. A support agent uses the support screen, which reads one customer's methods through Payment."
+alt: "Four trust zones: the internet with the customer's browser, support staff with the support agent, the service boundary, and the external payment provider. The browser sends requests to the web backend for frontend, which sends saved-method commands to the Payment module and places orders through the Order API; the Order API asks Payment to use a saved method. Payment keeps the saved-method store, appends to the audit log, writes redacted logs and calls the provider. The provider calls back to the callback endpoint, which hands the verified outcome to Payment and writes redacted logs. A support agent uses the support screen, which reads one customer's methods through Payment."
 elements:
   - {id: browser, kind: external, label: "Customer browser", at: [0, 0]}
   - {id: bff, kind: process, label: "1. Web backend", at: [0, 1]}
-  - {id: payment, kind: process, label: "2. Payment module", at: [0, 2]}
-  - {id: provider, kind: external, label: "Payment provider", at: [0, 3]}
-  - {id: support, kind: process, label: "4. Support screen", at: [2, 1]}
-  - {id: methods, kind: store, label: "D1 Saved methods", at: [2, 2]}
-  - {id: callback, kind: process, label: "3. Callback endpoint", at: [1, 3]}
-  - {id: agent, kind: external, label: "Support agent", at: [2, 0]}
-  - {id: audit, kind: store, label: "D2 Audit log", at: [1, 0]}
-  - {id: logs, kind: store, label: "D3 Logs and traces", at: [2, 3]}
+  - {id: audit, kind: store, label: "D2 Audit log", at: [0, 3]}
+  - {id: callback, kind: process, label: "3. Callback endpoint", at: [2, 1]}
+  - {id: orderapi, kind: process, label: "5. Order API", at: [0, 2]}
+  - {id: payment, kind: process, label: "2. Payment module", at: [1, 2]}
+  - {id: provider, kind: external, label: "Payment provider", at: [2, 0]}
+  - {id: agent, kind: external, label: "Support agent", at: [1, 0]}
+  - {id: support, kind: process, label: "4. Support screen", at: [1, 1]}
+  - {id: methods, kind: store, label: "D1 Saved methods", at: [1, 3]}
+  - {id: logs, kind: store, label: "D3 Logs and traces", at: [2, 2]}
+boundaries:
+  - {id: internet, label: "Internet", contains: [browser]}
+  - {id: staff, label: "Support staff", contains: [agent]}
+  - {id: service, label: "Service boundary", contains: [bff, audit, callback, orderapi, payment, support, methods, logs]}
+  - {id: external, label: "External provider", contains: [provider]}
 relations:
   - {from: browser, to: bff, label: "add, list, remove, pay"}
-  - {from: bff, to: payment, label: "commands, token"}
-  - {from: payment, to: provider, label: "verify, delete token"}
+  - {from: bff, to: payment, label: "add, list, remove"}
+  - {from: bff, to: orderapi, label: "place order"}
+  - {from: orderapi, to: payment, label: "use a method"}
+  - {from: payment, to: provider, label: "verify, charge, delete token"}
   - {from: provider, to: callback, label: "signed callback"}
-  - {from: callback, to: methods, label: "verified"}
+  - {from: callback, to: payment, label: "verified outcome"}
   - {from: payment, to: methods, label: "token, last four"}
   - {from: payment, to: audit, label: "add, use, remove"}
+  - {from: payment, to: logs, label: "redacted"}
   - {from: callback, to: logs, label: "redacted"}
   - {from: agent, to: support, label: "lookup"}
   - {from: support, to: payment, label: "one customer"}
@@ -113,7 +122,7 @@ relations:
 # Trust Boundaries {#sec-trust_boundaries}
 
 - **Internet boundary**, between the browser and the backend for frontend: everything from the browser is untrusted. The customer's token stays server-side in the backend for frontend and is never exposed to the browser.
-- **Service boundary**, around the backend for frontend, the Payment module, the callback endpoint, the support screen and the three stores: inside it, components authenticate with service identities, and Payment accepts calls only from the backend for frontend, the Order API and the support screen.
+- **Service boundary**, around the backend for frontend, the Order API, the Payment module, the callback endpoint, the support screen and the three stores: inside it, components authenticate with service identities, and Payment accepts calls only from the backend for frontend, the Order API and the support screen.
 - **External boundary**, between Payment and the provider: outbound calls use the provider credentials from the secret store; inbound callbacks are untrusted until their signature, timestamp and replay window are verified.
 - **Support boundary**: support agents are staff, not customers, and reach saved methods only through the support role.
 
@@ -153,7 +162,7 @@ Every element of @fig-dfd was examined for each STRIDE category that applies to 
 | 1. Web backend for frontend | Customer session | T-08 | T-03 | Token kept server-side | Rate limits | Covered by T-02 |
 | 2. Payment module | T-07, T-09 | T-02, T-11 | T-03 | T-10 | T-05 | T-02 |
 | 3. Callback endpoint | T-01 | T-08 (shared parsing) | Callback identifiers logged | Covered by D3 (T-04) | Rate limit per source | No privileges beyond the update |
-| 4. Support screen | Staff sign-on | Read-only | Audited access | T-06 | – | T-06 |
+| 4. Support screen | Staff sign-on | Read-only | Audited access | T-06 | – | T-06 | | 5. Order API | T-09 | T-08 (shared parsing) | T-03 | Returns no saved method | Rate limits | T-02 |
 | D1 Saved methods | – | Only Payment writes | T-03 | Encrypted at rest; tokens only | Storage alerts | – |
 | D2 Audit log | – | Append-only store | Itself the evidence | No tokens | Storage alerts | – |
 | D3 Logs and traces | – | Append-only store | Access logged | T-04 | Sampling limits | – |
@@ -194,6 +203,7 @@ With the mitigations tested, ten threats have a low residual level. One remains 
 - The provider's hosted fields collect the card number and return a token; the browser never sends card data to Harbourline [@api-handbook-18-8].
 - The provider signs callbacks and keeps tokens until the merchant deletes them.
 - The customer's login and session management at the backend for frontend are out of scope; this model trusts the session the backend for frontend validates.
+- Partners also call the Order API. They pay with their own tokens, never with a customer's saved method, so the figure leaves them out.
 - The provider's own security, card-data obligations and dispute process are out of scope; they are governed by the acquiring contract.
 - Insider threats from database administrators are mitigated by encryption at rest and logged sessions, not modelled in detail.
 
