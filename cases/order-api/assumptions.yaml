@@ -43,6 +43,11 @@ assumptions:
     used_in: [case, order-api-spec, order-events-spec, threat-model]
     why: "The handbook requires the ownership check in every saved-card use case and commands from the orchestrator to Payment, not how an order names a saved card."
     status: proposed
+  - id: payment-forms
+    value: "field giftCardCode on AuthorizePayment from events contract 1.1.0; gift cards authorized before cards, one attempt at a time; the debit made at authorization, final at capture, credited on void or refund; a payment retry replaces only the failed card; a partial refund goes to the card first; a full refund that finds the capture waiting becomes a void"
+    used_in: [case, order-api-spec, order-events-spec, threat-model]
+    why: "The handbook (A.3) gives one AuthorizePayment per payment method and compensation that reverses redemptions, and allows one attempt in progress (9.7), not the field, the order of the commands or the split of a refund."
+    status: proposed
   - id: threat-ratings
     value: "likelihood, impact, status and residual rating of each threat"
     used_in: [threat-model]

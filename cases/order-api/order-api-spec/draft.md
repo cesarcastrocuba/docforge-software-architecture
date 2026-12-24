@@ -108,7 +108,18 @@ The table is generated from the OpenAPI contract named in the front matter.
 }
 ```
 
-A customer who chose a saved card sends its identifier instead of a token: `"savedPaymentMethodId": "pm_4T8K"`. The storefront gets the identifiers from Payment's saved-method endpoints (@sec-security).
+A customer who chose a saved card sends its identifier instead of a token: `"savedPaymentMethodId": "pm_4T8K"`. The storefront gets the identifiers from Payment's saved-method endpoints (@sec-security). A customer who pays with a gift card, alone or together with a card, sends `payments` instead, with one entry per method:
+
+```json
+"payments": [
+  {"method": "gift_card", "token": "GC-7KQ2-M9XT-41PD",
+   "amount": {"amount": 5000, "currency": "EUR"}},
+  {"method": "card", "savedPaymentMethodId": "pm_4T8K",
+   "amount": {"amount": 7950, "currency": "EUR"}}
+]
+```
+
+The gift card is debited first and the card is authorized after it, each as a payment attempt of its own; ORDER-EVENTS-v1 gives the commands.
 
 The API answers `202 Accepted` with a `Location` header pointing to `/v1/orders/{orderId}` and a body with the order identifier, the customer-facing order number and the status:
 
@@ -121,7 +132,7 @@ The API answers `202 Accepted` with a `Location` header pointing to `/v1/orders/
 
 The API answers `409` with the affected line identifiers when a line is known to be sold out, so the client can offer the customer a choice [@api-handbook-12-7]. The check uses the Order service's own count of sellable units; the reservation in Inventory follows after the `202`. In the rare case that the reservation fails, the order becomes `REJECTED` with the reason `out_of_stock` and nothing is charged. A client must therefore handle both: the refusal at once and the rejection later.
 
-The same holds for a saved card. The API checks only the form of the identifier. Ownership is checked by Payment, which holds the saved methods, when the order saga asks it to authorize. An identifier that belongs to another customer, was removed or never existed ends the order as `REJECTED` with the reason `payment_declined`, and nothing is charged. The three cases look the same to the caller, so identifiers cannot be probed. Checking before the `202` would make every such placement wait for Payment, and the storefront offers only methods it has just listed for this customer.
+The same holds for a saved card. The API checks only the form of the identifier. Ownership is checked by Payment, which holds the saved methods, when the order saga asks it to authorize. An identifier that belongs to another customer, was removed or never existed ends the order as `REJECTED` with the reason `payment_declined`, and nothing is charged. The three cases look the same to the caller, so identifiers cannot be probed. Checking before the `202` would make every such placement wait for Payment, and the storefront offers only methods it has just listed for this customer. A gift card is checked by Payment too: one that is unknown, expired or holds too little ends the order in the same way. If one of two methods is declined, what the other has already paid is given back.
 
 ## Read and list orders {#sec-op-read}
 
@@ -135,14 +146,16 @@ Actions that are not simple updates are modelled as action resources [@api-handb
 
 `POST /v1/orders/{orderId}/cancellation` asks to cancel an order before shipment. The time at which the request arrives is the business time the service compares with the shipment time.
 
-`POST /v1/orders/{orderId}/payment-retries` starts a new payment attempt with the same or another method. It exists for technical failures, when the provider could not be reached or never received the attempt; the service has then already tried once more on its own. The order shows `paymentRetryUntil`, ten minutes later, and is rejected if nobody retries by then [@api-assumptions]. A payment that the bank declined makes the order `REJECTED`, which is final: the customer places a new order with another method.
+`POST /v1/orders/{orderId}/payment-retries` starts a new payment attempt with the same or another card. It exists for technical failures, when the provider could not be reached or never received the attempt; the service has then already tried once more on its own. The order shows `paymentRetryUntil`, ten minutes later, and is rejected if nobody retries by then [@api-assumptions]. A payment that the bank declined makes the order `REJECTED`, which is final: the customer places a new order with another method.
+
+In an order with several `payments`, the retry replaces the card payment that failed, for the same amount. What a gift card has already paid stays debited and is given back if the order is rejected or cancelled. A gift card cannot be sent in a retry: Payment debits it without the provider, so it is accepted or declined, but never fails for a technical reason.
 
 | Status of the order | Cancellation | Payment retry |
 | :--- | :--- | :--- |
 | `ACCEPTED` | Accepted; becomes `CANCELLED` | `409` |
-| `PAYMENT_PENDING`, attempt in progress | Accepted; stays pending with `cancellationRequestedAt` and becomes `CANCELLED` when the outcome is known, or `REJECTED` if the bank declines | `409` |
+| `PAYMENT_PENDING`, attempt in progress | Accepted; stays pending with `cancellationRequestedAt` and becomes `CANCELLED` when the outcome is known, or `REJECTED` if the payment is declined | `409` |
 | `PAYMENT_PENDING` with `paymentRetryUntil` | Accepted; becomes `CANCELLED` | Accepted |
-| `CONFIRMED`, not shipped | Accepted; becomes `CANCELLED`; the payment is voided or refunded | `409` |
+| `CONFIRMED`, not shipped | Accepted; becomes `CANCELLED`; each payment is voided or refunded to the method that made it | `409` |
 | `CONFIRMED`, shipped | `409`; the customer uses the returns process | `409` |
 | `REJECTED`, `CANCELLED` | `409` | `409` |
 
@@ -162,11 +175,11 @@ Actions that are not simple updates are modelled as action resources [@api-handb
 | `deliveryAddress` | object | yes | `country` as ISO 3166-1 alpha-2 |
 | `paymentMethodToken` | string | one of the three | Token from the provider's hosted fields; never card data |
 | `savedPaymentMethodId` | string | one of the three | A method the customer saved; customers only, in use since saved cards launched in October 2024 |
-| `payments` | array | one of the three | Since 1.1.0: one entry per method (`card`, `gift_card`) with its amount; a `card` entry takes a `token` or a `savedPaymentMethodId`, a `gift_card` entry the card's code as `token` |
+| `payments` | array | one of the three | Since 1.1.0: one entry per method (`card`, `gift_card`) with its amount; a `card` entry takes a `token` or a `savedPaymentMethodId`, a `gift_card` entry the gift card's code as `token`. The amounts add up to the order total, in its currency |
 
 : Place-order request fields {#tbl-place-fields}
 
-A request carries exactly one of the three payment fields. With none or more than one, the answer is `422` with the validation problem type. A partner that sends `savedPaymentMethodId` gets the same answer, because its credentials name no customer. A payment retry takes either `paymentMethodToken` or `savedPaymentMethodId`, under the same rules.
+A request carries exactly one of the three payment fields. With none or more than one, or with `payments` that do not add up to the total, the answer is `422` with the validation problem type. A partner that sends `savedPaymentMethodId` gets the same answer, because its credentials name no customer. A payment retry takes either `paymentMethodToken` or `savedPaymentMethodId`, under the same rules.
 
 | Field | Type | Rule |
 | :--- | :--- | :--- |
@@ -235,7 +248,7 @@ A `503` before commit means no order was created; a timeout on the client side d
 - **Customers.** Tokens stay out of the browser: the backend for frontend holds the session and adds the customer's token server-side [@order-handbook-a2]. The HTTP adapter validates the token; every use case checks that the caller may act on this customer's order, deny by default.
 - **Partners.** OAuth 2.0 client credentials with scopes per operation (`orders.place`, `orders.read`, `tracking.write`); a partner sees only orders it placed.
 - **Saved methods.** Ordering passes a saved-method identifier to Payment together with the customer reference from the validated token, never one from the request body. Payment uses the method only if that customer owns it [@api-handbook-18-8].
-- **Data.** No card data crosses this interface; payment methods are tokens from the provider's hosted fields or identifiers of saved methods. Customer e-mail addresses are not part of the order representation.
+- **Data.** No card data crosses this interface; payment methods are tokens from the provider's hosted fields, identifiers of saved methods or gift-card codes. A gift-card code is redacted from logs like a token and never returned. Customer e-mail addresses are not part of the order representation.
 - **Abuse.** Per-caller rate limits; request size and depth limits from the shared parsing configuration [@api-handbook-18-8].
 
 The endpoints that add, list and remove saved payment methods are not part of this contract: only the backends for frontend and the support screen call them, and they are specified with the Payment module. The threat model of this case covers them.
@@ -278,6 +291,9 @@ The major version is in the path. Compatible changes, such as an optional field,
 | Place an order with no payment field, or with more than one | `422` with the validation problem type |
 | Place an order with another customer's saved method, and with a removed one | Both orders end `REJECTED` with `payment_declined`; nothing sent to the provider |
 | Place an order as a partner with a saved method | `422` with the validation problem type |
+| Place an order with `payments` that do not add up to the total, or with a `gift_card` entry that names a saved method | `422` with the validation problem type |
+| Place an order with a gift card and a card that the bank declines | Order ends `REJECTED` with `payment_declined`; the gift card's balance is as before |
+| Retry the card payment of an order whose gift card was debited | One new attempt for the card's amount; the gift card is not debited again |
 | Send the same key twice at once | One order; the second answer is `409` with the request-in-progress problem type, or the stored response |
 | Read another customer's order | `404` |
 | Call any operation without its scope | `403` with the insufficient-scope problem type |

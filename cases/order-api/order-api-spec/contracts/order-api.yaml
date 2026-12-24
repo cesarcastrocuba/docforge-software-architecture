@@ -37,10 +37,19 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/PlaceOrderRequest"
-            example:
-              cartId: "cart_01JP4XF3E0"
-              deliveryAddress: {line1: "12 rue de la République", city: "Lyon", postalCode: "69002", country: "FR"}
-              paymentMethodToken: "tok_hf_9f2c41"
+            examples:
+              cardToken:
+                value:
+                  cartId: "cart_01JP4XF3E0"
+                  deliveryAddress: {line1: "12 rue de la République", city: "Lyon", postalCode: "69002", country: "FR"}
+                  paymentMethodToken: "tok_hf_9f2c41"
+              giftCardAndSavedCard:
+                value:
+                  cartId: "cart_01JP5C6R9B"
+                  deliveryAddress: {line1: "12 rue de la République", city: "Lyon", postalCode: "69002", country: "FR"}
+                  payments:
+                    - {method: gift_card, token: "GC-7KQ2-M9XT-41PD", amount: {amount: 5000, currency: "EUR"}}
+                    - {method: card, savedPaymentMethodId: "pm_4T8K", amount: {amount: 7950, currency: "EUR"}}
       responses:
         "202":
           description: Order accepted; payment is being confirmed
@@ -79,6 +88,7 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/OrderPage"}
+              example: {items: [{orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CONFIRMED, total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}], nextCursor: "c_01JP4XHMFR"}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}
@@ -100,6 +110,7 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
+              example: {orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CONFIRMED, lines: [{lineId: "1", sku: "JKT-ALP-M-BLU", quantity: 1, lineTotal: {amount: 12950, currency: "EUR"}}], total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
@@ -112,7 +123,8 @@ paths:
       description: |
         An ACCEPTED or CONFIRMED order becomes CANCELLED. While a payment is in
         progress the order stays PAYMENT_PENDING with cancellationRequestedAt set,
-        and becomes CANCELLED when the outcome is known.
+        and becomes CANCELLED when the outcome is known, or REJECTED if the payment
+        is declined. Every payment method of the order gets its money back.
       tags: [orders]
       security:
         - customerToken: []
@@ -131,6 +143,7 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
+              example: {orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CANCELLED, statusReason: customer_request, total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
@@ -145,7 +158,10 @@ paths:
       description: |
         Allowed while the order is PAYMENT_PENDING and shows paymentRetryUntil. A
         payment the bank declined makes the order REJECTED, which is final; the
-        customer places a new order.
+        customer places a new order. The new attempt replaces the card payment that
+        failed, for the same amount; what a gift card or another card has already
+        paid is kept. A gift card is never retried, because its payment does not
+        fail for technical reasons.
       tags: [orders]
       security:
         - customerToken: []
@@ -163,7 +179,7 @@ paths:
                 - required: [paymentMethodToken]
                 - required: [savedPaymentMethodId]
               properties:
-                paymentMethodToken: {type: string}
+                paymentMethodToken: {type: string, description: "A card, as a token from the provider's hosted fields"}
                 savedPaymentMethodId: {type: string, description: "A method the customer saved; customers only"}
       responses:
         "202":
@@ -171,6 +187,7 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
+              example: {orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: PAYMENT_PENDING, total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
@@ -195,6 +212,7 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/OrderPage"}
+              example: {items: [{orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CONFIRMED, trackingNumber: "TRK-5520193", total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}]}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}
@@ -238,6 +256,10 @@ paths:
                         orderId: {type: string}
                         status: {type: integer}
                         problem: {$ref: "#/components/schemas/Problem"}
+              example:
+                results:
+                  - {orderId: "ord_01JP4XHMFR", status: 200}
+                  - {orderId: "ord_01JP4XZZZZ", status: 404, problem: {type: "https://api.harbourline.example/problems/order-not-found", title: "There is no such order", status: 404}}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Problem"}
         "409": {$ref: "#/components/responses/Conflict"}
@@ -283,6 +305,19 @@ components:
       content:
         application/problem+json:
           schema: {$ref: "#/components/schemas/Problem"}
+          examples:
+            forbidden:
+              value: {type: "https://api.harbourline.example/problems/insufficient-scope", title: "The credentials lack a scope", status: 403}
+            notFound:
+              value: {type: "https://api.harbourline.example/problems/order-not-found", title: "There is no such order", status: 404}
+            tooLarge:
+              value: {type: "https://api.harbourline.example/problems/batch-too-large", title: "The batch has too many items", status: 413}
+            validation:
+              value:
+                type: "https://api.harbourline.example/problems/validation"
+                title: "The request is not valid"
+                status: 422
+                errors: [{pointer: "/payments", detail: "The amounts do not add up to the order total"}]
     Unauthenticated:
       description: RFC 9457 problem details; the token is missing or invalid
       headers:
@@ -290,6 +325,7 @@ components:
       content:
         application/problem+json:
           schema: {$ref: "#/components/schemas/Problem"}
+          example: {type: "https://api.harbourline.example/problems/unauthenticated", title: "The request is not authenticated", status: 401}
     Conflict:
       description: RFC 9457 problem details; the order's state or a running request prevents the action
       headers:
@@ -297,6 +333,7 @@ components:
       content:
         application/problem+json:
           schema: {$ref: "#/components/schemas/Problem"}
+          example: {type: "https://api.harbourline.example/problems/invalid-state", title: "The order's state does not allow this", status: 409}
     RetryLater:
       description: RFC 9457 problem details; the request was not carried out and can be repeated
       headers:
@@ -304,6 +341,11 @@ components:
       content:
         application/problem+json:
           schema: {$ref: "#/components/schemas/Problem"}
+          examples:
+            rateLimited:
+              value: {type: "https://api.harbourline.example/problems/rate-limited", title: "Too many requests", status: 429}
+            unavailable:
+              value: {type: "https://api.harbourline.example/problems/unavailable", title: "The service cannot answer now", status: 503}
   schemas:
     Money:
       type: object
@@ -341,17 +383,23 @@ components:
         payments:
           type: array
           minItems: 1
-          description: One entry per payment method (added in 1.1.0 for gift cards)
+          description: |
+            One entry per payment method (added in 1.1.0 for gift cards). The amounts add up to the
+            order total, in its currency; otherwise the answer is the validation problem.
           items:
             type: object
             required: [method, amount]
             oneOf:
-              - required: [token]
-              - required: [savedPaymentMethodId]
+              - properties: {method: {const: card}}
+                required: [token]
+              - properties: {method: {const: card}}
+                required: [savedPaymentMethodId]
+              - properties: {method: {const: gift_card}, savedPaymentMethodId: false}
+                required: [token]
             properties:
               method: {type: string, enum: [card, gift_card]}
               token: {type: string, description: "For a card, the token from the hosted fields; for a gift card, its code"}
-              savedPaymentMethodId: {type: string, description: "For a card, instead of token"}
+              savedPaymentMethodId: {type: string, description: "For a card only, instead of token; customers only"}
               amount: {$ref: "#/components/schemas/Money"}
     CancellationRequest:
       type: object

@@ -72,7 +72,7 @@ Card numbers are not an asset of the service. The provider's hosted fields colle
 
 # Data-Flow Diagram {#sec-data_flow_diagram}
 
-@fig-dfd shows the feature's processes, stores and external entities. The browser talks to the web backend for frontend (process 1) across the internet boundary; inside the service boundary the backend for frontend calls the Payment module, and places orders through the Order API. An order that uses a saved method carries only its identifier; the order saga sends it to Payment in the `AuthorizePayment` command, on the broker's queue, with the customer reference from the validated token. The figure draws the Order API and the saga as one process (5). Payment calls the provider across the external boundary, and the provider calls back to a dedicated endpoint [@api-handbook-18-8]. The dashed frames are the zones on either side of each trust boundary.
+@fig-dfd shows the feature's processes, stores and external entities. The browser talks to the web backend for frontend (process 1) across the internet boundary; inside the service boundary the backend for frontend calls the Payment module, and places orders through the Order API. An order that uses a saved method carries only its identifier; the order saga sends it to Payment in the `AuthorizePayment` command, on the broker's queue, with the customer reference from the validated token. The command names exactly one payment method; the other two forms, a card token entered for the order and a gift-card code, touch no saved method. The figure draws the Order API and the saga as one process (5). Payment calls the provider across the external boundary, and the provider calls back to a dedicated endpoint [@api-handbook-18-8]. The dashed frames are the zones on either side of each trust boundary.
 
 ```diagram
 type: dataflow
@@ -117,7 +117,7 @@ relations:
 | :--- | :--- | :--- |
 | D1 Saved methods | Provider token, last four digits for display, expiry date, owner | Card number, security code |
 | D2 Audit log | Every add, use and removal with session and device; every lookup from the support screen with the agent | Tokens |
-| D3 Logs and traces | Operational events, redacted | Tokens, card data, e-mail addresses |
+| D3 Logs and traces | Operational events, redacted | Tokens, gift-card codes, card data, e-mail addresses |
 
 # Trust Boundaries {#sec-trust_boundaries}
 
@@ -205,6 +205,7 @@ With the mitigations tested, ten threats have a low residual level. One remains 
 - The provider signs callbacks and keeps tokens until the merchant deletes them.
 - The customer's login and session management at the backend for frontend are out of scope; this model trusts the session the backend for frontend validates.
 - Partners also call the Order API. They pay with their own tokens, never with a customer's saved method, so the figure leaves them out.
+- Gift cards are out of scope: they are not saved methods, and their balance is in Payment's ledger. An order paid with a gift card and a saved card gives two commands, and the one for the saved card passes every control of this model.
 - The provider's own security, card-data obligations and dispute process are out of scope; they are governed by the acquiring contract.
 - Insider threats from database administrators are mitigated by encryption at rest and logged sessions, not modelled in detail.
 

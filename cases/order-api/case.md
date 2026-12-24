@@ -208,7 +208,7 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 | 5 July 2024 | Both contracts are published after each consumer team prototyped against the mock server; the partner team found the missing tracking numbers before any code was written | ORDER-API-v1 1.0.0, ORDER-EVENTS-v1 1.0.0 |
 | 15 July 2024 | First release. Confirmation no longer waits for a subscriber; its p99 falls from 1.8 to 0.4 seconds | |
 | October 2024 | The penetration test finds no way to another customer's saved methods and two low-severity points in response headers; saved cards launch | Threat model 1.2.0 |
-| March 2025 | Gift cards arrive as an optional field in each contract | ORDER-API-v1 1.1.0, ORDER-EVENTS-v1 1.1.0 |
+| March 2025 | Gift cards arrive as optional fields in both contracts; an order can be paid with a gift card and a card, one command each | ORDER-API-v1 1.1.0, ORDER-EVENTS-v1 1.1.0 |
 | June 2025 | Usage monitoring leads to a default date range on order lists | ORDER-API-v1 1.2.0 |
 | August 2025 | After a year with eleven compatible changes and no breaking one, and two thirds fewer support tickets, the decisions become guidelines | API design guidelines 1.0.0 |
 

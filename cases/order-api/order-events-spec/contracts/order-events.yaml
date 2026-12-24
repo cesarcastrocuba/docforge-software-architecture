@@ -68,11 +68,12 @@ components:
         allOf:
           - $ref: "#/components/schemas/OrderState"
           - type: object
+            required: [confirmedAt]
             properties:
               confirmedAt: {type: string, format: date-time}
               paymentMethods:
                 type: array
-                description: Added in 1.1.0 (gift cards); method kinds only, no payment details
+                description: Added in 1.1.0 (gift cards); one entry per kind of method used, no payment details
                 items: {type: string, enum: [card, gift_card]}
     OrderRejected:
       name: OrderRejected
@@ -99,25 +100,43 @@ components:
     AuthorizePayment:
       name: AuthorizePayment
       headers: {$ref: "#/components/schemas/Envelope"}
+      summary: One payment method, one attempt; an order paid with two methods gets two commands
       payload:
         type: object
         required: [orderId, paymentAttemptId, amount]
+        oneOf:
+          - required: [paymentMethodToken]
+          - required: [savedPaymentMethod]
+          - required: [giftCardCode]
         properties:
           orderId: {type: string}
           paymentAttemptId: {type: string}
           amount: {$ref: "#/components/schemas/Money"}
-          paymentMethodToken: {type: string, description: Sent unless savedPaymentMethod is}
+          paymentMethodToken: {type: string, description: A card entered for this order; the token from the provider's hosted fields}
           savedPaymentMethod:
             type: object
-            description: Sent instead of the token for a saved method; Payment checks that the customer owns it
+            description: A saved card; Payment checks that the customer owns it
             required: [savedPaymentMethodId, customerRef, sessionRef, deviceRef]
             properties:
               savedPaymentMethodId: {type: string}
               customerRef: {type: string, description: From the validated customer token}
               sessionRef: {type: string, description: For the audit log}
               deviceRef: {type: string, description: For the audit log}
+          giftCardCode: {type: string, description: "A gift card (added in 1.1.0). Payment debits its balance; the provider is not called"}
+      examples:
+        - name: cardToken
+          payload: {orderId: "ord_01JP4XHMFR", paymentAttemptId: "pay_01JP4XHQ7K", amount: {amount: 12950, currency: "EUR"}, paymentMethodToken: "tok_hf_9f2c41"}
+        - name: giftCardOfMixedOrder
+          payload: {orderId: "ord_01JP5C7T2D", paymentAttemptId: "pay_01JP5C7W4A", amount: {amount: 5000, currency: "EUR"}, giftCardCode: "GC-7KQ2-M9XT-41PD"}
+        - name: savedCardOfMixedOrder
+          payload:
+            orderId: "ord_01JP5C7T2D"
+            paymentAttemptId: "pay_01JP5C7X8E"
+            amount: {amount: 7950, currency: "EUR"}
+            savedPaymentMethod: {savedPaymentMethodId: "pm_4T8K", customerRef: "cus_7Q2M", sessionRef: "ses_83HV", deviceRef: "dev_2F6N"}
     CapturePayment:
       name: CapturePayment
+      summary: Takes the authorized amount of one attempt; for a gift card, makes the debit final
       headers: {$ref: "#/components/schemas/Envelope"}
       payload:
         type: object
@@ -128,6 +147,7 @@ components:
           amount: {$ref: "#/components/schemas/Money"}
     VoidAuthorization:
       name: VoidAuthorization
+      summary: Releases one attempt that was not captured; for a gift card, credits the balance
       headers: {$ref: "#/components/schemas/Envelope"}
       payload:
         type: object
@@ -137,6 +157,7 @@ components:
           paymentAttemptId: {type: string}
     RefundPayment:
       name: RefundPayment
+      summary: Returns captured money of one attempt to the method that paid it
       headers: {$ref: "#/components/schemas/Envelope"}
       payload:
         type: object
