@@ -177,7 +177,8 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
    (ORDER-EVENTS-v1).
 4. **Ownership checked where the data lives.** Every saved-method use case
    checks ownership, deny by default, with generated negative tests (threat
-   model).
+   model). An order names a saved card by its identifier, and Payment checks
+   the owner before it charges (ORDER-API-v1, ORDER-EVENTS-v1).
 5. **Decisions become house rules.** The API design guidelines turn the Order
    API's decisions into numbered MUST and SHOULD rules with a registry of
    problem types, so the next API starts where this one ended.
@@ -189,6 +190,9 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 - A customer whose card is declined must place a new order. The API retries a
   payment on the same order only after a technical failure, because the order
   model treats a decline as final (Order service case).
+- A saved card that is not the customer's, or was just removed, is refused
+  after the `202`, as a declined payment, because placement does not wait for
+  Payment.
 - Larger events, about two kilobytes each, in exchange for no callbacks at
   peak and faithful replays *(handbook)*.
 - Two major versions running in parallel for six months whenever a breaking

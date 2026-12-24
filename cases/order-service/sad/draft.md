@@ -168,6 +168,8 @@ The warehouse system's minute-by-minute poll of the prototype's `orders` table w
 | Order events | Broker topic keyed by order identifier | Integration events with event-carried state | Service identity on the broker | Order API interface specification |
 | Inventory commands | Broker queues | `ReserveStock`, `ReleaseStock` and their replies | Service identity on the broker | Inventory contract |
 | Payment commands | Broker queues, inside the core | `AuthorizePayment`, `CapturePayment`, `VoidAuthorization`, `RefundPayment` | Service identity on the broker | Payment module contract |
+| Saved payment methods, from their launch in October 2024 | HTTPS, JSON | Add, list and remove a customer's methods; lookup by support | Service identity of the backends for frontend and the support screen | Payment module contract; threat model of the Order API case |
+| Provider callbacks | HTTPS, one dedicated endpoint | Late authorization outcomes; verification of saved methods | Signature, timestamp and a five-minute replay window | Provider contract |
 | Price lists | Broker topic | Precomputed price lists at each promotion change | Service identity on the broker | Catalogue contract |
 | Provider API | HTTPS through the payment ambassador | Authorize, query status, capture, void, refund | Client certificate held by the ambassador | Provider contract |
 
@@ -248,7 +250,7 @@ The scheduled jobs run as single instances with leader election and fencing toke
 
 ## Level 2: The core {#sec-building_blocks_level_2}
 
-@fig-components opens the core. Each module is a hexagon: driving adapters call use cases in its `application` package; use cases load and save aggregates through ports declared in its `domain` package; driven adapters implement those ports. Modules call each other only through their published interfaces, and only Ordering's orchestrator addresses Payment. It does so with commands on the broker's queues although both modules run in one unit, because the payment steps must be ordered, visible and able to survive a restart; Payment could later move out without a change to the flow [@order-handbook-6-6].
+@fig-components opens the core. Each module is a hexagon: driving adapters call use cases in its `application` package; use cases load and save aggregates through ports declared in its `domain` package; driven adapters implement those ports. Modules call each other only through their published interfaces, and Ordering's orchestrator is the only part of another module that addresses Payment. It does so with commands on the broker's queues although both modules run in one unit, because the payment steps must be ordered, visible and able to survive a restart; Payment could later move out without a change to the flow [@order-handbook-6-6].
 
 ```diagram
 type: c4-component
@@ -288,7 +290,7 @@ The figure leaves out the store adapters of Cart and Pricing and of Payment. Eac
 | :--- | :--- | :--- | :--- | :--- |
 | Cart and Pricing | Carts, quotes, promotions, the tax rules of each market as plug-ins | `QuoteCart`, `CheckoutCart` (the factory that creates a valid `Order`) | `cart` | Catalogue |
 | Ordering | The `Order` aggregate, its use cases, the order number, the sellable count and the saga orchestrator | `PlaceOrder`, `CancelOrder`, order queries | `ordering` | Ordering |
-| Payment | The provider side of each attempt: references, codes, captures and refunds; the provider adapter; reconciliation | `AuthorizePayment`, `CapturePayment`, `VoidAuthorization`, `RefundPayment`, `QueryAttempt`; events `PaymentAuthorized`, `PaymentFailed` | `payment` | Ordering |
+| Payment | The provider side of each attempt: references, codes, captures and refunds; the provider adapter; reconciliation; saved payment methods and their audit log | `AuthorizePayment`, `CapturePayment`, `VoidAuthorization`, `RefundPayment`, `QueryAttempt`; HTTP endpoints for saved methods and provider callbacks; events `PaymentAuthorized`, `PaymentFailed` | `payment` | Ordering |
 | Customer | Profiles, addresses, consents and the order-history read model | `CustomerProfile`, `OrderHistory` | `customer` | Ordering |
 
 A payment attempt appears in two modules on purpose. Ordering keeps its identifier, amount and result, because the rule that authorizations add up to the order total is checked there; Payment keeps everything that concerns the provider.
@@ -520,7 +522,7 @@ Each module has a published interface package; everything else is internal. The 
 | `domain` depends on nothing outside its module's `domain` | Package dependency test | First release |
 | A module references another module only through its published interface | Module matrix test | First release |
 | No query joins tables from two schemas; each module's database user can read only its own schema | Schema grant test in the integration build | First release for new code; October 2024 for all code |
-| Only Ordering's orchestrator calls Payment | Module matrix test | First release |
+| Among the modules, only Ordering's orchestrator calls Payment | Module matrix test | First release |
 | Every published event matches its registered schema | Contract test | First release |
 
 The prototype did not meet these rules. When the team moved its code into module folders, the tests found 117 violations; they went on an allow-list that could only shrink, and about a tenth of each iteration was spent on it. The `orders` and `payments` tables moved into separate schemas in the third month, once the last join between them had been replaced by a query through Ordering's interface [@order-handbook-6-6].

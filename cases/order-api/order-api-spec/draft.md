@@ -27,7 +27,7 @@ document_control:
     - "Partner integration lead"
     - "Security engineering"
   approvers:
-    - "Ordering team's software architect"
+    - "Head of engineering"
   history:
     - version: "1.0.0"
       date: "2024-07-05"
@@ -97,7 +97,7 @@ The table is generated from the OpenAPI contract named in the front matter.
 
 ## Place an order {#sec-op-place}
 
-`POST /v1/orders` turns a priced cart into an order. The backend for frontend sends the cart identifier, the delivery address and the payment-method token, with an `Idempotency-Key` and the customer's token, which it adds server-side [@api-handbook-12-7].
+`POST /v1/orders` turns a priced cart into an order. The backend for frontend sends the cart identifier, the delivery address and the payment method, with an `Idempotency-Key` and the customer's token, which it adds server-side [@api-handbook-12-7].
 
 ```json
 {
@@ -108,16 +108,20 @@ The table is generated from the OpenAPI contract named in the front matter.
 }
 ```
 
+A customer who chose a saved card sends its identifier instead of a token: `"savedPaymentMethodId": "pm_4T8K"`. The storefront gets the identifiers from Payment's saved-method endpoints (@sec-security).
+
 The API answers `202 Accepted` with a `Location` header pointing to `/v1/orders/{orderId}` and a body with the order identifier, the customer-facing order number and the status:
 
 ```json
 { "orderId": "ord_01JP4XHMFR", "orderNumber": "HL-2503-0941207", "status": "ACCEPTED",
-  "total": {"amount": 12950, "currency": "EUR"}, "placedAt": "2025-03-12T10:14:03Z" }
+  "total": {"amount": 12950, "currency": "EUR"}, "placedAt": "2025-03-19T10:14:03Z" }
 ```
 
 `Retry-After: 2` tells the client when to read the order first. By then the order is usually `PAYMENT_PENDING` or already `CONFIRMED`.
 
 The API answers `409` with the affected line identifiers when a line is known to be sold out, so the client can offer the customer a choice [@api-handbook-12-7]. The check uses the Order service's own count of sellable units; the reservation in Inventory follows after the `202`. In the rare case that the reservation fails, the order becomes `REJECTED` with the reason `out_of_stock` and nothing is charged. A client must therefore handle both: the refusal at once and the rejection later.
+
+The same holds for a saved card. The API checks only the form of the identifier. Ownership is checked by Payment, which holds the saved methods, when the order saga asks it to authorize. An identifier that belongs to another customer, was removed or never existed ends the order as `REJECTED` with the reason `payment_declined`, and nothing is charged. The three cases look the same to the caller, so identifiers cannot be probed. Checking before the `202` would make every such placement wait for Payment, and the storefront offers only methods it has just listed for this customer.
 
 ## Read and list orders {#sec-op-read}
 
@@ -156,12 +160,13 @@ Actions that are not simple updates are modelled as action resources [@api-handb
 | :--- | :--- | :--- | :--- |
 | `cartId` | string | yes | A priced cart of the caller; the price is final at checkout |
 | `deliveryAddress` | object | yes | `country` as ISO 3166-1 alpha-2 |
-| `paymentMethodToken` | string | one of the two | Token from the provider's hosted fields; never card data |
-| `payments` | array | one of the two | Since 1.1.0: one entry per method (`card`, `gift_card`) with its amount |
+| `paymentMethodToken` | string | one of the three | Token from the provider's hosted fields; never card data |
+| `savedPaymentMethodId` | string | one of the three | A method the customer saved; customers only, in use since saved cards launched in October 2024 |
+| `payments` | array | one of the three | Since 1.1.0: one entry per method (`card`, `gift_card`) with its amount; a `card` entry takes a `token` or a `savedPaymentMethodId`, a `gift_card` entry the card's code as `token` |
 
 : Place-order request fields {#tbl-place-fields}
 
-A request carries exactly one of the two payment fields. With neither or both, the answer is `422` with the validation problem type.
+A request carries exactly one of the three payment fields. With none or more than one, the answer is `422` with the validation problem type. A partner that sends `savedPaymentMethodId` gets the same answer, because its credentials name no customer. A payment retry takes either `paymentMethodToken` or `savedPaymentMethodId`, under the same rules.
 
 | Field | Type | Rule |
 | :--- | :--- | :--- |
@@ -185,7 +190,8 @@ Every `POST` requires an `Idempotency-Key`, stored for 24 hours [@api-handbook-1
 - The same key with the same body returns the stored response, without creating a second order or a second cancellation.
 - The same key with a different body returns `422` with the problem type for a key conflict.
 - The same key while the first request is still running returns `409` with the problem type for a request in progress; the client waits and repeats.
-- The key is stored in the same transaction as the order, so a crash after the commit and before the response is answered correctly when the client retries.
+- The transaction that creates the order first tries to lock the key, without waiting. A second request that finds the lock taken answers the `409` above; it does not need to see the uncommitted order.
+- The key and the response are stored in that same transaction, so a crash after the commit and before the response is answered correctly when the client retries. A crash before the commit releases the lock and leaves nothing behind.
 - Only final answers are stored. A `429` or `503` is not, so the same key can succeed later.
 - A new attempt to buy, after a rejection, is a new order with a new key. A payment retry has its own key too, on the same order.
 
@@ -228,10 +234,11 @@ A `503` before commit means no order was created; a timeout on the client side d
 
 - **Customers.** Tokens stay out of the browser: the backend for frontend holds the session and adds the customer's token server-side [@order-handbook-a2]. The HTTP adapter validates the token; every use case checks that the caller may act on this customer's order, deny by default.
 - **Partners.** OAuth 2.0 client credentials with scopes per operation (`orders.place`, `orders.read`, `tracking.write`); a partner sees only orders it placed.
-- **Data.** No card data crosses this interface; payment methods are tokens from the provider's hosted fields. Customer e-mail addresses are not part of the order representation.
+- **Saved methods.** Ordering passes a saved-method identifier to Payment together with the customer reference from the validated token, never one from the request body. Payment uses the method only if that customer owns it [@api-handbook-18-8].
+- **Data.** No card data crosses this interface; payment methods are tokens from the provider's hosted fields or identifiers of saved methods. Customer e-mail addresses are not part of the order representation.
 - **Abuse.** Per-caller rate limits; request size and depth limits from the shared parsing configuration [@api-handbook-18-8].
 
-The endpoints for saved payment methods are not part of this contract: only the backends for frontend call them, and they are specified with the Payment module. The threat model of this case covers them.
+The endpoints that add, list and remove saved payment methods are not part of this contract: only the backends for frontend and the support screen call them, and they are specified with the Payment module. The threat model of this case covers them.
 
 # Non-Functional Requirements and SLA {#sec-nfr_sla}
 
@@ -268,7 +275,10 @@ The major version is in the path. Compatible changes, such as an optional field,
 | Consumer-driven contract per consumer | Every consumer's recorded expectations pass against the provider |
 | Repeat `POST /v1/orders` with the same key and body | One order; identical response |
 | Same key, different body | `422` with the key-conflict problem type |
-| Place an order with neither payment field, or with both | `422` with the validation problem type |
+| Place an order with no payment field, or with more than one | `422` with the validation problem type |
+| Place an order with another customer's saved method, and with a removed one | Both orders end `REJECTED` with `payment_declined`; nothing sent to the provider |
+| Place an order as a partner with a saved method | `422` with the validation problem type |
+| Send the same key twice at once | One order; the second answer is `409` with the request-in-progress problem type, or the stored response |
 | Read another customer's order | `404` |
 | Call any operation without its scope | `403` with the insufficient-scope problem type |
 | 501 tracking items | `413` with the batch-too-large problem type |
@@ -281,8 +291,8 @@ The major version is in the path. Compatible changes, such as an optional field,
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
-| 1.0.0 | 2024-07-05 | Placement, reads, cancellation, payment retry, partner operations; service levels and partner rate limits |
-| 1.1.0 | 2025-03-17 | Optional `payments` array for gift cards, the single-method field is still accepted; four other optional fields, among them `cancellationRequestedAt` and `paymentRetryUntil` |
+| 1.0.0 | 2024-07-05 | Placement, reads, cancellation, payment retry, partner operations; service levels and partner rate limits. `savedPaymentMethodId` is in the contract from the start and answers `422` until saved cards launch |
+| 1.1.0 | 2025-03-17 | Optional `payments` array for gift cards, the two single-method fields are still accepted; four other optional fields, among them `cancellationRequestedAt` and `paymentRetryUntil` |
 | 1.2.0 | 2025-06-16 | Default 12-month range on the order list; five other compatible changes, among them the per-item `problem` in tracking results |
 
 The two releases carry the eleven compatible changes of the first year; the repository's changelog lists each with the consumers it affects [@api-assumptions]. There has been no breaking change [@api-handbook-12-7].

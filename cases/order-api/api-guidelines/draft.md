@@ -31,7 +31,7 @@ document_control:
 
 # Introduction {#sec-introduction}
 
-The Order API replaced an API that had grown endpoint by endpoint over eight years [@api-handbook-12-7]. After its first year, all nine consumer goals need at most two calls instead of up to six, eleven compatible changes and no breaking one have been released, and support tickets about the API have fallen by two thirds [@api-handbook-12-7]. Two more HTTP APIs are planned, for saved carts and for the payment methods a customer keeps, and their teams asked which of these decisions they should copy. These guidelines answer that question.
+The Order API replaced an API that had grown endpoint by endpoint over eight years [@api-handbook-12-7]. After its first year, all nine consumer goals need at most two calls instead of up to six, eleven compatible changes and no breaking one have been released, and support tickets about the API have fallen by two thirds [@api-handbook-12-7]. One more HTTP API is planned, for saved carts, and the one for saved payment methods, live since October 2024, will be brought in line. The people who work on them asked which of these decisions they should copy. These guidelines answer that question.
 
 They apply to every HTTP API the checkout teams build for the web storefront's backend for frontend, the mobile app and the three logistics partners. The query API of the mobile account screens and the order events follow their own guidelines; the event contract is in the AsyncAPI document of this case.
 
@@ -96,6 +96,6 @@ Every API publishes its objectives in its specification. The Order API answers o
 
 Every pull request that changes an OpenAPI document runs the linter, the breaking-change diff and the consumer contract tests. The design review checks the rules the linter cannot. An API that exists already is brought in line at its next major version, never by a breaking change made for the guidelines' sake.
 
-A team that cannot follow a MUST rule asks the head of engineering for an exception, recorded as a decision record with its reason and expiry date. One is in force at this version: the endpoint for the payment provider's callbacks accepts a `POST` without an `Idempotency-Key`, against IDM-01. The provider sets the format of its callbacks, and the payment attempt identifier inside them has the same effect. The exception is checked again in August 2026 [@api-assumptions].
+A team that cannot follow a MUST rule asks the head of engineering for an exception, recorded as a decision record with its reason and expiry date. One is in force at this version: the endpoint for the payment provider's callbacks accepts a `POST` without an `Idempotency-Key`, against IDM-01. The provider sets the format of its callbacks, and the identifier of the payment attempt or saved method inside them has the same effect. The exception is checked again in August 2026 [@api-assumptions].
 
 The ordering team reviews the guidelines every six months and after any incident caused by an API. The review removes a rule that has caught nothing and that nobody would miss.

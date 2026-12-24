@@ -38,7 +38,7 @@ paths:
             schema:
               $ref: "#/components/schemas/PlaceOrderRequest"
             example:
-              cartId: "cart_01JH9A2B7Q"
+              cartId: "cart_01JP4XF3E0"
               deliveryAddress: {line1: "12 rue de la République", city: "Lyon", postalCode: "69002", country: "FR"}
               paymentMethodToken: "tok_hf_9f2c41"
       responses:
@@ -55,7 +55,7 @@ paths:
                 orderNumber: "HL-2503-0941207"
                 status: ACCEPTED
                 total: {amount: 12950, currency: "EUR"}
-                placedAt: "2025-03-12T10:14:03Z"
+                placedAt: "2025-03-19T10:14:03Z"
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Problem"}
         "409": {$ref: "#/components/responses/Conflict"}
@@ -159,9 +159,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [paymentMethodToken]
+              oneOf:
+                - required: [paymentMethodToken]
+                - required: [savedPaymentMethodId]
               properties:
                 paymentMethodToken: {type: string}
+                savedPaymentMethodId: {type: string, description: "A method the customer saved; customers only"}
       responses:
         "202":
           description: A new payment attempt was started
@@ -322,11 +325,19 @@ components:
       required: [cartId, deliveryAddress]
       oneOf:
         - required: [paymentMethodToken]
+        - required: [savedPaymentMethodId]
         - required: [payments]
       properties:
         cartId: {type: string}
         deliveryAddress: {$ref: "#/components/schemas/Address"}
-        paymentMethodToken: {type: string, description: "Single method; kept for compatibility. Send this or payments, not both"}
+        paymentMethodToken: {type: string, description: "Token from the provider's hosted fields. Send exactly one of the three payment fields"}
+        savedPaymentMethodId:
+          type: string
+          description: |
+            A method the customer saved. Accepted with a customer token only; a partner gets the
+            validation problem. Payment checks the owner when it authorizes: a method of another
+            customer, a removed one and an unknown one all end the order as REJECTED with
+            payment_declined.
         payments:
           type: array
           minItems: 1
@@ -334,9 +345,13 @@ components:
           items:
             type: object
             required: [method, amount]
+            oneOf:
+              - required: [token]
+              - required: [savedPaymentMethodId]
             properties:
               method: {type: string, enum: [card, gift_card]}
-              token: {type: string}
+              token: {type: string, description: "For a card, the token from the hosted fields; for a gift card, its code"}
+              savedPaymentMethodId: {type: string, description: "For a card, instead of token"}
               amount: {$ref: "#/components/schemas/Money"}
     CancellationRequest:
       type: object

@@ -106,7 +106,16 @@ components:
           orderId: {type: string}
           paymentAttemptId: {type: string}
           amount: {$ref: "#/components/schemas/Money"}
-          paymentMethodToken: {type: string}
+          paymentMethodToken: {type: string, description: Sent unless savedPaymentMethod is}
+          savedPaymentMethod:
+            type: object
+            description: Sent instead of the token for a saved method; Payment checks that the customer owns it
+            required: [savedPaymentMethodId, customerRef, sessionRef, deviceRef]
+            properties:
+              savedPaymentMethodId: {type: string}
+              customerRef: {type: string, description: From the validated customer token}
+              sessionRef: {type: string, description: For the audit log}
+              deviceRef: {type: string, description: For the audit log}
     CapturePayment:
       name: CapturePayment
       headers: {$ref: "#/components/schemas/Envelope"}

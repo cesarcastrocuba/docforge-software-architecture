@@ -127,7 +127,7 @@ Kicker: Threat model
 ## Design
 - Hosted fields: tokens only
 - Ownership check in every use case
-- Removal deletes the token at the provider
+- Audit log of every add, use and removal
 
 ## Verification
 - Generated access-control tests
@@ -141,7 +141,7 @@ Kicker: Threat model
 Source: [@api-handbook-18-8]
 
 Note:
-STRIDE per element on a data-flow diagram with four trust boundaries. Four abuse cases go into the backlog with negative tests. The one about replaying a removed method's token is why removal must also delete the token at the provider. Storing encrypted card numbers ourselves was rejected because it would bring the Payment component into card-data obligations far beyond the benefit.
+STRIDE per element on a data-flow diagram with four trust boundaries. Four abuse cases go into the backlog with negative tests. One of them replays the token of a removed method; the team works through it before the relaunch. Storing encrypted card numbers ourselves was rejected because it would bring the Payment component into card-data obligations far beyond the benefit.
 
 ---
 

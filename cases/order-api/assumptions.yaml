@@ -38,6 +38,11 @@ assumptions:
     used_in: [order-events-spec]
     why: "The handbook names a partitioned log, Avro and a registry, not products; AsyncAPI is the readable form."
     status: proposed
+  - id: saved-method-in-order
+    value: "field savedPaymentMethodId in the Order API from contract 1.0.0, refused until the launch in October 2024; the command carries the customer, session and device references; a failed ownership check ends the order as REJECTED with payment_declined; the provider feature behind threat model 1.3.0 is verification without a test charge"
+    used_in: [case, order-api-spec, order-events-spec, threat-model]
+    why: "The handbook requires the ownership check in every saved-card use case and commands from the orchestrator to Payment, not how an order names a saved card."
+    status: proposed
   - id: threat-ratings
     value: "likelihood, impact, status and residual rating of each threat"
     used_in: [threat-model]

@@ -29,7 +29,7 @@ document_control:
     - "Fulfilment team"
     - "Analytics team"
   approvers:
-    - "Ordering team's software architect"
+    - "Head of engineering"
   history:
     - version: "1.0.0"
       date: "2024-07-05"
@@ -123,7 +123,7 @@ Every message carries an envelope and a body [@api-handbook-14-7]. The envelope 
   "total": {"amount": 12950, "currency": "EUR"}, "tax": {"amount": 2158, "currency": "EUR"},
   "deliveryAddress": {"line1": "12 rue de la République", "city": "Lyon",
                       "postalCode": "69002", "country": "FR"},
-  "confirmedAt": "2025-03-12T10:14:06Z", "paymentMethods": ["card"]
+  "confirmedAt": "2025-03-19T10:14:06Z", "paymentMethods": ["card"]
 }
 ```
 
@@ -131,7 +131,7 @@ Every field is documented in the generated event catalogue with the consumers th
 
 ## Payment commands {#sec-msg-commands}
 
-`AuthorizePayment` carries the order, the `paymentAttemptId` and the amount; Payment uses the attempt identifier as the provider's idempotency key. `CapturePayment` takes the authorized amount; the saga sends it once the order is confirmed. `VoidAuthorization` releases an authorization that was not captured, when the order cannot proceed or is cancelled; `RefundPayment` returns captured money, with a `refundId` of its own because one payment can be refunded in parts. Each is idempotent by its identifier. Commands travel on a queue, not on the event topic, because each has exactly one recipient that must act.
+`AuthorizePayment` carries the order, the `paymentAttemptId`, the amount and the payment method; Payment uses the attempt identifier as the provider's idempotency key. The method is a token or a `savedPaymentMethod`: its identifier with the customer, session and device references that Ordering took from the customer's validated token. Payment checks that this customer owns the method, records the use in the audit log and only then calls the provider. If the check fails, it answers `PaymentFailed` with the reason "card problem", without a call. `CapturePayment` takes the authorized amount; the saga sends it once the order is confirmed. `VoidAuthorization` releases an authorization that was not captured, when the order cannot proceed or is cancelled; `RefundPayment` returns captured money, with a `refundId` of its own because one payment can be refunded in parts. Each is idempotent by its identifier. Commands travel on a queue, not on the event topic, because each has exactly one recipient that must act.
 
 # Data Model {#sec-data_model}
 
@@ -141,7 +141,7 @@ Every field is documented in the generated event catalogue with the consumers th
 | `OrderConfirmed` | Event | Order state at confirmation | Notification, Loyalty, Fulfilment, analytics |
 | `OrderRejected` | Event | Order identifier and number, customer reference, reason | Notification, analytics |
 | `OrderCancelled` | Event | Order identifier and number, customer reference, business time of the request | Notification, Loyalty, Fulfilment, analytics |
-| `AuthorizePayment` | Command | Attempt identifier, amount, method token | Payment |
+| `AuthorizePayment` | Command | Attempt identifier, amount, method token or saved method | Payment |
 | `CapturePayment` | Command | Attempt identifier, amount | Payment |
 | `VoidAuthorization` | Command | Attempt identifier | Payment |
 | `RefundPayment` | Command | Attempt identifier, refund identifier, amount | Payment |

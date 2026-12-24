@@ -66,6 +66,7 @@
   - Gateway context
   inbound:
   - 'Ordering: AuthorizePayment, CapturePayment, VoidAuthorization and RefundPayment commands'
+  - 'Backends for frontend: add, list and remove saved payment methods; the support screen looks them up'
   - 'Payment provider: callbacks'
   outbound:
   - 'Ordering: PaymentAuthorized and PaymentFailed events'
