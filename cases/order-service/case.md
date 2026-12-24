@@ -194,7 +194,7 @@ Open questions for the design review:
 | --- | --- | --- |
 | Software architecture document (arc42) | Ordering team, reviewers, operations | Approve the structure for the first release |
 | ADR-0001: a modular monolith with a separate catalogue | Both teams, head of engineering | The style and deployment topology |
-| ADR-0002: an orchestrated saga for order placement | Ordering and Payments teams | How the workflow is coordinated and compensated |
+| ADR-0002: an orchestrated saga for order placement | Ordering team, head of engineering | How the workflow is coordinated and compensated |
 | Low-level design of the `Order` aggregate | Ordering team | How the rules are written in code and tested |
 | Domain model | Both teams, finance systems, fulfilment | Where each context starts and which word means what |
 | Quality scenarios | Ordering team, operations | Which figure each test must check before a campaign |

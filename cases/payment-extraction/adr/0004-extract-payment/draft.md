@@ -9,7 +9,7 @@ decision_makers:
   - "Head of engineering"
 consulted:
   - "Ordering team lead"
-  - "Pricing team lead"
+  - "Catalogue team lead"
   - "Platform team lead"
   - "Security engineering"
   - "Finance systems lead"
