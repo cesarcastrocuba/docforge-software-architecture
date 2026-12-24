@@ -14,7 +14,7 @@ assumptions:
     why: "The handbook gives the incident's times and the programme's nine months, not dates."
     status: proposed
   - id: incident-details
-    value: "incident id INC-2026-231, severity sev3, about 90 contact-centre contacts, owners and due dates of the actions, actions AI-05 and AI-06, the search in the provider's send log, the two consumers that failed the fixture (reporting-store loader and analytics export)"
+    value: "incident id INC-2026-231, severity sev3, about 90 contact-centre contacts, owners and due dates of the actions, actions AI-05 and AI-06, the search in the provider's send log, the two consumers that failed the fixture (reporting-store loader and analytics export); 24 partitions, of which two were still repeating messages and were stopped; a little over 2,100 orders in the two-hour window and 7,700 between 08:35 and 11:05, from the daily profile of the Order service case"
     used_in: [postmortem]
     why: "The handbook gives the timeline, the fix and the prevention; the rest illustrates a complete postmortem."
     status: proposed

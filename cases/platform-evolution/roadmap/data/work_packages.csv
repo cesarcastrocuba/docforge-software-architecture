@@ -10,5 +10,5 @@ WP-08,"Eligibility, refund and status rules of returns replaced behind flags wit
 WP-09,Central migration off the internal HTTP client,P3 Returns and retirements,2027-Q2,2027-Q2,WP-02,Platform team
 WP-10,Sunset of order events version 1,P3 Returns and retirements,2027-Q2,2027-Q3,WP-02,Ordering team
 WP-11,Gift orders,"P2 Providers, pricing and gift orders",2027-Q2,2027-Q2,WP-02,Ordering team
-WP-12,Marketplace sellers,P4 Target,2027-Q3,2027-Q3,WP-05;WP-08,Ordering team
+WP-12,Marketplace sellers,P4 Target,2027-Q3,2027-Q3,WP-05;WP-08;WP-10,Ordering team
 WP-13,"Further returns rules covered and replaced, up to a third of the module",P4 Target,2027-Q3,2027-Q3,WP-08,Fulfilment team

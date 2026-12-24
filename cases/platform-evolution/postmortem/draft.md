@@ -51,18 +51,20 @@ After a broker maintenance window, about two thousand customers received two or 
 
 # Impact {#sec-impact}
 
-Customers received repeated confirmation emails for orders confirmed during and shortly after the rebalancing. Orders, payments, loyalty points and shipments were unaffected. Loyalty received repeated messages too and ignored them, because it keeps an inbox [@evo-handbook-a4].
+Customers received repeated confirmation emails for orders placed during the maintenance window and shortly after it. Orders, payments, loyalty points and shipments were unaffected. Loyalty received repeated messages too and ignored them, because it keeps an inbox [@evo-handbook-a4].
 
 | Measure | Value |
 | :--- | :--- |
 | Customers who received duplicates | 2,100 [@evo-handbook-a4] |
 | Emails per affected order | Two or three |
 | Orders or payments affected | None |
-| Confirmations held while the consumer was stopped | 640, all sent within ten minutes of the restart [@evo-handbook-a4] |
+| Confirmations held while the consumer was stopped | 640, all sent within ten minutes of the restart [@evo-handbook-a4]; the stop covered two of the topic's 24 partitions |
 | Time to detect | About six hours, from 02:12 to 08:20 |
 | Contact-centre contacts about the duplicates | About 90 [@evo-assumptions] |
 
-The number of customers comes from the email provider's send log, not from the complaints. The team looked for orders with more than one confirmation sent between 02:10 and 08:35 [@evo-assumptions]. All of them received an apology the same day.
+The two-hour maintenance window explains the number of customers. A little over 2,100 orders are placed in two hours of an ordinary night. Their confirmations were waiting when the brokers returned, and it was this backlog that the rebalancing delivered again [@evo-assumptions].
+
+The number itself comes from the email provider's send log, not from the complaints. The team looked for orders with more than one confirmation sent between 02:10 and 08:35 [@evo-assumptions]. All of them received an apology the same day.
 
 # Contributing Factors {#sec-contributing_factors}
 
@@ -88,7 +90,7 @@ Three consumer-group rebalances in the twenty minutes after the broker maintenan
 
 # Resolution {#sec-resolution}
 
-The on-call engineer stopped the Notification consumer at 08:35. Confirmations waited on the broker; orders were unaffected. The team applied the idempotent consumer pattern: Notification now records the message identifier with the notification in one transaction and ignores a repeated identifier [@evo-handbook-a4]. The consumer restarted with the fix at 11:05, and the held confirmations were sent within ten minutes.
+By 02:32 the group was stable again on 22 of the topic's 24 partitions. On the other two, one instance took longer to send its batch than the broker allowed for an acknowledgment, so parts of it were delivered again all night. The on-call engineer stopped the consumer of these two partitions at 08:35; the other 22 went on. The confirmations of the two partitions waited on the broker: 640 in two and a half hours, a twelfth of the 7,700 or so orders of such a morning [@evo-assumptions]. Orders were unaffected. The team applied the idempotent consumer pattern: Notification now records the message identifier with the notification in one transaction and ignores a repeated identifier [@evo-handbook-a4]. The fix went to every instance, the stopped consumer restarted at 11:05, and the held confirmations were sent within ten minutes.
 
 The fix contains a trade-off the team recorded as a decision. An email cannot be unsent, so the record is written before the send and marked complete after it. A crash between the two can lose one email; it cannot send two. The team judged one lost confirmation, which the customer can see in the order history, preferable to duplicates [@evo-handbook-a4].
 
@@ -129,7 +131,7 @@ The review was blameless: the defect was not in the broker but in an assumption 
 ## What went well {#sec-went_well}
 
 - Loyalty's inbox ignored the repeats, so no customer received double points.
-- Stopping one consumer paused confirmations without touching orders, because the saga does not wait for Notification.
+- Stopping the consumer of two partitions held back 640 confirmations without touching orders, because the saga does not wait for Notification. Most customers of that morning noticed nothing.
 - Traces showed the repeated message identifier in minutes once someone looked.
 
 ## What went wrong {#sec-went_wrong}

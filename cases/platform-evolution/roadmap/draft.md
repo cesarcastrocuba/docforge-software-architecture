@@ -131,7 +131,7 @@ Returns is replaced, not rewritten. A rewrite was estimated at five months with 
 
 ## P4 Target {#sec-plateau-p4}
 
-Marketplace sellers are the largest feature of the programme and the only one that needed the hotspot repaired first. They join in the middle of September, starting with a few. The roadmap closes at the end of September if lead time was about one day in August and again in September.
+Marketplace sellers are the largest feature of the programme and the only one that needed the hotspot repaired first. A seller's items travel in a delivery of their own, which only version 2 of the order events can describe, so they also wait for the end of version 1 in July. They join in the middle of September, starting with a few. The roadmap closes at the end of September if lead time was about one day in August and again in September.
 
 # Work Packages {#sec-work_packages}
 
@@ -149,7 +149,7 @@ The tables below come from `data/work_packages.csv`: the packages in start order
 | :--- | :--- | :--- | :--- |
 | Fitness functions in every build | WP-04, WP-05, WP-09, WP-10 | Platform team | Packages proceed, with manual review of the rule each fitness function would check |
 | Provider contract and test environment | WP-04 | Payment team | The second provider waits; pricing continues |
-| Consumers' move off events v1 | WP-10 | Each consuming team | The sunset date moves; no consumer is cut off |
+| Consumers' move off events v1 | WP-10, WP-12 | Each consuming team | The sunset date moves and the sellers move with it, because version 1 cannot describe an order with several deliveries; no consumer is cut off |
 | Characterization tests of the rules sellers need | WP-08 | Fulfilment team | No rule is replaced without them; the first sellers join later |
 | Contracts with the first sellers | WP-12 | Product leadership | The feature is released for staff only |
 
