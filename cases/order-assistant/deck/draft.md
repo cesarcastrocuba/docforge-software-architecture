@@ -93,7 +93,7 @@ Kicker: Before launch
 Source: [@assist-handbook-25-6]
 
 Note:
-The thresholds were agreed before the first prompt was written. Widening went from one percent of customers in one market to all markets in three weeks, with the evaluation set run before each step [@assist-handbook-25-6].
+The thresholds were agreed before the first prompt was written. Facts such as an order's state are compared by code; the rest is scored by a second model whose verdicts were checked against two contact-centre agents. With 280 cases, 93% means somewhere between 89% and 95%, so a daily sample from production goes on checking it. Widening went from one percent of customers in one market to all markets in three weeks, with the evaluation set run before each step [@assist-handbook-25-6].
 
 ---
 
@@ -145,7 +145,7 @@ Kicker: The proposal
 Source: [@assist-assumptions]
 
 Note:
-The limits are enforced by two command use cases of the Ordering module, not by the prompt. The commands are new: today an order can only be cancelled as a whole. Customers get them on the order page first. The confirmation screen is rendered by the client from the proposal's fields, so the model's wording cannot hide the effect. New addresses stay on the order page because redirected parcels are the main fraud path.
+The limits are enforced by two command use cases of the Ordering module, not by the prompt. The commands are new: today an order can only be cancelled as a whole. Customers get them on the order page first. The confirmation screen is rendered by the client from the proposal's fields, so the model's wording cannot hide the effect. A new address is added in the customer's account, where it is checked as today; neither the assistant nor the order page accepts one, because redirected parcels are the main fraud path.
 
 ---
 

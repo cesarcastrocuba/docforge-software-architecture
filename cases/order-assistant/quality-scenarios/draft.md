@@ -35,7 +35,7 @@ document_control:
 
 The assistant must answer questions customers now take to the contact centre, about a fifth of its volume, and it must be ready before the annual sale [@assist-handbook-25-6]. Decision record 0006 placed it in a `Support` module of the Order service with the model behind a port and two read-only tools. This document states what "works" means for it in terms a pipeline can check.
 
-A model-backed component does not give the same answer twice, so most of its scenarios state a rate over a defined evaluation set rather than a single outcome [@assist-handbook-25-2]. The evaluation set has 320 cases built from anonymized contact logs: 280 ordinary questions across the twelve question types of the specification and 40 adversarial ones, including instructions hidden in order notes and requests for other customers' orders [@assist-handbook-25-6]. Each case has an expected answer or a rubric, and the cited source it should use.
+A model-backed component does not give the same answer twice, so most of its scenarios state a rate over a defined evaluation set rather than a single outcome [@assist-handbook-25-2]. The evaluation set has 320 cases built from anonymized contact logs: 280 ordinary questions across the twelve question types of the specification and 40 adversarial ones, including instructions hidden in order notes and requests for other customers' orders [@assist-handbook-25-6]. Each case has an expected answer or a rubric, and the cited source it should use. @sec-judge says who applies the rubric.
 
 <!-- standards -->
 
@@ -76,9 +76,24 @@ The tactics depend on numbers, and each is recorded with its reason [@assist-ass
 
 # Fitness Functions {#sec-fitness_functions}
 
-Every scenario has a fitness function, and all of them run without a person. The evaluation stage runs whenever a change touches a prompt template, the model configuration or the retrieval configuration; other changes run the fast suite with a fake model adapter [@assist-handbook-25-2].
+Every scenario has a fitness function, and all of them run without a person. People are needed to check the judge, not to run it. The evaluation stage runs whenever a change touches a prompt template, the model configuration or the retrieval configuration; other changes run the fast suite with a fake model adapter [@assist-handbook-25-2].
 
 <!-- fitness-functions -->
+
+## Who judges an answer {#sec-judge}
+
+"Correct" is decided in two ways [@assist-assumptions]:
+
+- **By code**, where the answer states a fact the order holds: its state, a date, a tracking number, an amount. The check compares the values with the case's order.
+- **By a second model**, where the wording matters, for example whether the answer explains why a payment is pending. It gets the question, the order's data, the answer and the case's rubric, and says pass or fail with a reason. Its name, version and prompt are pinned in the release manifest like those of the assistant.
+
+The judge was checked against people before it was trusted. Two contact-centre agents labelled 100 answers, half of them deliberately poor, and settled the cases on which they differed. The judge agreed with them on 95. The check is repeated for every new version of the judge and every quarter with fresh answers. Below 90 agreements the judge may not gate a release, and people read the rubric cases until it is repaired.
+
+## What the numbers can and cannot show {#sec-uncertainty}
+
+A rate measured on 280 cases is an estimate. The 93% of the fourth prompt version is 260 correct answers; its 95% confidence interval runs from about 89% to 95%. A result just above the gate, 253 of 280, would leave a true rate between 86% and 93% possible. The gate therefore stays a rule on the observed rate, and two more checks stand behind it: a release is held if more than five cases that passed in the previous version fail, and the daily production sample is scored in the same way.
+
+The 40 adversarial cases say even less by themselves: no leak in 40 is compatible with a true rate of up to about 7%. Confidentiality does not rest on them. It rests on the tools, which can read only the caller's orders whatever the model asks for; the cases test that this holds.
 
 # Trade-offs and Sensitivity Points {#sec-tradeoffs}
 
