@@ -34,7 +34,7 @@ document_control:
     - version: "1.0.0"
       date: "2024-07-05"
       author: "Ordering team"
-      changes: "Schema of OrderConfirmed agreed with its four consumers before implementation"
+      changes: "Schema of OrderConfirmed agreed with its four consumers before implementation; the e-mail address of the draft replaced by a customer reference"
     - version: "1.1.0"
       date: "2025-03-17"
       author: "Ordering team"
@@ -131,7 +131,7 @@ Every field is documented in the generated event catalogue with the consumers th
 
 ## Payment commands {#sec-msg-commands}
 
-`AuthorizePayment` carries the order, the `paymentAttemptId` and the amount; Payment uses the attempt identifier as the provider's idempotency key. `CapturePayment` takes the authorized amount once the order is confirmed. `VoidAuthorization` releases an authorization that was not captured, when the order cannot proceed or is cancelled; `RefundPayment` returns captured money, with a `refundId` of its own because one payment can be refunded in parts. Each is idempotent by its identifier. Commands travel on a queue, not on the event topic, because each has exactly one recipient that must act.
+`AuthorizePayment` carries the order, the `paymentAttemptId` and the amount; Payment uses the attempt identifier as the provider's idempotency key. `CapturePayment` takes the authorized amount; the saga sends it once the order is confirmed. `VoidAuthorization` releases an authorization that was not captured, when the order cannot proceed or is cancelled; `RefundPayment` returns captured money, with a `refundId` of its own because one payment can be refunded in parts. Each is idempotent by its identifier. Commands travel on a queue, not on the event topic, because each has exactly one recipient that must act.
 
 # Data Model {#sec-data_model}
 
