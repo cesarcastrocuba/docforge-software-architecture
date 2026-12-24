@@ -129,8 +129,8 @@ Kicker: Decision
 - Its decision record
 
 ## The rollout
-- Behind a flag, staff first
-- Then a tenth of customers
+- New app version first, feature off
+- Then staff, a tenth, everyone
 
 ## Still to be built
 - Test for the clock correction

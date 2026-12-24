@@ -66,7 +66,7 @@ A cart holds lines; a line holds a product and a quantity, with a version and th
 | Operation | Effect | When it is repeated |
 | :--- | :--- | :--- |
 | `addItem(line, product, quantity)` | Adds a line, or raises the quantity of the existing line for that product | Recognised by the line identifier the client generated |
-| `changeLine(line, quantity)` | Sets the quantity; zero removes the line | Refused if the line's version has moved on; the client reads the cart and shows it |
+| `changeLine(line, expectedVersion, quantity)` | Sets the quantity if the line still has the version the client last read; zero removes the line | Refused, because the version has moved on; the reply carries the current cart, which already shows the change |
 | `getCart()` | Returns lines with current prices and the cart version | Safe to repeat |
 | `mergeLines(sentAt, changes)` | Applies a batch of offline changes with the merge rule below | Each change is recognised by its own identifier |
 
@@ -92,7 +92,7 @@ participants:
   - {id: api, kind: container, label: "Cart interface"}
   - {id: webbff, kind: container, external: true, label: "Web BFF"}
 messages:
-  - {from: webbff, to: api, label: "changeLine(boots, 2)"}
+  - {from: webbff, to: api, label: "changeLine(boots, version 7, 2)"}
   - {from: api, to: webbff, label: "Cart version 8", kind: reply}
   - {from: mobilebff, to: api, label: "mergeLines([add tent])"}
   - {from: api, to: mobilebff, label: "Cart version 9: boots 2, tent 1", kind: reply}
@@ -152,15 +152,17 @@ A customer can fill a cart before signing in. On sign-in, the guest cart's lines
 
 - Last-writer-wins depends on device clocks. The server corrects them, with the two limits described above. A wrong result affects the quantity of one line and is visible in the cart before checkout.
 - `CartChanged` adds load to the broker and to the push service. The module publishes one event per change; the mobile backend sends at most one push per cart every two seconds, always with the latest version, so that a burst of changes still meets the five-second target.
-- Open cart pages read the cart every three seconds. The read returns only the version number when nothing has changed.
+- Open cart pages read the cart every three seconds. The read returns only the version number when nothing has changed. The interval is a setting, so that the storefront team can lengthen it on a day when the core needs its capacity for orders; the five-second target is then missed on purpose.
 - A customer who removes an item on one device and adds it on another may be surprised by the result; the product team accepted the rule after reading the examples above.
 
 # Migration and Rollout {#sec-migration_and_rollout}
 
 1. Add versions and client line identifiers to cart lines, with an expand-and-contract schema change.
-2. Release `mergeLines` and `CartChanged` behind a flag; the web storefront reads the saved cart for staff accounts.
-3. Turn the flag on for 10% of signed-in customers, then for all, watching the five-second measure.
-4. Release the mobile app version that queues offline changes and listens for the push.
+2. Deploy `mergeLines` and `CartChanged` behind a flag, and publish the mobile app version that queues offline changes and listens for the push, with the feature off. It goes to the app stores on 29 September, a week before anyone needs it.
+3. Turn the flag on for staff accounts on 6 October, on the web and in the app. This is the first time the five-second measure covers both directions.
+4. Turn it on for 10% of signed-in customers on 20 October and for all on 3 November, watching the five-second measure. The dates are assumed [@carts-assumptions].
+
+A phone with an older app version keeps its own cart, as today. When the customer updates the app, that cart is merged once, like an offline batch. The five-second measure counts only devices that can listen for the push.
 
 Each step can be undone by turning the flag off; carts stay in the same schema throughout. The rollout ends before the November campaign; if it is late, the remaining customers wait until the campaign is over.
 

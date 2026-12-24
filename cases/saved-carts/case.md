@@ -150,7 +150,8 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 | 3 September 2025 | The one-hour review sends the first version back |
 | 10 September | The second reading finds that an old offline change can win |
 | 11 September | Version 3 and ADR-0005 are accepted |
-| 6 October | Staff accounts use the saved cart behind a flag |
+| 29 September | The mobile app version with the offline queue and the push is in the app stores, with the feature off |
+| 6 October | Staff accounts use the saved cart behind a flag, on the web and in the app |
 | 20 October | One in ten signed-in customers; the retention rule is live since the 15th |
 | 3 November | Every signed-in customer, two weeks before the campaign |
 

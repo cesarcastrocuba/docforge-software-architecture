@@ -9,7 +9,7 @@ assumptions:
     why: "Keeps one company across the cases and the solutions architecture examples."
     status: proposed
   - id: document-dates
-    value: "RFC 0007 created 2025-09-01 and accepted 2025-09-11; review 2025-09-03, second reading 2025-09-10; staff on 2025-10-06, 10% of customers on 2025-10-20, everyone on 2025-11-03; 3.4 s at p95 measured in production"
+    value: "RFC 0007 created 2025-09-01 and accepted 2025-09-11; review 2025-09-03, second reading 2025-09-10; mobile app version in the stores on 2025-09-29 with the feature off, staff on 2025-10-06, 10% of customers on 2025-10-20, everyone on 2025-11-03; 3.4 s at p95 measured in production"
     used_in: [rfc, arch-review, adr, deck]
     why: "The handbook does not date the review."
     status: proposed
