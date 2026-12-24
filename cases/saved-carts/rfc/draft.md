@@ -103,7 +103,7 @@ messages:
 
 ## Whose clock decides {#sec-clocks}
 
-Online changes are stamped by the server. Offline changes can only be stamped by the phone, whose clock may be wrong, so the server has to translate them:
+Online changes are stamped by the server. Offline changes can only be stamped by the phone, whose clock can be wrong, so the server has to translate them:
 
 1. The app stamps each queued change with the phone's time, `changedAt`.
 2. When it sends the batch, it adds the phone's time at that moment, `sentAt`.

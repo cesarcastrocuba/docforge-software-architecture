@@ -62,11 +62,12 @@ Kicker: Findings
 | No offline conflict rule | Major | Merge added lines; last writer wins per line |
 | No sync measure | Minor | Visible on the other device within 5 s at p95 [@carts-handbook-a6] |
 | Prices in the cart | Minor | Priced at checkout |
+| No decision record | Minor | Decision record 0005 |
 
 Source: [@carts-handbook-a6]
 
 Note:
-The sixth finding, no decision record, is closed by a decision record that keeps the rejected browser-only option. The second reading added two: the clock rule on the next slides, and a retention rule for abandoned carts.
+The decision record keeps the rejected browser-only option as well. The second reading added two: the clock rule on the next slides, and a retention rule for abandoned carts.
 
 ---
 
