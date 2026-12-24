@@ -8,8 +8,9 @@ source:
 ---
 # Two years of evolution
 
-This is the brief the head of engineering gives the architecture forum two
-years after the rebuild of the checkout. Requirements marked *(handbook)* come
+This is the brief the head of engineering gives the architecture forum in
+November 2026, a little more than two years after the rebuilt checkout went
+live. Requirements marked *(handbook)* come
 from the source sections named in the provenance; figures marked *(assumed)*
 are illustrative and listed in `assumptions.yaml`.
 
@@ -63,6 +64,7 @@ the next two years, and what do we do in the next nine months?*
 | Debt under control | High-interest items older than a quarter | None *(handbook)* |
 | Rules enforced | Principles with a fitness function | All *(assumed)* |
 | No repeat of the incident | Consumers without the double-delivery fixture | None |
+| Returns safe to change | Share of the returns module covered by characterization tests, and share replaced | 60 percent and a third, the rules sellers need first *(handbook)* |
 | New business delivered | Gift orders and marketplace sellers without a rewrite | Yes *(handbook)* |
 
 ## 6. Scope
@@ -132,7 +134,9 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 2. **A template, not copies.** The reference architecture names eight building
    blocks with a conformance check each.
 3. **Evolution by evidence.** The roadmap starts with guardrails and invests
-   where the hotspot report and lead time point.
+   where the hotspot report and lead time point. New business does not wait for
+   the whole of returns: gift orders come out in the second quarter, and
+   sellers wait only for the three groups of rules they use.
 4. **Debt ranked by interest.** The technical debt register records the items
    the programme repays first, with principal and interest, and maps each to a
    work package of the roadmap.
@@ -141,8 +145,25 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 
 - Fifteen percent of each iteration goes to debt, not features.
 - Notification may lose one email in a crash; it never sends two.
-- Returns is replaced rule by rule, which takes longer than a rewrite would
-  claim.
+- Returns is replaced rule by rule. After nine months two thirds of the old
+  code is still there, behind tests.
+
+## What happened
+
+The handbook follows the programme to the end of its nine months.
+
+| Measure | December 2026 | September 2027 |
+| --- | --- | --- |
+| Lead time | Three days | About one day |
+| Debt register | Forty items, nine high-interest | Twenty-two items, none of high interest older than a quarter |
+| Returns | Legacy code | 60 percent of its behaviour covered by tests, a third replaced |
+| Retirements | Two overdue | Both complete |
+| New business | Planned | Gift orders and marketplace sellers delivered without a rewrite |
+
+Fitness functions caught six regressions at the change that caused them. New
+debt kept arriving at about two items a month, so the eighteen items fewer mean
+that about thirty-six were repaid *(the figures are the handbook's; the last one
+is calculated from them)*.
 
 ## Views
 
@@ -151,6 +172,7 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 | Investment by capability | Capability map | Roadmap, deck |
 | Component template | Component diagram | Reference architecture |
 | Runtime | Deployment in the cloud style | Reference architecture |
+| One message, delivered twice | Sequence diagram | Reference architecture |
 
 ## Tech stack of the design
 

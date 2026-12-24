@@ -10,7 +10,7 @@ authors:
   - "On-call engineer"
   - "Notification owner"
   - "Platform team lead"
-date: "2026-11-24"
+date: "2026-12-14"
 started: "2026-11-17T02:12:00+00:00"
 detected: "2026-11-17T08:20:00+00:00"
 mitigated: "2026-11-17T08:35:00+00:00"
@@ -20,7 +20,7 @@ data:
   timeline: "data/timeline.csv"
   actions: "data/actions.csv"
 document_control:
-  version: "1.1.0"
+  version: "1.2.0"
   status: "Final"
   owner: "Notification owner"
   reviewers:
@@ -35,6 +35,10 @@ document_control:
       date: "2026-11-24"
       author: "Notification owner"
       changes: "Contributing factors, detection gap, the trade-off in the fix, actions from the review with owners and dates"
+    - version: "1.2.0"
+      date: "2026-12-14"
+      author: "Platform team lead"
+      changes: "AI-03 and AI-04 done; the shared fixture found two more consumers without an inbox, added to AI-05"
 ---
 
 # Summary {#sec-summary}
@@ -47,7 +51,7 @@ After a broker maintenance window, about two thousand customers received two or 
 
 # Impact {#sec-impact}
 
-Customers received repeated confirmation emails for orders confirmed during and shortly after the rebalancing. Orders, payments, loyalty points and fulfilment were unaffected: every other consumer of `OrderConfirmed` was idempotent [@evo-handbook-a4].
+Customers received repeated confirmation emails for orders confirmed during and shortly after the rebalancing. Orders, payments, loyalty points and shipments were unaffected. Loyalty received repeated messages too and ignored them, because it keeps an inbox [@evo-handbook-a4].
 
 | Measure | Value |
 | :--- | :--- |
@@ -58,7 +62,7 @@ Customers received repeated confirmation emails for orders confirmed during and 
 | Time to detect | About six hours, from 02:12 to 08:20 |
 | Contact-centre contacts about the duplicates | About 90 [@evo-assumptions] |
 
-Affected customers received an apology the same day.
+The number of customers comes from the email provider's send log, not from the complaints. The team looked for orders with more than one confirmation sent between 02:10 and 08:35 [@evo-assumptions]. All of them received an apology the same day.
 
 # Contributing Factors {#sec-contributing_factors}
 
@@ -88,9 +92,31 @@ The on-call engineer stopped the Notification consumer at 08:35. Confirmations w
 
 The fix contains a trade-off the team recorded as a decision. An email cannot be unsent, so the record is written before the send and marked complete after it. A crash between the two can lose one email; it cannot send two. The team judged one lost confirmation, which the customer can see in the order history, preferable to duplicates [@evo-handbook-a4].
 
+| If the process stops | What the restart finds | What the customer gets |
+| :--- | :--- | :--- |
+| Before the record is written | No record; the message is delivered again | One email |
+| After the record, before the send | A record that is not marked complete; the message is ignored | No email; the confirmation is in the order history |
+| After the send, before the mark | A record that is not marked complete; the message is ignored | One email |
+| After the mark | A complete record; the message is ignored | One email |
+
+: What a crash does to one confirmation after the fix {#tbl-crash}
+
+The second and third rows look the same to Notification, which is why it does not try to send again. A daily report lists the records that were never marked complete, so the team can see how many confirmations may have been lost.
+
 # Detection {#sec-detection}
 
-The sending-volume warning fired at 02:30, eighteen minutes after the first duplicate, but it was a warning with no runbook and no owner, so nobody acted on it. The first complaint reached the contact centre at 07:45, and the on-call engineer linked it to the warning at 08:20 [@evo-handbook-a4]. The warning is now owned by Notification's team and pages with a runbook.
+The sending-volume warning fired at 02:30, eighteen minutes after the first duplicate, but it was a warning with no runbook and no owner, so nobody acted on it. The first complaint reached the contact centre at 07:45, and the on-call engineer linked it to the warning at 08:20 [@evo-handbook-a4]. The warning is now owned by the fulfilment team, which runs Notification, and pages with a runbook.
+
+| Interval | Duration | What would have shortened it |
+| :--- | :--- | :--- |
+| First duplicate to warning, 02:12 to 02:30 | 18 minutes | Nothing needed |
+| Warning to first complaint, 02:30 to 07:45 | 5 h 15 min | A page with an owner (AI-02) |
+| Complaint to detection, 07:45 to 08:20 | 35 minutes | A link from contact-centre categories to on-call |
+| Detection to containment, 08:20 to 08:35 | 15 minutes | Nothing needed; the traces showed the repeated identifier |
+
+: Where the time went {#tbl-intervals}
+
+With the page in place, the consumer could have been stopped before 03:00. Most of the duplicates were sent in the first twenty minutes, so faster detection would have saved the team a bad morning but not most of the customers. Only an idempotent consumer does that, which is why AI-01 and AI-03 matter more than AI-02.
 
 # Action Items {#sec-action_items}
 
@@ -124,6 +150,8 @@ The review was blameless: the defect was not in the broker but in an assumption 
 # Supporting Information {#sec-supporting_information}
 
 The lesson the handbook draws from this incident: conventions that are not checked by a machine are eventually broken [@evo-handbook-6-3]. Action AI-03 turns the convention into a fitness function, a shared test fixture that delivers each message twice and asserts a single effect, run in every consumer's build [@evo-handbook-3-7]. Action AI-04 adds "every consumer is idempotent" to the design review checklist and to the service template, so a new consumer starts with an inbox.
+
+The fixture was in every consumer's build by 5 December. It failed in two of them, the reporting-store loader and the analytics export, which had also been written before the convention. A repeated message there counts an order twice in a report; it does not reach a customer. The reports for 17 November were calculated again. Both have a waiver until the audit in AI-05 closes on 31 January [@evo-assumptions].
 
 What the team chose not to do: moving the broker to exactly-once delivery would not remove duplicates at the email provider, which is outside any transaction, and would tie the design to one broker's features. The inbox works with any broker.
 

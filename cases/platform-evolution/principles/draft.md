@@ -19,13 +19,13 @@ document_control:
     - "Head of engineering"
   history:
     - version: "1.0.0"
-      date: "2026-11-27"
+      date: "2026-11-13"
       author: "Architecture forum"
-      changes: "Six principles drawn from two years of decision records and incidents"
+      changes: "Five principles drawn from two years of decision records and incidents"
     - version: "1.1.0"
       date: "2026-12-14"
       author: "Architecture forum"
-      changes: "Review question, evidence and fitness function per principle; tensions; waivers; the idempotency principle added after INC-2026-231"
+      changes: "Review question, evidence and fitness function per principle; tensions; waivers; the idempotency principle added as P-02 after INC-2026-231, and the later ones renumbered"
 ---
 
 # Purpose and Scope {#sec-purpose}
@@ -46,7 +46,7 @@ The principles below are generated from the data file and grouped by TOGAF domai
 
 ## How a review tests each principle {#sec-review_tests}
 
-A principle a review cannot test is a slogan. For each one, the question the reviewer asks, the evidence that answers it, and an example of a change that fails it:
+@tbl-questions gives, for each principle, the question the reviewer asks, the evidence that answers it, and an example of a change that fails it.
 
 | Principle | Review question | Evidence | A change that fails |
 | :--- | :--- | :--- | :--- |
@@ -56,6 +56,8 @@ A principle a review cannot test is a slogan. For each one, the question the rev
 | P-04 | Would a second provider need a change in the core? | The port's contract fixtures against each adapter | Provider error codes inspected in an Ordering use case |
 | P-05 | Can every current consumer read this change? | Contract diff and schema compatibility check | A field renamed in `OrderConfirmed` without a new version |
 | P-06 | Where is the record, and what would reopen it? | The decision record next to the code | A boundary moved after a hallway agreement |
+
+: Review questions {#tbl-questions}
 
 The failing examples are real cases from this codebase: the first is the saved-carts proposal before its review, the second the incident of November 2026.
 
@@ -75,7 +77,7 @@ The fitness functions for dependencies, latency budgets, synchronous calls and e
 ## How the principles pull against each other {#sec-tensions}
 
 - **P-01 against speed.** Reading another module's table is always faster to build than asking its interface. The answer is the interface, or an event and a local read model, never the table.
-- **P-05 against cleanup.** Compatible change keeps old fields alive; the sunset with consumers is how they leave, as order events version 1 did.
+- **P-05 against cleanup.** Compatible change keeps old fields alive; the sunset with consumers is how they leave, as order events version 1 will by the end of July 2027.
 - **P-06 against flow.** Recording every decision would slow teams down; the threshold is "costly to reverse" or "crosses a team boundary", not every choice.
 
 # Standards and Guidelines {#sec-standards}
@@ -101,8 +103,9 @@ A waiver of P-02 is not granted for a consumer whose effect reaches a customer o
 
 | Waiver | Principle | Component | Reason | Expires | Owner |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| W-01 | P-01 | Returns module | Legacy code reads the `ordering` schema; replaced rule by rule under the roadmap | 2027-09-15 | Fulfilment team lead |
-| W-02 | P-05 | Order events version 1 | Kept beside version 2 until its last consumer moves | 2027-09-15 | Ordering team lead |
+| W-01 | P-01 | Returns module | Legacy code reads the `ordering` schema; the reads move to Ordering's interface with work package WP-08 | 2027-07-31 | Fulfilment team lead |
+| W-02 | P-05 | Order events version 1 | Its notice period has ended, but two consumers still read it | 2027-07-31 | Ordering team lead |
+| W-03 | P-02 | Reporting-store loader and analytics export | No inbox yet; a repeat distorts a report and reaches neither a customer nor money | 2027-01-31 | Platform team lead |
 
 The waivers are illustrative [@evo-assumptions]. The forum reports open waivers to the head of engineering each quarter.
 
