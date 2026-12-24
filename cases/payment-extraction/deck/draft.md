@@ -108,12 +108,12 @@ Kicker: Target
 type: deployment
 id: fig-deck-target
 title: "Order service core and Payments service target"
-alt: "In the target the Order service core runs in the ordering namespace without the Payment module, and the Payments service runs in its own payment namespace. The core sends payment commands through the broker to the Payments service, which writes its own payment database and calls the provider through the ambassador."
+alt: "In the target the Order service core runs in the ordering namespace without the Payment module, and the Payments service runs in its own payment namespace. The core sends payment commands through the broker to the Payments service, which writes its own payment database and calls the provider through an ambassador beside it."
 orientation: landscape
 spacing: compact
 relation_labels: technology
 model: ../model/estate.yaml
-view: {as_of: target, exclude: [cdc], at: {core: [0, 0], broker: [0, 1], payment-svc: [0, 2], ambassador: [0, 3], provider: [0, 4], core-db: [1, 0], payment-db: [1, 2]}}
+view: {as_of: target, exclude: [cdc], at: {core: [0, 0], broker: [0, 1], payment-svc: [0, 2], payment-ambassador: [0, 3], provider: [0, 4], core-db: [1, 0], payment-db: [1, 2]}}
 ```
 
 Note:
@@ -136,6 +136,7 @@ Kicker: Evidence
 ## At the schema move
 - Pause and drain, not a live switch
 - Counts, sequences and hashes per stream
+- Copy back to the old schema running before payments resume
 
 Source: [@pay-handbook-a5]
 
@@ -193,7 +194,7 @@ Kicker: Decision
 Source: [@payment-assumptions]
 
 Note:
-Deleting the code from the core can wait until after the spring campaign without harm, because the earlier steps already meet the audit.
+Deleting the code from the core can wait until after the spring campaign. When the schema move is accepted, the core's payment database user is locked and its provider certificate revoked, so the audit's controls hold from then on.
 
 ---
 

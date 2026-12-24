@@ -82,7 +82,7 @@ and without a step we cannot undo until we are sure?*
 **In scope**
 
 - Payment's code, schema, ledger streams and finance projections.
-- The provider credentials and the egress route through the ambassador.
+- The provider credentials and the ambassador that carries the provider calls.
 - The removal of Payment from the core's repository, pipeline and database.
 
 **Out of scope**
@@ -156,7 +156,9 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
    condition as its own trigger.
 2. **Run, switch, move, delete.** The migration plan runs the service on the
    existing schema, switches consumers by configuration, moves the schema with
-   change data capture, and deletes the old code last.
+   change data capture, and deletes the old code last. The copy back to the old
+   schema runs before the first payment reaches the new database, so a reversal
+   loses none.
 3. **An append-only ledger moved safely.** The data architecture validates the
    move per stream, by count, sequence and hash, and keeps personal data out of
    the events.

@@ -70,7 +70,9 @@ The ledger is the record finance needs: the history of authorizations, captures 
 
 ## Volumes {#sec-volumes}
 
-Two figures size the data, and they answer different questions. The rate at the design peak, up to 600 ledger events per second for 500 order submissions [@pay-handbook-10-8], sizes the write path. The yearly total, about thirty million orders [@pay-handbook-10-8], sizes the storage. Multiplying the peak, or even an ordinary busy hour, by the seconds of a year would overstate the storage many times over.
+Two figures size the data, and they answer different questions. The rate at the design peak, up to 600 ledger events per second for 500 order submissions [@pay-handbook-10-8], sizes the write path. The yearly total, about thirty million orders [@pay-handbook-10-8], sizes the storage. Multiplying the peak, or even the 100 orders per second of an ordinary day's busiest minute, by the seconds of a year would overstate the storage many times over: an ordinary day has 82,000 orders [@payment-assumptions].
+
+At the peak there is little more than one event for each order, although an order has three in its life. Events follow provider calls. Authorizations come first, and the provider accepts at most 600 calls per second; the captures follow over the next hours, when parcels are dispatched.
 
 | Store | Holds | Calculation | Approximate size |
 | :--- | :--- | :--- | :--- |

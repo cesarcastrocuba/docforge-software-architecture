@@ -74,7 +74,7 @@ Status: accepted. Applying the controls to the whole core is kept in this record
 | Contract tests for the payment port, against both adapters during the transition | Pass on every build of the core and of the Payments service |
 | Shadow comparison for a week before the switch | The new service builds the same provider requests and ledger events as the module [@pay-handbook-a5] |
 | Daily reconciliation with the provider | No difference between the ledger and the provider's settlement file |
-| Authorization latency after the switch | p99 under 1.5 seconds at the ordinary-day load and in the next load test at 500 orders per second |
+| Authorization latency after the switch | p99 under 1.5 seconds in the busiest minute of an ordinary day and in the next load test at 500 orders per second |
 | Audit controls | Security engineering confirms separate access group, approval step and audit trail before Payment's code leaves the core |
 
 Review trigger: merge the Payments service back into the core as a module if the audit requirement is withdrawn and the release cadences of Payment and Ordering stay within one week of each other for two quarters. Split further only for a new measured disintegrator, not for team size alone [@pay-handbook-11-3].

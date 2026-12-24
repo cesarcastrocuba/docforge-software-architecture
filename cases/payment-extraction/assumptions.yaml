@@ -24,7 +24,7 @@ assumptions:
     why: "The handbook says the cadences differ; two quarters is the measure ADR-0001's trigger uses."
     status: proposed
   - id: step-windows
-    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run before acceptance, with the reverse copy kept until step 4; seven days without reads before code removal"
+    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run before acceptance; the reverse copy started before consumers resume and kept until step 4; a reversal of the schema move in five steps within 30 minutes; the core's payment user locked and its certificate revoked when step 3 is accepted; seven days without reads before code removal"
     used_in: [migration-plan, risk-register, deck]
     why: "The handbook gives the steps and a week of shadow comparison, not the length of each window."
     status: proposed
@@ -39,8 +39,8 @@ assumptions:
     why: "The handbook gives about thirty million orders a year (10.8) and 600 ledger events per second at peak; events per order, attempts per order and row sizes are assumed."
     status: proposed
   - id: pause-backlog
-    value: "fewer than ten orders per second at 06:00 on a Tuesday in February; the backlog drained at 400 commands per second"
-    used_in: [migration-plan]
+    value: "under one order per second around 06:00 on an ordinary Tuesday (daily profile of the Order service case: 82,000 orders, 100 per second in the busiest minute); ten per second as the plan's allowance; the backlog drained at 400 commands per second"
+    used_in: [migration-plan, adr, data-architecture]
     why: "The handbook gives the peak and the ordinary day, not the early morning; the figures show that a 25-minute pause is harmless and that the drain stays below the provider's limit."
     status: proposed
   - id: ledger-without-customer

@@ -94,12 +94,12 @@ Each treatment names its actions with dates, the trigger that says the risk is m
 
 | Item | Actions and dates | Trigger | Residual |
 | :--- | :--- | :--- | :--- |
-| R-01 | Pause and drain instead of a live switch; compare event counts, last sequence numbers and stream hashes before resuming; keep a reverse copy from the switch until step 4; rehearse by 2026-02-06 | Any stream differs at T 0:10 of the step 3 window | 1 × 5 = 5 |
+| R-01 | Pause and drain instead of a live switch; compare event counts, last sequence numbers and stream hashes before resuming; start the reverse copy before consumers resume and keep it until step 4; rehearse the move and its reversal by 2026-02-06 | Any stream differs at T 0:10 of the step 3 window, or the test row does not arrive in the old schema at T 0:22 | 1 × 5 = 5 |
 | R-02 | Keep the ambassador's timeouts and breaker; load test the Payments service at 500 orders per second in pre-production by 2026-01-16; watch authorization p99 from step 2 | Authorization p99 above 1 second in the load test, or above 1.2 seconds in production | 2 × 3 = 6 |
 | R-03 | Switch consumers with one configuration change that disables the core's consumers before enabling the service's; rely on the inbox and the unique `payment_attempt_id` at the provider; rehearse the switch and its reversal by 2026-01-16 | Two consumers active on one queue in the rehearsal, or two ledger events for one command | 1 × 5 = 5 |
 | R-04 | Retained: the daily reconciliation with the provider from step 2 catches what the shadow cannot see | A reconciliation difference in the first week after the switch | 2 × 3 = 6 |
 | R-05 | Security engineering lists the evidence for each control by 2025-12-19 and checks it at each decision date | Evidence for a control missing at a decision date | 1 × 4 = 4 |
-| R-06 | Decision date per step; step 4 may wait until after the campaign, since steps 1 to 3 already meet the audit | A decision date passes undecided | 2 × 2 = 4 |
+| R-06 | Decision date per step; step 4 may wait until after the campaign, since the core loses its payment database user and provider certificate when step 3 is accepted | A decision date passes undecided | 2 × 2 = 4 |
 | R-07 | Runbooks written and followed once by someone other than their author before step 2; the core's rotation backs up the Payment team for the first month | More than two out-of-hours pages a week in the first month | 2 × 2 = 4 |
 | R-08 | Read the database audit log for the payment schema for seven days before step 4; name an owner for any reader found | A read of the old schema after step 3 | 1 × 3 = 3 |
 | R-09 | Retained: step 4 starts only after seven days without reads of the old schema; fix forward with the contract tests | A defect traced to the extraction after step 4 | 2 × 3 = 6 |
