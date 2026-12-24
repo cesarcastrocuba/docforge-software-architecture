@@ -1,0 +1,3 @@
+# False positives: the gift-card code of the fictional Order API example, replaced since.
+ad8de2bbf0bf4b0892291371669d290ac0108ac5:cases/order-api/order-api-spec/contracts/order-api.yaml:generic-api-key:51
+ad8de2bbf0bf4b0892291371669d290ac0108ac5:cases/order-api/order-api-spec/draft.md:generic-api-key:115
