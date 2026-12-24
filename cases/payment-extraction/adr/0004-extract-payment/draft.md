@@ -3,7 +3,7 @@ title: "Extract Payment from the core into a separate Payments service"
 doc_type: "adr"
 adr_id: 4
 status: "accepted"
-date: "2026-12-04"
+date: "2025-12-04"
 decision_makers:
   - "Payment team's software architect"
   - "Head of engineering"
@@ -25,11 +25,11 @@ language: "en"
 
 # Context and Problem Statement {#sec-context}
 
-The core of the Order service has run as a modular monolith for eighteen months: Cart and Pricing, Ordering, Payment and Customer in one deployment, as decided in ADR-0001 [@pay-handbook-6-6]. A new regulatory audit now requires that the component handling payment data run with its own access controls, its own deployment approvals and its own audit trail [@pay-handbook-a5]. Today every developer with access to the core's pipeline and database can change Payment, and every release of the core is a release of Payment.
+The core of the Order service has run as a modular monolith for almost eighteen months: Cart and Pricing, Ordering, Payment and Customer in one deployment, as decided in ADR-0001 [@pay-handbook-6-6]. A new regulatory audit now requires that the component handling payment data run with its own access controls, its own deployment approvals and its own audit trail [@pay-handbook-a5]. Today every developer with access to the core's pipeline and database can change Payment, and every release of the core is a release of Payment.
 
-Payment also releases on its own rhythm. Its changes follow the provider's calendar and the audit's change approvals; Ordering and Pricing change several times a week for campaigns. The gap has held for two quarters [@payment-assumptions].
+Payment also releases on its own rhythm. Its changes follow the provider's calendar and the audit's change approvals; Ordering and Pricing change several times a week for campaigns. The gap has held for two quarters [@payment-assumptions]. The first-year review in July 2025 opened this record for that reason and left it as proposed, because a different rhythm alone was judged not worth a second service. The audit's report in November made the decision due. The record therefore has a lower number than two that were accepted before it.
 
-ADR-0001 named four triggers that would reopen its decision. Two are now met for one module: Payment's release cadence differs from the rest of the core for two consecutive quarters (trigger 2), and a regulatory requirement imposes separate access controls and audit on it (trigger 3). The other two are not: no new team has formed for this purpose, and core load is far below 1,500 orders per second [@pay-handbook-11-3].
+ADR-0001 named four triggers that would reopen its decision. Two are now met for one module: Payment's release cadence differs from the rest of the core for two consecutive quarters (trigger 2), and a regulatory requirement imposes separate access controls and audit on it (trigger 3). The other two are not decisive. A payment team is being formed, but as a result of this decision, so trigger 1 is no reason for it. The annual sale of January 2026 is planned at 1,500 orders per second, which reaches the limit of trigger 4 without passing it; the technology evaluation and the readiness review of the sale deal with that load. The handbook asks for measured reasons to distribute, and the audit and the cadence are such reasons [@pay-handbook-11-3].
 
 How should the core meet the audit's requirement for separate controls on payment data, without slowing the teams that do not handle it?
 
@@ -42,7 +42,7 @@ In order of weight:
 1. The audit's three controls apply to the payment component and its data: separate access, separate deployment approval, separate audit trail.
 2. Developers of Ordering, Pricing and Customer are not placed under the payment controls, so their release rhythm does not change.
 3. No change to the payment flow, the saga or the provider's contract; the gift-card ledger and the reconciliation process are kept [@pay-handbook-a5].
-4. Every step can be reversed until the last, and the move fits between the holiday returns period and the spring campaign.
+4. Every step can be reversed until the last, and the move fits between the annual sale of 8 January and the spring campaign.
 5. The added operating cost is known and owned before the decision is taken.
 
 # Considered Options {#sec-considered_options}
@@ -84,7 +84,7 @@ Review trigger: merge the Payments service back into the core as a module if the
 ## Extract Payment into a separate service with its own database
 
 - Good, because the controls cover exactly the component and data the audit names.
-- Good, because the earlier modular design makes it a six-week change, not a project [@pay-handbook-a5].
+- Good, because the earlier modular design makes it a change of about six weeks [@pay-handbook-a5].
 - Good, because each step until the last is reversible by configuration.
 - Bad, because it adds a pipeline, a database, a network hop and an on-call rotation.
 

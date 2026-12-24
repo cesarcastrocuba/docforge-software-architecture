@@ -1,5 +1,5 @@
 entity,domain,owner,steward,classification,system_of_record,retention,quality_dimensions
-Payment attempt,Payment,Payment product owner,Payment team,confidential,Payment database (attempts tables),Period required by tax law; customer reference pseudonymized after 24 months,"Uniqueness; Completeness; Consistency"
+Payment attempt,Payment,Payment product owner,Payment team,confidential,Payment database (attempts tables),Period required by tax law; customer reference deleted after 24 months,"Uniqueness; Completeness; Consistency"
 Ledger event,Payment,Payment product owner,Payment team,restricted,Payment database (ledger streams),Period required by tax law; never updated or deleted before then,"Completeness; Accuracy; Consistency"
 Provider token reference,Payment,Payment product owner,Payment team,restricted,Payment database (attempts tables),Until the attempt is final plus 90 days,"Validity"
 Gift-card balance,Payment,Payment product owner,Payment team,confidential,Payment database (ledger streams),Life of the card plus the period required by tax law,"Accuracy; Consistency"

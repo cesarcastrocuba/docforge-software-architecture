@@ -4,7 +4,7 @@ doc_type: data-architecture
 subtitle: "Attempts, the event-sourced ledger and finance projections after Payment leaves the core"
 organisation: "Harbourline Outfitters, Payment team"
 language: en
-date: "2026-12-14"
+date: "2025-12-15"
 data:
   entities: "data/entities.csv"
 document_control:
@@ -20,13 +20,13 @@ document_control:
     - "Head of engineering"
   history:
     - version: "1.0.0"
-      date: "2026-12-07"
+      date: "2025-12-08"
       author: "Payment team's software architect"
       changes: "Entities, ownership and flows of the payment database after the extraction"
     - version: "1.1.0"
-      date: "2026-12-14"
+      date: "2025-12-15"
       author: "Payment team's software architect"
-      changes: "Recovery objectives, quality thresholds with owners, personal data in an append-only ledger, access by role, retention per store, the schema move's validation"
+      changes: "Recovery objectives, quality thresholds with owners, access by role, retention per store, the schema move's validation; after the data protection officer's review, the customer reference stays out of the ledger events"
 ---
 
 # Scope {#sec-scope}
@@ -55,9 +55,9 @@ id: fig-payment-er
 title: "Payment schema, logical model"
 entities:
   - {id: order_ref, name: order_reference, attributes: ["PK order_id", "market", "currency"]}
-  - {id: attempt, name: payment_attempt, attributes: ["PK payment_attempt_id", "FK order_id", "FK token_ref_id", "amount_minor", "state"]}
+  - {id: attempt, name: payment_attempt, attributes: ["PK payment_attempt_id", "FK order_id", "FK token_ref_id", "customer_ref [0..1]", "amount_minor", "state"]}
   - {id: token, name: provider_token_reference, attributes: ["PK token_ref_id", "provider", "expires_at"]}
-  - {id: ledger, name: ledger_event, attributes: ["PK stream_id", "PK sequence", "FK payment_attempt_id", "event_type", "occurred_at"]}
+  - {id: ledger, name: ledger_event, attributes: ["PK stream_id", "PK sequence", "FK payment_attempt_id", "event_type", "amount_minor", "occurred_at"]}
   - {id: settlement, name: settlement_record, attributes: ["PK file_id", "PK line_no", "FK payment_attempt_id", "settled_amount_minor"]}
 relations:
   - {from: order_ref, to: attempt, from_cardinality: one, to_cardinality: one-or-many, label: is paid by, identifying: false}
@@ -70,14 +70,18 @@ The ledger is the record finance needs: the history of authorizations, captures 
 
 ## Volumes {#sec-volumes}
 
-The ledger receives up to 600 events per second at the design peak of 500 order submissions per second [@pay-handbook-10-8]. The sizes below are illustrative and derived from an ordinary day of about 100 submissions per second [@payment-assumptions].
+Two figures size the data, and they answer different questions. The rate at the design peak, up to 600 ledger events per second for 500 order submissions [@pay-handbook-10-8], sizes the write path. The yearly total, about thirty million orders [@pay-handbook-10-8], sizes the storage. Multiplying the peak, or even an ordinary busy hour, by the seconds of a year would overstate the storage many times over.
 
-| Store | Holds | Approximate size | Grows with |
+| Store | Holds | Calculation | Approximate size |
 | :--- | :--- | :--- | :--- |
-| Ledger streams | Every event since go-live of the core | About 2 TB a year, at about 120 events per second on an ordinary day and 500 bytes per event | Orders and refunds, linearly |
-| Attempts tables | One row per attempt, with its current state | About 60 GB a year | Orders |
-| Finance projections | Daily and monthly totals by method, currency and market | Under 50 GB | Markets and methods |
-| Settlement records | 13 months of provider file lines | About 150 GB | Orders |
+| Ledger streams | Every event since go-live of the core | 30 million orders × 3 events × 500 bytes | 45 GB a year; about 70 GB at the time of the move |
+| Attempts tables | One row per attempt, with its current state | 30 million × 1.1 attempts × 400 bytes | 13 GB a year; about 20 GB at the time of the move |
+| Settlement records | 13 months of provider file lines | 33 million lines a year × 13/12 × 300 bytes | About 11 GB, steady |
+| Finance projections | Daily and monthly totals by method, currency and market | A few thousand rows a day | Under 1 GB a year |
+
+: Storage of the payment database, with assumed row sizes [@payment-assumptions] {#tbl-volumes}
+
+At little more than 100 GB in all, the first copy of the move takes hours, and a full restore fits in the one-hour recovery time.
 
 <!-- data-catalog -->
 
@@ -121,19 +125,19 @@ Lineage runs from the `payment_attempt_id`. Every ledger event carries it with i
 
 # Master and Reference Data {#sec-master_and_reference_data}
 
-Payment masters no customer or order data. It holds the order reference and a customer reference as identifiers, and asks Ordering or Customer through their interfaces when it needs more. Reference data it owns: the list of payment methods per market and the provider's response codes with their meaning, versioned in the service's repository.
+Payment masters no customer or order data. It holds the order reference and, for 24 months, a customer reference as identifiers, and asks Ordering or Customer through their interfaces when it needs more. Reference data it owns: the list of payment methods per market and the provider's response codes with their meaning, versioned in the service's repository.
 
 # Data Quality {#sec-data_quality}
 
 - **Uniqueness:** at most one authorization per `payment_attempt_id`, enforced by a unique key and by the command handler's inbox [@pay-handbook-6-6].
-- **Completeness:** every attempt that leaves `PAYMENT_PENDING` has a final ledger event; the status query every five minutes resolves the ones that do not [@swa-handbook-a7].
+- **Completeness:** every attempt ends with a final ledger event; the status query every five minutes resolves attempts whose outcome is unknown [@swa-handbook-a7].
 - **Accuracy:** the ledger agrees with the provider's settlement file every night.
 - **Consistency:** each stream's events are in sequence, without gaps, and projections lag the ledger by a bounded time.
 
 | Dimension | Measure | Threshold | Owner |
 | :--- | :--- | :--- | :--- |
 | Uniqueness | Attempts with more than one authorization at the provider | Zero | Payment team |
-| Completeness | Attempts in `PAYMENT_PENDING` for more than one hour | Zero at the end of each day; any one alerts | Payment team |
+| Completeness | Attempts with an unknown outcome for more than one hour | Zero at the end of each day; more than one hundred raise an alert at once | Payment team |
 | Accuracy | Ledger events without a matching settlement line, and the reverse, after the nightly run | Zero unexplained differences; each one closed by finance within two working days | Finance systems lead |
 | Consistency | Gaps or out-of-order sequence numbers in any stream | Zero | Payment team |
 | Timeliness | Projection lag behind the ledger | Under 1 minute for 99% of events | Payment team |
@@ -142,13 +146,26 @@ The thresholds are illustrative [@payment-assumptions].
 
 # Metadata {#sec-metadata}
 
-Each event type has a schema in the service's repository, with a version and a compatibility rule: a new field is optional, and an incompatible change is a new event type. The catalog above records each entity's owner, steward, classification, system of record and retention. The data contract for the three payment commands is the one the core already used, unchanged by the extraction.
+Each event type has a schema in the service's repository, with a version and a compatibility rule: a new field is optional, and an incompatible change is a new event type. The catalog above records each entity's owner, steward, classification, system of record and retention. The data contract for the payment commands is the one the core already used, unchanged by the extraction.
 
 # Security and Classification {#sec-security_and_classification}
 
 The audit's controls apply to the whole payment database. Only the Payments service's database user can write it; the access group for people is separate from the core's and every grant is logged [@pay-handbook-a5]. The ledger and the token references are restricted: no person reads them in production except through a recorded break-glass procedure. Card numbers never enter the service; the provider returns a token reference, as the threat model for saved payment methods requires.
 
-The ledger is append-only, and personal data in an append-only store is hard to erase. The design keeps personal data out of the events: an event carries the order reference, a customer reference and amounts, never a name, address or card detail. After 24 months the customer reference in the attempts tables is replaced by a pseudonym, following the core's rule for closed orders [@pay-handbook-10-8]; the ledger events then point to a pseudonym that nothing resolves. The data protection officer reviews this approach before step 3 of the migration [@payment-assumptions].
+The ledger is append-only, and each event is part of a hash chain, so personal data written into it could not be erased without breaking the proof that nothing was changed. The design therefore keeps the link to a person out of the events. An event carries the `payment_attempt_id`, the type, the amount and the time. The customer reference is stored once, on the attempt row, where it can be deleted.
+
+Version 1.0.0 of this document proposed something else: finance had asked for totals per customer, and a customer reference was to be added to each event. Pseudonymizing the attempts tables after 24 months would not have reached those events, which would have named the customer for as long as tax law keeps them. The data protection officer pointed this out in the review, and the field was dropped before any event carried it [@payment-assumptions].
+
+| Moment | What happens to the link between a payment and a person |
+| :--- | :--- |
+| While the order is open and for 24 months after | The attempt row holds the customer reference; support can find a customer's payments |
+| 24 months after the order closes | A monthly job deletes the customer reference from the attempt row. Ordering pseudonymizes the order at the same age [@pay-handbook-10-8], so following the order reference no longer leads to a person either |
+| A customer asks for erasure before that | Token references are deleted at once, here and at the provider. The attempt and its events are kept while tax law requires the record; the data protection officer answers with that reason |
+| End of the legal period | Attempts and ledger streams are deleted together |
+
+: How a payment is separated from the person who made it {#tbl-erasure}
+
+Until the reference is deleted, all of this is personal data and the access rules below apply to it.
 
 | Role | Attempts | Ledger streams | Finance projections | Settlement records |
 | :--- | :--- | :--- | :--- | :--- |
@@ -160,12 +177,12 @@ The ledger is append-only, and personal data in an append-only store is hard to 
 
 # Retention and Lifecycle {#sec-retention_and_lifecycle}
 
-Ledger events and attempts are kept for the period required by tax law and are never changed before then. The broker keeps commands and events for 30 days, so a rebuild that needs older history starts from the ledger, not from the broker [@pay-handbook-10-8].
+Ledger events and attempts are kept for the period required by tax law and are never changed before then. The broker keeps events for 30 days, so a rebuild that needs older history starts from the ledger, not from the broker [@pay-handbook-10-8].
 
 | Store | How data leaves it | Checked by |
 | :--- | :--- | :--- |
 | Ledger streams | Streams older than the legal period are archived to finance's records store and deleted | Yearly retention review with finance |
-| Attempts tables | Customer reference pseudonymized after 24 months; rows deleted with their streams | Monthly job report |
+| Attempts tables | Customer reference deleted after 24 months; rows deleted with their streams | Monthly job report |
 | Token references | Deleted 90 days after the attempt is final | Daily job report |
 | Finance projections | Rebuilt from the ledger; old periods dropped when finance closes the year | Finance year-end checklist |
 | Settlement records | Deleted after 13 months; finance keeps the original files | Monthly job report |
@@ -176,7 +193,7 @@ The payment database keeps the objectives the core's database had: a recovery po
 
 # Integration and Interoperability {#sec-integration_and_interoperability}
 
-Payment's interface does not change with the extraction: `authorize`, `capture` and `refund` arrive as commands through the broker, and Payment publishes `PaymentAuthorized` and `PaymentFailed` [@pay-handbook-6-6]. Contract tests for the port run against both adapters during the transition, so the core cannot tell which deployment answered [@pay-handbook-a5].
+Payment's interface does not change with the extraction: the commands `AuthorizePayment`, `CapturePayment`, `VoidAuthorization` and `RefundPayment` arrive through the broker, and Payment publishes `PaymentAuthorized` and `PaymentFailed` [@pay-handbook-6-6]. Contract tests for the port run against both adapters during the transition, so the core cannot tell which deployment answered [@pay-handbook-a5].
 
 The schema move in step 3 of the migration copies the attempts tables and the ledger by change data capture. The validation is specific to an event-sourced store: per stream, the event count, the last sequence number and a hash over the events are compared before the service writes to the new database. A row count alone would not detect a reordered stream.
 

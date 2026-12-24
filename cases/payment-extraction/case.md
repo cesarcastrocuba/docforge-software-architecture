@@ -9,8 +9,8 @@ source:
 # Extracting Payment from the core
 
 This is the brief the head of engineering hands to the Payment team's software
-architect eighteen months after the modular core of the Order service went
-live. Requirements marked *(handbook)* come from the source sections named in
+architect in December 2025, close to eighteen months after the modular core of
+the Order service went live in July 2024. Requirements marked *(handbook)* come from the source sections named in
 the provenance; figures marked *(assumed)* are illustrative and listed in
 `assumptions.yaml`.
 
@@ -36,12 +36,13 @@ commands on the broker; no query joins across its boundary *(handbook)*.
 - **A regulatory audit.** The audit requires that the component handling
   payment data run with its own access controls, its own deployment approvals
   and its own audit trail *(handbook)*. The finding must be closed before the
-  audit's follow-up at the end of March 2027 *(assumed)*.
+  audit's follow-up at the end of March 2026 *(assumed)*.
 - **A different rhythm.** Payment's changes follow the provider's calendar and
   the audit's approvals; Ordering and Pricing ship several times a week for
   campaigns. The gap has held for two quarters *(assumed)*.
-- **The campaign calendar.** The spring campaign starts in March; no change to
-  payment may run during it *(assumed)*.
+- **The campaign calendar.** The annual sale is on 8 January, and a smaller
+  spring campaign starts in March. No change to payment may run during either
+  *(assumed)*.
 
 ## 3. Current state
 
@@ -125,7 +126,8 @@ and without a step we cannot undo until we are sure?*
 
 - No change to Payment's public interface or the command contracts.
 - The broker delivers at least once; consumers keep an inbox *(handbook)*.
-- No step during a campaign or in the last week of a month *(assumed)*.
+- No change in production during a campaign or in the last seven days of a
+  month, when finance closes its books *(assumed)*.
 - Technology neutrality: the handbook names no products *(handbook)*.
 
 ## 10. Assumptions and open questions
@@ -167,6 +169,25 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 - One more pipeline, database, network hop and on-call rotation *(handbook)*.
 - No rollback by configuration after Payment's code leaves the core.
 - Payment keeps sharing the core's broker cluster.
+- Finance cannot total payments by customer from the ledger, because its events
+  name no customer. The data protection officer asked for that before the move.
+
+## What happened
+
+| Date | Event |
+| --- | --- |
+| 12 to 19 January 2026 | The Payments service runs in shadow for a week. It builds the same authorizations as the module |
+| 20 January | The consumers are switched by configuration |
+| 10 February | The schema moves to its own database with a pause of the consumers and a short dual-run |
+| 20 February | Payment's code is out of the core; the old schema is archived |
+| End of March | The audit's follow-up closes the finding |
+
+The extraction took six weeks and caused no incident a customer could see.
+Reconciliation with the provider showed no difference at any step. The costs
+that the decision record had named arrived too: one more pipeline, a network hop
+with its own timeouts, and on-call duty for a second service *(handbook; the
+dates and the audit's closure are assumed)*. The condition for merging Payment
+back into the core stays in the record.
 
 ## Views
 

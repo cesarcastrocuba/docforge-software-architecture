@@ -5,7 +5,7 @@ author: "Payment team"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-14"
+date: "2025-12-15"
 topic: "Extracting Payment from the Order service core"
 variants: [full, condensed]
 ---
@@ -36,12 +36,12 @@ Kicker: Why now
 
 ## Not the reason
 - Team size alone
-- Load, far below three times the peak
+- Load: the sale review deals with it
 
 Source: [@pay-handbook-a5]
 
 Note:
-The record that chose the modular monolith named the triggers that would reopen it. A different release cadence over two quarters and a regulatory requirement for separate controls are both met for Payment [@pay-handbook-a5]. These are the measured disintegrators the handbook asks for; team size alone would not justify a network boundary.
+The record that chose the modular monolith named the triggers that would reopen it. A different release cadence over two quarters and a regulatory requirement for separate controls are both met for Payment [@pay-handbook-a5]. These are measured reasons, as the handbook asks; team size alone would not justify a network boundary. The annual sale is planned right at the limit of the load trigger, and its own review deals with it.
 
 ---
 
@@ -84,18 +84,18 @@ Kicker: Steps
 type: units
 id: fig-steps
 title: "Payment workloads per place after each step"
-alt: "Before step 1 four payment workloads run in the core. After step 1 the service runs beside the module, two in the core and two in the payment namespace. After step 2 the consumers have moved too. After step 3 the schema and projections have moved, so five run outside the core. After step 4 the module's code is retired."
+alt: "Before step 1 five payment workloads are in the core: credentials, consumers, schema, projections and the module's code. After step 1 the new service and the credentials are in the payment namespace and four workloads remain in the core. After step 2 the consumers have moved, so each side has three. After step 3 the schema and the projections have moved: five are in the payment namespace and only the module's code is left in the core. After step 4 that code is retired."
 unit: "one workload"
 note: "from the migration plan's inventory"
 steps: ["Today", "Step 1", "Step 2", "Step 3", "Step 4"]
 series:
-  - {label: "In the core", counts: [5, 3, 2, 1, 0]}
+  - {label: "In the core", counts: [5, 4, 3, 1, 0]}
   - {label: "Payment namespace", counts: [0, 2, 3, 5, 5]}
   - {label: "Retired", counts: [0, 0, 0, 0, 1]}
 ```
 
 Note:
-The steps follow the handbook's incremental pattern. First, deploy the Payments service on the existing schema and run a shadow comparison for a week [@pay-handbook-a5]. Next, move the command consumers, a configuration change because the orchestrator already sends commands through the broker [@pay-handbook-a5]. Then move the schema with change data capture during a short dual-run [@pay-handbook-a5]. Last, delete Payment's code from the core [@pay-handbook-a5].
+The steps follow the handbook's incremental pattern. First, deploy the Payments service on the existing schema and run a shadow comparison for a week [@pay-handbook-a5]. The sixth workload is the new service itself; the core's other modules stay where they are. Next, move the command consumers, a configuration change because the orchestrator already sends commands through the broker [@pay-handbook-a5]. Then move the schema with change data capture during a short dual-run [@pay-handbook-a5]. Last, delete Payment's code from the core [@pay-handbook-a5].
 
 ---
 
@@ -180,7 +180,7 @@ Kicker: Decision
 
 ## The extraction
 - The decision record as accepted
-- Four steps from 11 January [@payment-assumptions]
+- Four steps from 12 January [@payment-assumptions]
 
 ## The freezes
 - Core deployments frozen in two windows
@@ -198,5 +198,5 @@ Deleting the code from the core can wait until after the spring campaign without
 ---
 
 <!-- layout: closing -->
-# Own controls for Payment, unchanged releases for everyone else
-Questions and next steps
+# Step 1 starts on Monday 12 January, after the sale
+Next: the auditor confirms the boundary before the holidays

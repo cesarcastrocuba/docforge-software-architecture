@@ -6,10 +6,10 @@ program: "Payment extraction"
 version: "1.1.0"
 status: "Review"
 owner: "Payment team's software architect"
-start: "2027-01-11"
-end: "2027-02-19"
+start: "2026-01-12"
+end: "2026-02-20"
 language: "en"
-date: "2026-12-14"
+date: "2025-12-15"
 diagram_style: "outline"
 data:
   workloads: "data/workloads.csv"
@@ -26,18 +26,18 @@ document_control:
     - "Head of engineering"
   history:
     - version: "1.0.0"
-      date: "2026-12-07"
+      date: "2025-12-08"
       author: "Payment team's software architect"
       changes: "Four steps, workload strategies, rollback by configuration, ready for review"
     - version: "1.1.0"
-      date: "2026-12-14"
+      date: "2025-12-15"
       author: "Payment team's software architect"
-      changes: "Entry and exit criteria per step, shadow comparison, timed schema switch, data validation, communication plan, merge-back condition"
+      changes: "Entry and exit criteria per step, shadow comparison, timed schema switch, data validation, communication plan, merge-back condition; step 3 moved one week later so that the first copy of the data stays out of the month-end"
 ---
 
 # Context and Scope {#sec-context_and_scope}
 
-Eighteen months after the modular core of the Order service went live, a regulatory audit requires that the component handling payment data run with its own access controls, its own deployment approvals and its own audit trail [@pay-handbook-a5]. Payment also releases on a different cadence from Ordering. These are the measured reasons to distribute that the handbook asks for before a boundary becomes a network boundary; team size alone would not justify the move [@pay-handbook-11-3]. The decision to extract, and the two alternatives it was compared with, are recorded in decision record 0004.
+Close to eighteen months after the modular core of the Order service went live, a regulatory audit requires that the component handling payment data run with its own access controls, its own deployment approvals and its own audit trail [@pay-handbook-a5]. Payment also releases on a different cadence from Ordering. These are the measured reasons to distribute that the handbook asks for before a boundary becomes a network boundary; team size alone would not justify the move [@pay-handbook-11-3]. The decision to extract, and the two alternatives it was compared with, are recorded in decision record 0004.
 
 The core was built for this move. Payment has its own schema, its own transaction boundary and an interface that only the orchestrator in Ordering calls, through commands on the broker; there are no joins across the boundary [@pay-handbook-6-6]. The extraction therefore changes the deployment topology, not the design [@pay-handbook-a5].
 
@@ -85,7 +85,7 @@ dependencies:
 | Code | Payment module with its own API and implementation projects; architecture tests forbid other modules from reaching its implementation | The extraction may not change Payment's public interface |
 | Data | `payment` schema in the core database; ledger at up to 600 events per second at the design peak [@pay-handbook-10-8] | No payment event may be lost, duplicated or reordered within a stream |
 | Runtime | One deployment, one pipeline, one on-call rotation for the core | The audit asks for separate approvals and audit trail |
-| Load | Design peak of 500 order submissions per second; about 100 on an ordinary day | No step may run during a campaign or in the last week of a month |
+| Load | Design peak of 500 order submissions per second; about 100 on an ordinary day | No change in production during a campaign or in the last seven days of a month [@payment-assumptions] |
 
 # Target {#sec-target}
 
@@ -131,20 +131,20 @@ model: ../model/estate.yaml
 view: {transition: true, exclude: [provider, ambassador], at: {core: [0, 0], payment-module: [0, 1], broker: [0, 2], payment-svc: [0, 3], core-db: [1, 0], payment-schema: [1, 1], cdc: [1, 2], payment-db: [1, 3]}}
 ```
 
-The four steps run over six weeks, from 11 January to 19 February 2027, between the end of the holiday returns period and the spring campaign [@payment-assumptions]. Step 1 deploys the Payments service on the existing schema and runs it in shadow. Step 2 switches the command consumers to it. Step 3 moves the schema to its own database. Step 4 removes Payment from the core.
+The four steps run over six weeks, from 12 January to 20 February 2026, between the annual sale of 8 January and the spring campaign in March [@payment-assumptions]. Step 1 deploys the Payments service on the existing schema and runs it in shadow. Step 2 switches the command consumers to it. Step 3 moves the schema to its own database. Step 4 removes Payment from the core.
 
 <!-- migration-waves -->
 
 ## Entry and exit criteria {#sec-wave_criteria}
 
-A step starts only when its entry criteria hold, and it is accepted only when its exit criteria do. The dates are the plan; the criteria decide.
+A step starts only when its entry criteria hold, and it is accepted only when its exit criteria do. The dates are the plan; the criteria decide. The seven days from 25 to 31 January hold no change in production, only daily reconciliation and the acceptance of step 2.
 
 | Step | Window | Entry criteria | Exit criteria (acceptance) | Decision date |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 Deploy and shadow | 2027-01-11 to 2027-01-22 | Payment namespace, access group and pipeline approved by security engineering; contract tests for the payment port pass against both adapters | Seven days of shadow comparison with no unexplained difference; on-call rotation for the Payments service staffed; dashboards and alerts live | 2027-01-22 |
-| 2 Switch consumers | Tuesday 2027-01-26, 10:00 to 12:00 | Step 1 accepted; reversal rehearsed in the pre-production environment | Five working days with every command served by the Payments service; daily reconciliation with the provider shows no difference [@pay-handbook-a5] | 2027-02-02 |
-| 3 Move the schema | Tuesday 2027-02-09, 06:00 to 08:00 | Step 2 accepted; CDC lag under five seconds for three days; restore of the new database rehearsed | Row counts and ledger checksums equal; three days of dual-run with no difference; finance projections rebuilt and equal | 2027-02-12 |
-| 4 Remove from the core | 2027-02-15 to 2027-02-19 | Step 3 accepted; no reads of the old schema for seven days in the database audit log | Core released without Payment; old schema archived and dropped; the core's database user has no payment rights | 2027-02-19 |
+| 1 Deploy and shadow | 2026-01-12 to 2026-01-19 | Payment namespace, access group and pipeline approved by security engineering; contract tests for the payment port pass against both adapters | Seven days of shadow comparison with no unexplained difference; on-call rotation for the Payments service staffed; dashboards and alerts live | 2026-01-19 |
+| 2 Switch consumers | Tuesday 2026-01-20, 10:00 to 12:00 | Step 1 accepted; reversal rehearsed in the pre-production environment | Five working days with every command served by the Payments service; daily reconciliation with the provider shows no difference [@pay-handbook-a5] | 2026-01-27 |
+| 3 Move the schema | Tuesday 2026-02-10, 06:00 to 08:00 | Step 2 accepted; CDC lag under five seconds for three days; restore of the new database rehearsed | Row counts and ledger checksums equal; three days of dual-run with no difference; finance projections rebuilt and equal | 2026-02-13 |
+| 4 Remove from the core | 2026-02-18 to 2026-02-20 | Step 3 accepted; no reads of the old schema for the seven days from 11 to 17 February in the database audit log, apart from the reverse copy | Core released without Payment; old schema archived and dropped; the core's database user has no payment rights | 2026-02-20 |
 
 # Dependencies {#sec-dependencies}
 
@@ -160,11 +160,11 @@ Only the payment schema moves. It holds two kinds of data whose validation diffe
 
 | Data set | Method | Before the window | In the window | Validation |
 | :--- | :--- | :--- | :--- | :--- |
-| Payment attempts (relational rows) | Change data capture into the new database | Initial snapshot on 2027-02-03; CDC lag watched daily | Pause consumers, wait for lag zero, point the Payments service at the new database, resume | Row counts per table; checksums of every row changed in the last 30 days; attempts by status and by day equal |
+| Payment attempts (relational rows) | Change data capture into the new database | Initial snapshot on 2026-02-02; CDC lag watched daily | Pause consumers, wait for lag zero, point the Payments service at the new database, resume | Row counts per table; checksums of every row changed in the last 30 days; attempts by status and by day equal |
 | Ledger streams (event-sourced) | Change data capture of the append-only event table | Same snapshot and stream | Same pause | Event count and last sequence number per stream equal; a hash chain over each stream's events compared end to end |
 | Finance ledger projections | Rebuilt from the ledger in the new database | Rebuild rehearsed on a copy | Rebuild started after the switch | Projection totals by day and by method equal to the old projections |
 
-The pause in step 3 is short because the orchestrator in Ordering already tolerates a slow payment: an order whose authorization is not answered in time is held in `PAYMENT_PENDING` and resolved by the status query every five minutes [@swa-handbook-a7]. Commands that arrive during the pause wait on the broker's queue and are consumed after it.
+The pause in step 3 is short because the orchestrator in Ordering already tolerates a slow payment: an order whose authorization is not answered in time is held in `PAYMENT_PENDING` and resolved by the status query every five minutes [@swa-handbook-a7]. Commands that arrive during the pause wait on the broker's queue and are consumed after it. At 06:00 on a February Tuesday the team expects fewer than ten orders a second, so a pause of 25 minutes leaves at most about 15,000 commands. The Payments service drains them at 400 a second in under a minute, below the provider's limit of 600 [@payment-assumptions].
 
 # Cutover {#sec-cutover}
 
@@ -172,18 +172,19 @@ Steps 2 and 3 are the cut-overs. Both run on a Tuesday, away from the weekend pe
 
 | Time | Step | Owner | Go/no-go check |
 | :--- | :--- | :--- | :--- |
-| T−24 h | Go/no-go: entry criteria, rehearsal result, staffing of both teams | Payment team's software architect | All entry criteria met |
+| Day before, 15:00 | Go/no-go: entry criteria, rehearsal result, staffing of both teams | Payment team's software architect | All entry criteria met |
 | T−1 h | Freeze deployments of the core and the Payments service; confirm CDC lag under five seconds | Payment team lead | Lag under five seconds |
-| T 0:00 | Pause the Payments service's consumers; commands queue on the broker | Payment team | Queue depth rising; no consumer errors |
+| T 0:00 | Silence the alert on old saga instances for the window; pause the Payments service's consumers; commands queue on the broker | Payment team | Queue depth rising; no consumer errors |
 | T 0:05 | Wait for CDC lag to reach zero; stop CDC | Payment team | Lag zero |
 | T 0:10 | Compare row counts, last sequence numbers and stream hashes | Payment team | Every check matches |
 | T 0:20 | Switch the Payments service's connection to the new database; revoke its write rights on the old schema | Platform team | Service healthy on the new database |
 | T 0:25 | Resume consumers; watch queue depth drain and authorization latency | Payment team | Queue drained within 10 minutes; p99 authorization under 1.5 s |
 | T 0:40 | Start the rebuild of the finance projections | Payment team | Rebuild progressing |
 | T 1:00 | Decision: continue or reverse | Head of engineering | Checks and latency normal |
+| T 1:00 | On *continue*: start the reverse copy from the new database to the old schema, which keeps the way back open | Payment team | Reverse lag under five seconds |
 | T 2:00 | Window closes; handover to the Payments service's on-call | Payment team lead | — |
 
-Step 2 follows the same shape with fewer steps: it changes which deployment's consumers are enabled for the three payment queues and moves no data.
+Step 2 follows the same shape with fewer steps: it changes which deployment's consumers are enabled for the payment command queues and moves no data.
 
 # Rollback {#sec-rollback}
 
@@ -193,8 +194,8 @@ Each step until the last is reversible by configuration [@pay-handbook-a5]. The 
 | :--- | :--- | :--- | :--- |
 | 1 | Step 2 starts | Stop the shadow; the core is untouched | Minutes |
 | 2 | Step 3 starts | Disable the Payments service's consumers and re-enable the core's; both read the same schema | Under 10 minutes |
-| 3 | Step 4 starts | Pause consumers; reverse CDC from the new database to the old schema, which runs during the dual-run; point the Payments service back | Under 30 minutes |
-| 4 | — | None by configuration; the previous core release can be redeployed, but the plan does not promise it | — |
+| 3 | Step 4 starts | Pause consumers; wait until the reverse copy, which runs from the switch until step 4, has no lag; point the Payments service back at the old schema | Under 30 minutes |
+| 4 | — | None by configuration. The previous core release could be deployed again, but its module would find a schema that has been archived | — |
 
 Step 4 is the point of no return, and it starts only after seven days without any read of the old schema. A defect found after it is fixed forward in the Payments service.
 
@@ -223,7 +224,7 @@ The risk register lists and scores the risks of this extraction. The three that 
 | :--- | :--- | :--- |
 | A ledger event lost or duplicated in the schema move | High | Pause and drain instead of a live switch; stream hashes compared before resume; reverse CDC during the dual-run |
 | The extra network hop slows authorizations at peak | Medium | Ambassador keeps the same timeouts and breaker; latency checked against the 1.5-second timeout from step 2 |
-| The step slips into the spring campaign | Medium | Each step has a decision date; step 4 can wait after the campaign without harm, because steps 1 to 3 already meet the audit |
+| A step slips into the spring campaign | Medium | Each step has a decision date; step 4 can wait after the campaign without harm, because steps 1 to 3 already meet the audit |
 
 # Communication {#sec-communication}
 
@@ -240,7 +241,7 @@ The decision record states the condition that would justify merging the services
 
 | Element | Content |
 | :--- | :--- |
-| Protected boundary | Payment's public interface, the three command contracts and the payment schema |
+| Protected boundary | Payment's public interface, the command contracts and the payment schema |
 | Reverse path | The same four steps in reverse order, using the core's module template |
 | Trigger | Audit requirement withdrawn, and release cadences of Payment and Ordering within one week of each other for two quarters |
 | Estimated effort | About the six weeks of this extraction |

@@ -20,9 +20,9 @@ elements:
   - {id: cdc, kind: workload, label: Schema copy, technology: Change data capture, description: "Dual-run only", state: new}
   - {id: provider, kind: system, label: Payment provider, description: "Authorizes and captures"}
 relations:
-  - {from: core, to: broker, label: AuthorizePayment, technology: AMQP}
-  - {from: broker, to: payment-module, label: Commands, technology: AMQP}
-  - {from: broker, to: payment-svc, label: Commands, technology: AMQP}
+  - {from: core, to: broker, label: AuthorizePayment, technology: Queue}
+  - {from: broker, to: payment-module, label: Commands, technology: Queue}
+  - {from: broker, to: payment-svc, label: Commands, technology: Queue}
   - {from: core, to: core-db, label: Orders, technology: SQL}
   - {from: payment-module, to: payment-schema, label: Own user, technology: SQL}
   - {from: payment-svc, to: payment-db, label: Own user, technology: SQL}
