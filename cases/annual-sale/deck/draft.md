@@ -105,6 +105,7 @@ Kicker: Evidence
 ## Stress
 - 1,500 placements per second [@sale-handbook-19-6]
 - p99 of 640 ms [@sale-handbook-19-6]
+- Saved carts and the assistant in the mix
 
 ## Soak and shedding
 - Eight hours, no memory growth [@sale-handbook-19-6]
@@ -117,7 +118,7 @@ Kicker: Evidence
 Source: [@sale-handbook-19-6]
 
 Note:
-The game day injected a slow Pricing rule, a stalled broker partition and an exhausted pool without telling the on-call engineer which. Each was found by a burn-rate or freshness alert.
+The mix included the two features that are new in the core since last year: open cart pages that read the cart every three seconds, and the order assistant with a stand-in for the model. The game day injected a slow Pricing rule, a stalled broker partition and an exhausted pool without telling the on-call engineer which. Each was found by a burn-rate or freshness alert.
 
 ---
 
@@ -142,7 +143,7 @@ Kicker: Payment provider
 Source: [@sale-assumptions]
 
 Note:
-The stress test used a simulated provider without a limit, so it could not show this. Order placement itself is not affected, because the customer gets the order number before the payment is authorized. Finance has asked the provider for the higher limit. If the answer is no, the sale can still open, with a longer confirmation time announced on the order page.
+The stress test ran with the simulated provider's limit switched off, to measure placement alone, so it could not show this. Order placement itself is not affected, because the customer gets the order number before the payment is authorized. Finance has asked the provider for the higher limit. If the answer is no, the sale can still open, with a longer confirmation time announced on the order page.
 
 ---
 
@@ -152,7 +153,7 @@ Kicker: Decision
 
 ## By 22 December [@sale-assumptions]
 - Provider's temporary limit: finance
-- Final best-seller list: catalogue team
+- Final best-seller list: ordering team
 - Approver for history limits: storefront team
 
 ## By 29 December [@sale-assumptions]

@@ -49,6 +49,7 @@ orders evenly over the catalogue; customers did not *(assumed)*.
 | Stock | One row per item with the count that can still be sold, lowered in the order transaction |
 | Objectives | p99 within 2 seconds at 500 per second; no budgets per component *(handbook)* |
 | Capacity | Pool sizes and instance counts left at defaults or autoscaling |
+| New load since last year | Saved carts for every customer since 3 November; the order assistant in all markets by 15 December *(assumed)* |
 | Payment provider | Authorizes up to 600 payments per second *(handbook)*, less than half of the sale's target |
 | Telemetry | Since rebuilt: wide events, traces through the broker, burn-rate alerts *(handbook)* |
 
@@ -81,6 +82,7 @@ the sale opens?*
 - Order-number generation and stock decrements.
 - Authorizations waiting for the provider when orders arrive faster than its limit.
 - Capacity settings, degradation switches and the sale-day plan.
+- The load that saved carts and the order assistant put on the same core.
 
 **Out of scope**
 
@@ -93,7 +95,7 @@ the sale opens?*
 | --- | --- | --- |
 | Head of engineering (sponsor) | A sale without last year's incident | Approves the evaluation and the go decision (A) |
 | Ordering team's software architect | Evidence before the day | Writes the evaluation and the review (R) |
-| Catalogue team | Stock shards and their rebalancing | Consulted; builds the shards (C) |
+| Catalogue team | The final price quote within its budget; saved carts, which they run | Consulted (C) |
 | Platform team | Capacity, scaling and telemetry cost | Consulted; runs the day (C) |
 | Merchandising lead | The list of campaign items | Consulted (C) |
 | Finance systems lead | The provider's contract; order numbers with gaps | Consulted; obtains the temporary limit (C) |
@@ -144,8 +146,8 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
    each checked on every merge.
 4. **Readiness by evidence.** A review with a rule agreed beforehand, stress
    and soak tests, a game day and switches with named people.
-5. **Look past the system's edge.** The stress test used a simulated provider
-   without a limit. The review noticed it, calculated what the real limit would
+5. **Look past the system's edge.** The stress test ran with the simulated
+   provider's limit switched off, to measure placement alone. The review noticed it, calculated what the real limit would
    do to customers, and made a temporary limit a condition of the sale.
 
 ## Trade-offs accepted

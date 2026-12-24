@@ -14,7 +14,7 @@ assumptions:
     why: "The handbook does not date the sale."
     status: proposed
   - id: profile-figures
-    value: "about 60% of placement time waiting for locks and database CPU about 25% in the replay of last year's peak minute; one order in five contained one of ten items; counter row held about 1.5 ms and a stock row about 8 ms per order; prototype p99 610 ms, lock waits under 5%, CPU about 55%"
+    value: "about 60% of placement time waiting for locks and database CPU about 25% in the replay of last year's peak minute; one order in five contained one of ten items, the hottest in 8% of orders; bursts of 700 per second within the peak minute; 60 database connections; counter row held about 1.5 ms and a stock row about 8 ms per order, about 100 ms while the counter's queue was full; this year's headline item in one order in five; prototype p99 610 ms, lock waits under 5%, CPU about 55%"
     used_in: [tech-eval]
     why: "The handbook says the measured limit was lock contention, not how much; the figures illustrate it and are consistent with its 640 ms stress result."
     status: proposed
@@ -38,8 +38,13 @@ assumptions:
     used_in: [case, readiness]
     why: "A common practice the handbook implies but does not state."
     status: proposed
+  - id: background-load
+    value: "15,000 cart pages open at the sale's peak, each read every 3 seconds, so 5,000 version reads per second of about 1 ms; assistant at 40 questions per second (order-assistant, peak-load) with two reads of about 2 ms each and a stub model in the stress test; cart refresh interval of 30 seconds as a switch; three connections per instance for message consumers and jobs"
+    used_in: [readiness, deck]
+    why: "Saved carts and the assistant went live in the same core shortly before the sale; the handbook's stress test does not mention them."
+    status: proposed
   - id: provider-limit
-    value: "opening ten minutes at the full 1,500 orders per second, then 300 per second; temporary limit of 1,600 authorizations per second; simulated provider without a limit in the stress test; saga alert moved to 30 minutes for the sale if the limit stays at 600"
+    value: "opening ten minutes at the full 1,500 orders per second, then 300 per second; temporary limit of 1,600 authorizations per second; simulated provider with its limit of 600 calls per second switched off in the stress test; saga alert moved to 30 minutes for the sale if the limit stays at 600"
     used_in: [case, readiness, deck]
     why: "The handbook gives the provider's limit (600 per second, 1.6) and the sale's target (1,500 per second, 19.6) but does not say how the two were reconciled."
     status: proposed

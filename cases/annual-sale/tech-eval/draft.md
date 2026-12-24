@@ -93,12 +93,13 @@ The database had three quarters of its CPU free at the worst minute. The limit w
 
 The nightly test had run at 500 placements per second without trouble until the day before the sale. The replay explains the difference, which was the mix of items and not the rate [@sale-assumptions].
 
-1. Each placement locks the stock rows of its items, then the counter row that gives order numbers without gaps, and holds both until it commits. The counter is held for about 1.5 milliseconds, so it can serve about 650 orders per second. At 500 it is busy but keeps up.
+1. Each placement locks the stock rows of its items, then the counter row that gives order numbers without gaps, and holds both until it commits. The counter is held for about 1.5 milliseconds, so it can serve about 650 orders per second. A stock row is held for about 8 milliseconds, so it can serve about 125. At an even 500 orders per second both keep up.
 2. The nightly test drew items evenly from the whole catalogue, so two orders rarely wanted the same stock row.
-3. On the day of the sale, one order in five contained one of the same ten items. Those orders queued for the stock row while its holder was itself waiting for the counter.
-4. The waiting orders kept their database connections. Once the pool was full, orders for any other item had to wait as well, and checkout as a whole slowed to eight seconds.
+3. The real orders were not even. Arrivals averaged 500 per second over the peak minute but reached 700 in its worst seconds, more than the counter can serve. Every order then queued for the counter, up to 60 at a time, the size of the connection pool. That is a wait of up to 90 milliseconds.
+4. An order waiting for the counter already holds its stock rows. The hold of a stock row grew from 8 to about 100 milliseconds, and the row could then serve about 10 orders per second. One order in five contained one of the same ten items, and the hottest was in 8% of orders: 56 per second at that moment.
+5. The queue for that row grew by more than 40 orders per second, each with a database connection. Within about two seconds the pool was full of them, and orders for any other item had to wait as well. Customers and clients tried again after a timeout, which kept the load up when the burst was over. Checkout as a whole slowed to eight seconds.
 
-The nightly test now draws its items from the distribution of last year's sale.
+Two limits that each looked safe alone had failed together. The nightly test now draws its items from the distribution of last year's sale and its arrivals from the same recording, bursts included.
 
 # Sensitivity Analysis {#sec-sensitivity_analysis}
 
@@ -118,9 +119,9 @@ Even where a larger server ties on score, it does not reach the target: its scor
 
 Adopt **partitioned order numbers and sharded stock rows**.
 
-**Order numbers.** Each application instance takes a partition when it starts and reserves numbers in blocks. The partition is part of the number, as in `HL-2601-07-48213`, so numbers stay unique without a shared counter. An instance that stops leaves the rest of its block unused, so the series has gaps. Finance confirmed that this is acceptable, because invoices have their own numbering. A number can still be guessed; what protects an order is the ownership check in the Order API, not its number.
+**Order numbers.** Each application instance takes a partition when it starts and reserves numbers in blocks. The partition is part of the number, as in `HL-2601-07-48213`, so numbers stay unique without a shared counter. An instance that stops leaves the rest of its block unused, so the series has gaps. Finance confirmed that this is acceptable, because invoices have their own numbering. A number can still be guessed; what protects an order is the ownership check in the Order API, not its number. A number derived from the order's opaque identifier would need no partitions and could not be guessed; it is postponed, because partners and the contact centre's tools expect the present form, and changing it before the sale would add work for four other teams.
 
-**Stock rows.** The count of each item on the best-seller list is split over eight rows. @fig-shards shows a placement that finds its first shard empty. The other items keep one row.
+**Stock rows.** The ordering team owns these rows. They hold Ordering's sellable count, a copy that lets placement refuse a sold-out item at once; the stock itself belongs to Inventory, which reserves the units after the order is placed. The count of each item on the best-seller list is split over eight rows. @fig-shards shows a placement that finds its first shard empty. The other items keep one row.
 
 ```diagram
 type: sequence
@@ -139,10 +140,11 @@ messages:
   - {from: place, to: db, label: "Write outbox row, commit"}
 ```
 
-- **Number of shards.** A placement holds its stock row for about eight milliseconds, so one row serves about 125 orders per second. The most popular item is expected in up to 300 orders per second at the sale's peak and needs at least three rows; eight leave room for an uneven spread [@sale-assumptions].
+- **Number of shards.** A placement holds its stock row for about eight milliseconds, so one row serves about 125 orders per second. The headline item of this year's sale is expected in one order in five, up to 300 per second at the peak, and needs at least three rows; eight leave room for an uneven spread [@sale-assumptions].
 - **No false refusals.** If no single shard covers the quantity, the placement locks all eight from the first to the last and takes units from several. It refuses the order only when the eight together are not enough. Every placement takes these locks in the same order, items first and then shards, so two placements never wait for each other.
 - **Rebalancing.** A job evens out the shards every minute, in small transactions, so that few orders need a second attempt.
-- **One count for everyone else.** The product page and the warehouse feed read the sum of the shards.
+- **Updates from Inventory.** Inventory's `StockLevelChanged` events correct the sellable count as before; for a sharded item the change is spread over its eight rows in one transaction.
+- **No other reader.** The product page and the warehouse feed keep using Inventory's events. They never read the shards, so their number can change without anyone outside Ordering noticing.
 
 Asynchronous placement is rejected for the reason the handbook gives: it would delay the order number and break the acknowledgment objective [@sale-handbook-19-6]. Cached stock is rejected because overselling scarce items is the outcome the business most wants to avoid.
 
@@ -158,4 +160,4 @@ Asynchronous placement is rejected for the reason the handbook gives: it would d
 
 # Decision and Next Steps {#sec-decision}
 
-The head of engineering is asked to approve partitioned order numbers and sharded stock rows. Next: the ordering team implements per-partition numbers, the catalogue team implements stock shards and the rebalancing job, merchandising confirms the best-seller list, and the readiness review checks both changes in the stress test at three times last year's peak [@sale-handbook-19-6]. The evaluation is reopened if a sale's target needs more than one database can serve after contention is removed, which the capacity model will show first.
+The head of engineering is asked to approve partitioned order numbers and sharded stock rows. Next: the ordering team implements per-partition numbers, stock shards and the rebalancing job, merchandising confirms the best-seller list, and the readiness review checks both changes in the stress test at three times last year's peak [@sale-handbook-19-6]. The evaluation is reopened if a sale's target needs more than one database can serve after contention is removed, which the capacity model will show first.

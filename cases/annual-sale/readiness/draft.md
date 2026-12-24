@@ -32,7 +32,7 @@ document_control:
     - version: "1.1.0"
       date: "2025-12-15"
       author: "Ordering team's software architect"
-      changes: "Go/no-go rule, capacity figures, the payment provider's limit (RE-06), SE-03 raised to high, degradation switches with named approvers, sale-day plan and stand-down"
+      changes: "Go/no-go rule, capacity figures, stress test repeated with saved carts and the assistant (PE-06), the payment provider's limit (RE-06), SE-03 raised to high, degradation switches with named approvers, sale-day plan and stand-down"
 ---
 
 # Summary and Decision {#sec-summary_and_decision}
@@ -44,7 +44,7 @@ Five high-risk conditions must close before the sale:
 - **OE-04:** the person who may use the history limits switch is named.
 - **SE-03:** the rate limits, still set for 1.5 times last year's traffic, are raised to the sale target. As they are, they would turn away about half of the expected customers.
 - **RE-05:** the shard plan covers merchandising's final list of campaign items.
-- **RE-06:** the payment provider confirms a temporary limit. The stress test used a simulated provider without one, so it did not show that real authorizations would fall behind.
+- **RE-06:** the payment provider confirms a temporary limit. The stress test ran with the simulated provider's limit switched off, so that it measured placement alone. It therefore did not show that real authorizations would fall behind.
 - **PE-05:** instance counts are set the day before.
 
 The panel meets again on 7 January at 16:00, two hours after the last of them is due, to check the evidence. If one is still open, the head of engineering decides whether to cap the sale's traffic at the gateway or to move its start.
@@ -63,7 +63,7 @@ The rule was agreed before the review, so the result cannot bend it:
 
 # Scope and Service Description {#sec-scope_and_service}
 
-The review covers order placement end to end as the sale exercises it: the storefront's backend for frontend, the Order service core with its Cart and Pricing, Ordering, Payment and Customer modules, the broker, the ordering database and the catalogue cache. The payment provider's own systems are out of scope. What its limits and faults do to our customers is in scope.
+The review covers order placement end to end as the sale exercises it: the storefront's backend for frontend, the Order service core with its Cart and Pricing, Ordering, Payment and Customer modules, the broker, the ordering database and the catalogue cache. Two features have joined the core since last year and share its instances and database: saved carts, which every signed-in customer has had since 3 November, and the order assistant, which reaches its last market today. Their load on the sale is in scope; their own quality is reviewed in their cases. The payment provider's own systems are out of scope. What its limits and faults do to our customers is in scope.
 
 The sale's targets come from the business plan: three times last year's peak of about 500 placements per second, so about 1,500, with a placement p99 of 800 milliseconds [@sale-handbook-19-6]. The objective is divided into budgets along the request path, each owned by the team that owns the component:
 
@@ -97,7 +97,22 @@ Statuses are `met`, `partial`, `not-met` or `n/a`; risks are `high`, `medium` or
 
 ## Capacity {#sec-capacity}
 
-Pool sizes and instance counts come from a capacity model built from measured service times and Little's law [@sale-handbook-19-1-5]. Order placement needs about 25 milliseconds of database time per request; at 1,500 placements per second that is about 38 busy connections on average. With twelve instances, each pool is set to six connections, which keeps the database's limit of 150 well clear of other users. The stress test confirmed the model within ten percent [@sale-handbook-19-1-5].
+Pool sizes and instance counts come from a capacity model built from measured service times and Little's law [@sale-handbook-19-1-5]. Order placement needs about 25 milliseconds of database time per request; at 1,500 placements per second that is about 38 busy connections on average. The stress test confirmed the model within ten percent [@sale-handbook-19-1-5].
+
+The features that are new since last year add to that. @tbl-connections counts them, with assumed rates [@sale-assumptions].
+
+| Load at the peak | Rate | Database time | Busy connections |
+| :--- | ---: | ---: | ---: |
+| Order placement | 1,500 per second | 25 ms | 38 |
+| Open cart pages, 15,000, each read every 3 seconds | 5,000 per second | 1 ms | 5 |
+| Order assistant, two reads per question | 40 questions per second | 4 ms | Under 1 |
+| **Total** | | | **44** |
+
+: Database connections needed at the sale's peak {#tbl-connections}
+
+Twelve instances with six connections each give 72 for these requests. Message consumers and jobs have a separate pool of three per instance, 36 in all. Together that is 108 of the database's 150.
+
+A question to the assistant takes about three seconds, almost all of it in the model. It holds no database connection meanwhile, and at most 20 model calls run per instance, so a slow model cannot take capacity from placement. The model is not part of the stress test; a stub answered after three seconds, and the provider's quota was confirmed separately by the platform team.
 
 Instance counts are set to the model's figure for the expected peak a day before the sale rather than left to autoscaling alone, because scaling up takes minutes and the first minutes of the sale are the busiest [@sale-handbook-19-6].
 
@@ -115,7 +130,7 @@ The provider accepts at most 600 authorizations per second [@order-handbook-1-6]
 
 With the ordinary limit, hundreds of thousands of customers would wait up to a quarter of an hour to learn whether their payment went through. Many would contact support or order again, and the alert on orders older than fifteen minutes would fire although nothing was broken. Finance has therefore asked the provider for 1,600 authorizations per second in the week of the sale, and the ordering team tests that Payment's consumers can send at that rate.
 
-If the provider refuses, the sale can still open. The order page and the e-mail then say that the confirmation may take up to 30 minutes, the alert moves to 30 minutes for the day, and support is told in advance. The head of engineering takes that decision on 22 December, not on the morning of the sale.
+If the provider refuses, the sale can still open. The order page and the e-mail then say that the confirmation may take up to 30 minutes, the alert moves to 30 minutes for the day, and support is told in advance. More customers would also ask the assistant where their payment is. Its answer comes from the order's state, so above 20 calls per instance it gives the standard status message instead of a model's answer. The head of engineering takes that decision on 22 December, not on the morning of the sale.
 
 # Results by Pillar {#sec-results_by_pillar}
 
@@ -138,6 +153,8 @@ The sale is not a release: the code is frozen from two days before. Its "rollbac
 | Scale to the model's figure | Day before, 14:00 | Instance counts and scaling limits raised | Platform team on call |
 | Sale opens | 2026-01-08, 08:00 | Watch placement rate and p99 per component on the sale dashboard | Incident commander |
 | Placement p99 above 800 ms for 5 minutes | Any time | Turn off recommendations | Storefront team on call |
+| Still above objective | Any time | Lengthen the cart page's refresh from 3 to 30 seconds, which cuts its reads from 5,000 to 500 per second | Storefront team on call |
+| Assistant slow, over its budget or taking capacity | Any time | Kill switch: the assistant gives only the standard order-status message | Ordering team on call |
 | Still above objective | Any time | Lower the history page's limits; history shedding already runs automatically | Ordering team on call |
 | Oldest order waiting for payment above 5 minutes | Any time | Show the longer confirmation time on the order page; call the provider's sale-day contact | Ordering team on call |
 | Errors above 1% for 5 minutes | Any time | Cap traffic at the gateway to the stress-tested rate; queue page for the excess | Incident commander |
