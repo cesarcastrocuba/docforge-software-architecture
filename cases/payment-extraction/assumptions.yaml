@@ -34,9 +34,9 @@ assumptions:
     why: "The handbook says the shadow compared authorizations from both paths; calling the provider twice would charge twice."
     status: proposed
   - id: payment-volumes
-    value: "three ledger events per order at 500 bytes (45 GB a year); 1.1 attempts per order at 400 bytes (13 GB a year); 300 bytes per settlement line (about 11 GB for 13 months)"
+    value: "three ledger events per order at 500 bytes (45 GB a year); 1.1 attempts per order at 400 bytes (13 GB a year); 300 bytes per settlement line (about 11 GB for 13 months); captures sent after waiting authorizations, so that a peak second holds 500 authorizations and about 100 captures; an authorization valid for days"
     used_in: [data-architecture]
-    why: "The handbook gives about thirty million orders a year (10.8) and 600 ledger events per second at peak; events per order, attempts per order and row sizes are assumed."
+    why: "The handbook gives about thirty million orders a year (10.8) and 600 ledger events per second at peak; events per order, attempts per order, row sizes and the order in which provider calls are sent are assumed. The provider's limit of 600 a second (1.6) explains the ledger's peak rate."
     status: proposed
   - id: pause-backlog
     value: "under one order per second around 06:00 on an ordinary Tuesday (daily profile of the Order service case: 82,000 orders, 100 per second in the busiest minute); ten per second as the plan's allowance; the backlog drained at 400 commands per second"

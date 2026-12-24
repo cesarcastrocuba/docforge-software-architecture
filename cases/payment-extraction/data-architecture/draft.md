@@ -72,7 +72,7 @@ The ledger is the record finance needs: the history of authorizations, captures 
 
 Two figures size the data, and they answer different questions. The rate at the design peak, up to 600 ledger events per second for 500 order submissions [@pay-handbook-10-8], sizes the write path. The yearly total, about thirty million orders [@pay-handbook-10-8], sizes the storage. Multiplying the peak, or even the 100 orders per second of an ordinary day's busiest minute, by the seconds of a year would overstate the storage many times over: an ordinary day has 82,000 orders [@payment-assumptions].
 
-At the peak there is little more than one event for each order, although an order has three in its life. Events follow provider calls. Authorizations come first, and the provider accepts at most 600 calls per second; the captures follow over the next hours, when parcels are dispatched.
+An order has two or three events in its life: authorized, captured and, for some, a refund or a second attempt. The storage below allows for three. At the peak there is little more than one per order, because events follow provider calls and the provider accepts at most 600 a second. The saga asks for the capture as soon as the order is confirmed, but Payment sends waiting authorizations first and gives captures what is left. At 500 orders a second that is 500 authorizations and about 100 captures. The other captures wait in the queue and catch up when the peak has passed, well within the days for which an authorization is valid [@payment-assumptions].
 
 | Store | Holds | Calculation | Approximate size |
 | :--- | :--- | :--- | :--- |
