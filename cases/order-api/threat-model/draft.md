@@ -3,14 +3,14 @@ title: "Threat Model: Saved Payment Methods"
 subtitle: "STRIDE per element for the saved-payment-method feature of the Order service"
 doc_type: "threat-model"
 system: "Order service: saved payment methods"
-version: "1.1.0"
+version: "1.4.0"
 language: "en"
-date: "2026-12-08"
+date: "2025-09-22"
 diagram_style: "classic"
 data:
   threats: "data/threats.csv"
 document_control:
-  version: "1.1.0"
+  version: "1.4.0"
   status: "Reviewed"
   owner: "Ordering team"
   reviewers:
@@ -21,13 +21,25 @@ document_control:
     - "Security engineering lead"
   history:
     - version: "1.0.0"
-      date: "2026-11-30"
+      date: "2024-07-01"
       author: "Ordering team"
       changes: "Data-flow diagram of the change and eleven threats with mitigations as acceptance criteria"
     - version: "1.1.0"
-      date: "2026-12-08"
+      date: "2024-09-09"
       author: "Ordering team"
-      changes: "Token-replay abuse case changed the removal design; ratings after the penetration test; residual owners"
+      changes: "The token-replay abuse case changed the design of removal: the token is deleted at the provider too"
+    - version: "1.2.0"
+      date: "2024-10-14"
+      author: "Ordering team"
+      changes: "After the penetration test: ratings confirmed; egress from Payment limited to the provider, so T-11 is accepted with an owner"
+    - version: "1.3.0"
+      date: "2025-03-10"
+      author: "Ordering team"
+      changes: "Gift-card balance checks through the same callback endpoint; no new element, no design change"
+    - version: "1.4.0"
+      date: "2025-09-22"
+      author: "Ordering team"
+      changes: "The provider's automatic update of expired cards; new callback type added to T-01; no design change"
 ---
 
 # Scope and Assets {#sec-scope_and_assets}
@@ -54,13 +66,13 @@ It is written for the ordering team, which owns the mitigations, and for securit
 | Provider credentials | Secret | Allow the service to call the provider on the merchant's behalf |
 | Ownership of a method by a customer | Integrity-critical | The rule whose absence caused the earlier vulnerability |
 
-Card numbers are not an asset of the service. The provider's hosted fields collect the card number in the browser and return a token, so the card number never crosses into Harbourline's systems [@api-handbook-18-8]. That single design choice keeps the Payment module outside card-data storage obligations, and it is the most important control in this model.
+Card numbers are not an asset of the service. The provider's hosted fields collect the card number in the browser and return a token, so the card number never crosses into Harbourline's systems [@api-handbook-18-8]. This keeps the Payment module outside card-data storage obligations. It does not end every obligation: the page that loads the hosted fields is still in the scope of the merchant's own PCI DSS assessment, which the acquiring contract covers.
 
 <!-- standards -->
 
 # Data-Flow Diagram {#sec-data_flow_diagram}
 
-@fig-dfd shows the feature's processes, stores and external entities. The browser talks to the web backend for frontend across the internet boundary; the backend for frontend calls the Payment module inside the service boundary; Payment calls the provider across the external boundary, and the provider calls back to a dedicated endpoint [@api-handbook-18-8].
+@fig-dfd shows the feature's processes, stores and external entities. The browser talks to the web backend for frontend (process 1) across the internet boundary; the backend for frontend calls the Payment module inside the service boundary; Payment calls the provider across the external boundary, and the provider calls back to a dedicated endpoint [@api-handbook-18-8].
 
 ```diagram
 type: dataflow
@@ -70,7 +82,7 @@ orientation: landscape
 alt: "The customer's browser sends requests to the web backend for frontend, which calls the Payment module. Payment reads and writes the saved-method store, appends to the audit log and writes redacted logs and traces. Payment calls the payment provider; the provider calls back to the callback endpoint, which updates Payment. A support agent uses the support screen, which reads one customer's methods through Payment."
 elements:
   - {id: browser, kind: external, label: "Customer browser", at: [0, 0]}
-  - {id: bff, kind: process, label: "1. Web backend for frontend", at: [0, 1]}
+  - {id: bff, kind: process, label: "1. Web backend", at: [0, 1]}
   - {id: payment, kind: process, label: "2. Payment module", at: [0, 2]}
   - {id: provider, kind: external, label: "Payment provider", at: [0, 3]}
   - {id: support, kind: process, label: "4. Support screen", at: [2, 1]}
@@ -147,15 +159,15 @@ The four abuse cases in the backlog are: listing another customer's methods (AC-
 
 # Residual Risk {#sec-residual_risk}
 
-The matrix places each threat by its residual likelihood and impact. An open mitigation keeps its rating until it closes.
+The matrix places each threat by its likelihood and impact before mitigation, so that a reader sees which mitigations carry the most weight. The threat table above gives the residual level of each.
 
 <!-- risk-matrix -->
 
-One residual risk remains medium:
+With the mitigations tested, ten threats have a low residual level. One remains medium:
 
 | Threat | Why it stays medium | Owner | Decision |
 | :--- | :--- | :--- | :--- |
-| T-11 compromised provider SDK | Pinning and scanning reduce but cannot remove the risk of a malicious release upstream; egress restriction is not yet enforced | Platform team | Open; egress restriction to the provider before launch, checked by the readiness review |
+| T-11 compromised provider SDK | Since October 2024 Payment can open connections only to the provider, which stops a malicious release from sending tokens elsewhere. It could still alter requests to the provider itself, and pinning and scanning find only what is already known | Platform team | Accepted by the security engineering lead; every SDK upgrade is read by a second developer, and the nightly settlement comparison would show altered amounts |
 
 # Assumptions and Out of Scope {#sec-assumptions}
 
@@ -174,4 +186,4 @@ One residual risk remains medium:
 
 # Validation {#sec-validation}
 
-The pipeline runs the generated access-control suite, static analysis and dependency scanning on every change. A penetration test before launch, which specifically targeted the previous vulnerability, found no way to access another customer's saved methods; it reported two low-severity findings in response headers, fixed before release [@api-handbook-18-8]. The model has since been updated twice for new provider features without design changes, and it is reviewed again when a new element joins the diagram, the provider's callback contract changes or a security incident touches the feature.
+The pipeline runs the generated access-control suite, static analysis and dependency scanning on every change. A penetration test before launch, which specifically targeted the previous vulnerability, found no way to access another customer's saved methods; it reported two low-severity findings in response headers, fixed before release [@api-handbook-18-8]. The model has since been updated twice for new provider features without design changes [@api-handbook-18-8], and it is reviewed again when a new element joins the diagram, the provider's callback contract changes or a security incident touches the feature.

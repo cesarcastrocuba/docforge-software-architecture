@@ -132,7 +132,7 @@ type: class-diagram
 title: "Ordering model around the Order aggregate"
 classes:
   - {id: cart, name: Cart, stereotype: factory, operations: ["+ checkout(quote: Quote): Order"], at: [0, 0]}
-  - {id: order, name: Order, stereotype: aggregate root, attributes: ["- id: OrderId", "- state: OrderState", "- version: int", "- shippedAt: Instant [0..1]"], operations: ["+ startPaymentAttempt(amount: Money): PaymentAttempt", "+ recordPaymentOutcome(id: Id, outcome: Outcome): void", "+ cancel(requestedAt: Instant): void", "+ recordShipment(shippedAt: Instant): void"], at: [0, 1]}
+  - {id: order, name: Order, stereotype: aggregate root, attributes: ["- id: OrderId", "- state: OrderState", "- version: int", "- shippedAt: Instant [0..1]"], operations: ["+ startPaymentAttempt(amount): PaymentAttempt", "+ recordPaymentOutcome(id, outcome): void", "+ cancel(requestedAt: Instant): void", "+ recordShipment(shippedAt: Instant): void"], at: [0, 1]}
   - {id: repo, name: OrderRepository, stereotype: repository, operations: ["+ get(id: OrderId): Order", "+ save(order: Order): void"], at: [0, 2]}
   - {id: line, name: OrderLine, stereotype: value object, attributes: ["- sku: Sku", "- quantity: Quantity", "- unitPrice: Money"], at: [1, 0]}
   - {id: attempt, name: PaymentAttempt, stereotype: entity, attributes: ["- paymentAttemptId: Id", "- amount: Money", "- outcome: Outcome [0..1]"], at: [1, 1]}

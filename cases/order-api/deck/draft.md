@@ -5,7 +5,7 @@ author: "Ordering team"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-08"
+date: "2024-07-08"
 topic: "The Order API and its events"
 variants: [full, condensed]
 ---
@@ -22,7 +22,7 @@ Three parts: what is wrong with the edge of the service today, the two contracts
 
 <!-- layout: cards -->
 Kicker: Why now
-# The service's edge has grown for eight years without a contract
+# The old API has grown for eight years without a contract
 
 ## Requests
 - Up to six calls for one goal
@@ -65,7 +65,7 @@ Kicker: API style
 Source: [@api-handbook-12-7]
 
 Note:
-ADR-0003. Placement is a long-running operation: 202 Accepted with the order in PAYMENT_PENDING, a Location header and a Retry-After hint of two seconds [@api-handbook-12-7]. Every POST needs an Idempotency-Key, stored for 24 hours [@api-handbook-12-7]. The major version is in the path, and a version is retired with six months' notice.
+ADR-0003. Placement is a long-running operation: 202 Accepted with the order and its status, a Location header and a Retry-After hint of two seconds [@api-handbook-12-7]. Every POST needs an Idempotency-Key, stored for 24 hours [@api-handbook-12-7]. The major version is in the path, and a version is retired with six months' notice.
 
 ---
 
@@ -86,7 +86,7 @@ Kicker: What consumers get
 Source: [@api-handbook-12-7]
 
 Note:
-Each consumer team prototyped against the mock server before implementation. The partner team found that tracking numbers were missing from the shipped-orders representation, and they were added before any code was written. The partner whose loop made 40,000 calls now makes about eighty [@api-handbook-12-7].
+Each consumer team prototyped against the mock server before implementation. The partner team found that tracking numbers were missing from the shipped-orders representation, and they were added before any code was written. The partner whose loop makes 40,000 calls a night will need about eighty [@api-handbook-12-7].
 
 ---
 
@@ -132,7 +132,7 @@ Kicker: Threat model
 ## Verification
 - Generated access-control tests
 - Token redaction tested in the pipeline
-- Penetration test targets the old flaw
+- Penetration test will target the old flaw
 
 ## Still open
 - Egress restriction for the provider SDK
@@ -141,7 +141,7 @@ Kicker: Threat model
 Source: [@api-handbook-18-8]
 
 Note:
-STRIDE per element on a data-flow diagram with four trust boundaries. The token-replay abuse case changed the design: removing a saved method now deletes the token at the provider too. Storing encrypted card numbers ourselves was rejected because it would bring the Payment component into card-data obligations far beyond the benefit.
+STRIDE per element on a data-flow diagram with four trust boundaries. Four abuse cases go into the backlog with negative tests. The one about replaying a removed method's token is why removal must also delete the token at the provider. Storing encrypted card numbers ourselves was rejected because it would bring the Payment component into card-data obligations far beyond the benefit.
 
 ---
 
@@ -164,10 +164,10 @@ Kicker: Decision
 Source: [@api-handbook-12-7]
 
 Note:
-The six-month notice is a promise to partners that costs us running two versions in parallel. The relaunch condition is the one open item of the threat model, tracked by the readiness review.
+The six-month notice is a promise to partners that costs us running two versions in parallel. Saved cards are not part of the release on 15 July. They follow in the autumn, once the penetration test has passed and the one open item of the threat model, the egress restriction, is closed.
 
 ---
 
 <!-- layout: closing -->
-# Written contracts, safe retries, no card data
-Questions and next steps
+# Both contracts take effect with the first release
+Next: consumer contract tests in every build; penetration test of saved cards in October

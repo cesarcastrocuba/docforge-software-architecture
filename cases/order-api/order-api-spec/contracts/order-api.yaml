@@ -25,6 +25,9 @@ paths:
       operationId: placeOrder
       summary: Place an order from a cart
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.place]
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
         - $ref: "#/components/parameters/Traceparent"
@@ -36,7 +39,7 @@ paths:
               $ref: "#/components/schemas/PlaceOrderRequest"
             example:
               cartId: "cart_01JH9A2B7Q"
-              deliveryAddress: {line1: "12 Harbour Street", city: "Bristol", postalCode: "BS1 4QA", country: "GB"}
+              deliveryAddress: {line1: "12 rue de la République", city: "Lyon", postalCode: "69002", country: "FR"}
               paymentMethodToken: "tok_hf_9f2c41"
       responses:
         "202":
@@ -47,7 +50,14 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
+              example:
+                orderId: "ord_01JP4XHMFR"
+                orderNumber: "HL-2503-48213"
+                status: ACCEPTED
+                total: {amount: 12950, currency: "EUR"}
+                placedAt: "2025-03-12T10:14:03Z"
         "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
         "409": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}
         "429": {$ref: "#/components/responses/Problem"}
@@ -56,10 +66,13 @@ paths:
       operationId: listOrders
       summary: List the caller's orders, newest first
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.read]
       parameters:
         - {name: cursor, in: query, schema: {type: string}}
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
-        - {name: placedSince, in: query, schema: {type: string, format: date-time}}
+        - {name: placedSince, in: query, schema: {type: string, format: date-time}, description: "Default since 1.2.0: 12 months before the request"}
       responses:
         "200":
           description: One page of orders and the cursor of the next
@@ -73,6 +86,9 @@ paths:
       operationId: getOrder
       summary: Read one order and its status
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.read]
       parameters:
         - $ref: "#/components/parameters/OrderId"
       responses:
@@ -83,11 +99,19 @@ paths:
               schema: {$ref: "#/components/schemas/Order"}
         "401": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
   /v1/orders/{orderId}/cancellation:
     post:
       operationId: cancelOrder
       summary: Ask to cancel an order before shipment
+      description: |
+        An ACCEPTED or CONFIRMED order becomes CANCELLED. While a payment is in
+        progress the order stays PAYMENT_PENDING with cancellationRequestedAt set,
+        and becomes CANCELLED when the outcome is known.
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.place]
       parameters:
         - $ref: "#/components/parameters/OrderId"
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -98,17 +122,28 @@ paths:
             schema: {$ref: "#/components/schemas/CancellationRequest"}
       responses:
         "202":
-          description: Cancellation accepted; the authorization is voided or refunded
+          description: Cancellation accepted; money that was held or taken is given back
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
+        "401": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
         "409": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
   /v1/orders/{orderId}/payment-retries:
     post:
       operationId: retryPayment
-      summary: Pay a declined order again with another method
+      summary: Try a payment again after a technical failure
+      description: |
+        Allowed while the order is PAYMENT_PENDING and shows paymentRetryUntil. A
+        payment the bank declined makes the order REJECTED, which is final; the
+        customer places a new order.
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.place]
       parameters:
         - $ref: "#/components/parameters/OrderId"
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -127,15 +162,19 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
+        "401": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
         "409": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
   /v1/partner/shipped-orders:
     get:
       operationId: listShippedOrders
       summary: Retrieve orders shipped since a time (partners)
       tags: [partners]
       security:
-        - partnerCredentials: []
+        - partnerCredentials: [orders.read]
       parameters:
         - {name: shippedSince, in: query, required: true, schema: {type: string, format: date-time}}
         - {name: cursor, in: query, schema: {type: string}}
@@ -147,6 +186,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/OrderPage"}
         "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
         "429": {$ref: "#/components/responses/Problem"}
   /v1/partner/tracking-updates:
     post:
@@ -154,7 +194,7 @@ paths:
       summary: Update tracking for up to 500 shipments in one call (partners)
       tags: [partners]
       security:
-        - partnerCredentials: []
+        - partnerCredentials: [tracking.write]
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -185,6 +225,8 @@ paths:
                         orderId: {type: string}
                         status: {type: integer}
                         problem: {$ref: "#/components/schemas/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
         "413": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}
         "429": {$ref: "#/components/responses/Problem"}
@@ -271,7 +313,12 @@ components:
         orderId: {type: string}
         orderNumber: {type: string, description: Customer-facing number}
         status: {type: string, enum: [ACCEPTED, PAYMENT_PENDING, CONFIRMED, REJECTED, CANCELLED]}
-        statusReason: {type: string}
+        statusReason:
+          type: string
+          enum: [out_of_stock, payment_declined, payment_not_completed, customer_request]
+          description: Present for REJECTED and CANCELLED; clients tolerate values they do not know
+        cancellationRequestedAt: {type: string, format: date-time, description: Set while a cancellation waits for a payment outcome}
+        paymentRetryUntil: {type: string, format: date-time, description: Set after a technical payment failure; a payment retry is accepted until then}
         total: {$ref: "#/components/schemas/Money"}
         lines:
           type: array
@@ -302,11 +349,27 @@ components:
       type: object
       required: [type, title, status]
       properties:
-        type: {type: string, format: uri}
+        type:
+          type: string
+          format: uri
+          description: |
+            One of the registered types under https://api.harbourline.example/problems/:
+            unauthenticated, insufficient-scope, order-not-found, out-of-stock,
+            invalid-state, request-in-progress, batch-too-large,
+            idempotency-key-conflict, validation, rate-limited, unavailable
         title: {type: string}
         status: {type: integer}
         detail: {type: string}
         instance: {type: string}
         affectedLines:
           type: array
+          description: With out-of-stock, the cart lines that cannot be supplied
           items: {type: string}
+        errors:
+          type: array
+          description: With validation, the fields that failed
+          items:
+            type: object
+            properties:
+              pointer: {type: string, description: JSON Pointer to the field}
+              detail: {type: string}

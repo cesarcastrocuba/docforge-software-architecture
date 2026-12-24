@@ -9,13 +9,18 @@ info:
     once: every consumer de-duplicates by eventId.
 defaultContentType: application/json
 servers:
-  production:
-    host: broker.harbourline.example
+  eventLog:
+    host: events.harbourline.example
     protocol: kafka
-    description: Platform broker (illustrative)
+    description: Partitioned log for events (illustrative)
+  commandQueues:
+    host: queues.harbourline.example
+    protocol: amqp
+    description: Queues for commands (illustrative)
 channels:
   orderEvents:
     address: orders.order-events.v1
+    servers: [{$ref: "#/servers/eventLog"}]
     description: Order lifecycle events, keyed by orderId, 24 partitions, 30-day retention
     messages:
       OrderAccepted: {$ref: "#/components/messages/OrderAccepted"}
@@ -24,10 +29,13 @@ channels:
       OrderCancelled: {$ref: "#/components/messages/OrderCancelled"}
   paymentCommands:
     address: payment.commands.v1
+    servers: [{$ref: "#/servers/commandQueues"}]
     description: Commands from the order saga to Payment, on a queue
     messages:
       AuthorizePayment: {$ref: "#/components/messages/AuthorizePayment"}
+      CapturePayment: {$ref: "#/components/messages/CapturePayment"}
       VoidAuthorization: {$ref: "#/components/messages/VoidAuthorization"}
+      RefundPayment: {$ref: "#/components/messages/RefundPayment"}
 operations:
   publishOrderEvents:
     action: send
@@ -41,10 +49,12 @@ operations:
   sendPaymentCommands:
     action: send
     channel: {$ref: "#/channels/paymentCommands"}
-    summary: The order saga asks Payment to authorize or void
+    summary: The order saga asks Payment to authorize, capture, void or refund
     messages:
       - $ref: "#/channels/paymentCommands/messages/AuthorizePayment"
+      - $ref: "#/channels/paymentCommands/messages/CapturePayment"
       - $ref: "#/channels/paymentCommands/messages/VoidAuthorization"
+      - $ref: "#/channels/paymentCommands/messages/RefundPayment"
 components:
   messages:
     OrderAccepted:
@@ -69,19 +79,23 @@ components:
       headers: {$ref: "#/components/schemas/Envelope"}
       payload:
         type: object
-        required: [orderId, reason]
+        required: [orderId, orderNumber, customerRef, reason]
         properties:
           orderId: {type: string}
-          reason: {type: string, enum: [out_of_stock, payment_declined]}
+          orderNumber: {type: string}
+          customerRef: {type: string}
+          reason: {type: string, enum: [out_of_stock, payment_declined, payment_not_completed]}
     OrderCancelled:
       name: OrderCancelled
       headers: {$ref: "#/components/schemas/Envelope"}
       payload:
         type: object
-        required: [orderId, requestedAt]
+        required: [orderId, orderNumber, customerRef, requestedAt]
         properties:
           orderId: {type: string}
-          requestedAt: {type: string, format: date-time}
+          orderNumber: {type: string}
+          customerRef: {type: string}
+          requestedAt: {type: string, format: date-time, description: Business time at which the customer asked}
     AuthorizePayment:
       name: AuthorizePayment
       headers: {$ref: "#/components/schemas/Envelope"}
@@ -93,6 +107,16 @@ components:
           paymentAttemptId: {type: string}
           amount: {$ref: "#/components/schemas/Money"}
           paymentMethodToken: {type: string}
+    CapturePayment:
+      name: CapturePayment
+      headers: {$ref: "#/components/schemas/Envelope"}
+      payload:
+        type: object
+        required: [orderId, paymentAttemptId, amount]
+        properties:
+          orderId: {type: string}
+          paymentAttemptId: {type: string}
+          amount: {$ref: "#/components/schemas/Money"}
     VoidAuthorization:
       name: VoidAuthorization
       headers: {$ref: "#/components/schemas/Envelope"}
@@ -102,6 +126,17 @@ components:
         properties:
           orderId: {type: string}
           paymentAttemptId: {type: string}
+    RefundPayment:
+      name: RefundPayment
+      headers: {$ref: "#/components/schemas/Envelope"}
+      payload:
+        type: object
+        required: [orderId, paymentAttemptId, amount, refundId]
+        properties:
+          orderId: {type: string}
+          paymentAttemptId: {type: string}
+          amount: {$ref: "#/components/schemas/Money"}
+          refundId: {type: string, description: Idempotency key of this refund}
   schemas:
     Envelope:
       type: object
@@ -139,4 +174,12 @@ components:
               lineTotal: {$ref: "#/components/schemas/Money"}
         total: {$ref: "#/components/schemas/Money"}
         tax: {$ref: "#/components/schemas/Money"}
-        deliveryAddress: {type: object}
+        deliveryAddress:
+          type: object
+          required: [line1, city, postalCode, country]
+          properties:
+            line1: {type: string}
+            line2: {type: string}
+            city: {type: string}
+            postalCode: {type: string}
+            country: {type: string}

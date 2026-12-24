@@ -9,9 +9,9 @@ assumptions:
     why: "Keeps one company across the cases and the solutions architecture examples."
     status: proposed
   - id: document-dates
-    value: "dates and versions in document control and change logs"
-    used_in: [order-api-spec, order-events-spec, threat-model, adr, deck]
-    why: "The handbook gives no dates; the examples use 2026-11 and 2026-12 dates."
+    value: "contracts published 2024-07-05, first release 2024-07-15, saved cards after a penetration test in October 2024, gift cards in March 2025, guidelines in August 2025; dates and versions in document control and change logs"
+    used_in: [case, order-api-spec, order-events-spec, api-guidelines, threat-model, adr, deck]
+    why: "The handbook gives no dates; the cases of this repository share the timeline of the Order service case."
     status: proposed
   - id: endpoints-and-identifiers
     value: "server URLs, problem type URIs, identifier formats and example payloads"
@@ -20,8 +20,8 @@ assumptions:
     status: proposed
   - id: list-default-range
     value: "the order list covers the last 12 months unless placedSince is given"
-    used_in: [order-api-spec]
-    why: "The handbook says a default date range was added after usage monitoring, not its length."
+    used_in: [case, order-api-spec, api-guidelines]
+    why: "The handbook says a default date range was added to the mobile query API after usage monitoring, not its length; the case applies the same default to the order list."
     status: proposed
   - id: client-timeouts
     value: "client timeout 4 seconds for placement with at most two retries; server deadline 1 second for reads and 10 seconds for a 500-item tracking update"
@@ -30,11 +30,11 @@ assumptions:
     status: proposed
   - id: partner-scopes
     value: "OAuth 2.0 client credentials with scopes orders.place, orders.read and tracking.write"
-    used_in: [order-api-spec]
+    used_in: [case, order-api-spec]
     why: "The handbook requires per-operation authorization for partners, not a mechanism."
     status: proposed
   - id: event-transport
-    value: "a Kafka-compatible log for events and a queue for commands, shown in AsyncAPI 3.0 with JSON Schema payloads; Avro in the registry"
+    value: "a Kafka-compatible log for events and AMQP queues for commands, shown in AsyncAPI 3.0 with JSON Schema payloads; Avro in the registry"
     used_in: [order-events-spec]
     why: "The handbook names a partitioned log, Avro and a registry, not products; AsyncAPI is the readable form."
     status: proposed
@@ -49,7 +49,22 @@ assumptions:
     why: "The handbook says a limit per customer; its window is the case's choice."
     status: proposed
   - id: guideline-extras
-    value: "problem types validation-failed (400), order-not-cancellable (409) and bulk-too-large (413); lint rule names; exceptions approved by the head of engineering; six-monthly review of the guidelines"
-    used_in: [api-guidelines]
-    why: "The handbook gives the key-conflict and out-of-stock problems and the design decisions; a complete guideline needs the rest of the registry and its governance."
+    value: "the registry of problem types beyond key conflict and out of stock; lint rule names; the exception for provider callbacks and its date; exceptions approved by the head of engineering; six-monthly review of the guidelines; two weeks of observation after a change of default; three months before an objective is set for a new API; one type rule without about:blank; the calls needed per goal in the old API beyond the figures the handbook gives"
+    used_in: [order-api-spec, api-guidelines]
+    why: "The handbook gives the key-conflict and out-of-stock problems and the design decisions; a contract and a guideline need the rest of the registry and its governance. The specification, the OpenAPI document and the guidelines use the same registry."
+    status: proposed
+  - id: compatible-changes
+    value: "the eleven compatible changes of the first year were released as 1.1.0 (five) and 1.2.0 (six)"
+    used_in: [order-api-spec]
+    why: "The handbook gives the total for the year, not how the changes were released."
+    status: proposed
+  - id: p95-objectives
+    value: "p95 latency of 1 second for order placement and 2 seconds from commit to publication of an event"
+    used_in: [order-api-spec, order-events-spec]
+    why: "The specification's front matter needs a p95; the handbook gives p99 objectives and a lag alert."
+    status: proposed
+  - id: payment-retry-window
+    value: "an order waits ten minutes for the customer to retry a payment that failed for a technical reason; the order shows the end of that time"
+    used_in: [order-api-spec]
+    why: "Same rule as in the Order service case (assumption payment-retry)."
     status: proposed

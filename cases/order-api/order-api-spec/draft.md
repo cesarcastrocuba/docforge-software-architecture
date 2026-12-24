@@ -16,7 +16,7 @@ sla:
   latency_p95_ms: 1000
   throughput: "500 order placements per second at peak"
 language: "en"
-date: "2026-12-08"
+date: "2025-06-16"
 document_control:
   version: "1.2.0"
   status: "Approved"
@@ -30,17 +30,17 @@ document_control:
     - "Ordering team's software architect"
   history:
     - version: "1.0.0"
-      date: "2026-11-20"
+      date: "2024-07-05"
       author: "Ordering team"
       changes: "First contract after the consumer-goal workshops; validated by prototypes against the mock server"
     - version: "1.1.0"
-      date: "2026-12-02"
+      date: "2025-03-17"
       author: "Ordering team"
-      changes: "Optional payments array for gift cards, within version 1"
+      changes: "Optional payments array for gift cards and four other optional fields, within version 1"
     - version: "1.2.0"
-      date: "2026-12-08"
+      date: "2025-06-16"
       author: "Ordering team"
-      changes: "Default date range on the order list; service levels and rate limits per partner; conformance tests"
+      changes: "Default date range on the order list and five other compatible changes after a first year of usage data"
 ---
 
 # Overview and Parties {#sec-overview}
@@ -66,13 +66,13 @@ The interface must make three behaviours safe at 500 placements per second: a re
 
 # Interaction Diagram {#sec-interaction}
 
-@fig-place shows the main exchange as the specification's examples write it: the backend for frontend places an order, receives `202 Accepted` with the order in a pending state, and polls the order resource until the outcome is known [@api-handbook-12-7].
+@fig-place shows the main exchange as the specification's examples write it: the backend for frontend places an order, receives `202 Accepted` with the order in `ACCEPTED`, and polls the order resource until the outcome is known [@api-handbook-12-7].
 
 ```diagram
 type: sequence
 id: fig-place
 title: "Placing an order and learning its outcome"
-alt: "The backend for frontend sends POST v1 orders with an idempotency key; the Order API answers 202 Accepted with a Location header, the order in PAYMENT_PENDING and a Retry-After of two seconds. A retry with the same key returns the same response. The backend for frontend then reads the order until it is CONFIRMED."
+alt: "The backend for frontend sends POST v1 orders with an idempotency key; the Order API answers 202 Accepted with a Location header, the order in ACCEPTED and a Retry-After of two seconds. A retry with the same key returns the same response. The backend for frontend then reads the order until it is CONFIRMED."
 participants:
   - {id: bff, kind: system, external: true, label: "Backend for frontend"}
   - {id: api, kind: container, label: "Order API"}
@@ -101,8 +101,9 @@ The table is generated from the OpenAPI contract named in the front matter.
 
 ```json
 {
-  "cartId": "cart_01JH9A2B7Q",
-  "deliveryAddress": {"line1": "12 Harbour Street", "city": "Bristol", "postalCode": "BS1 4QA", "country": "GB"},
+  "cartId": "cart_01JP4XF3E0",
+  "deliveryAddress": {"line1": "12 rue de la République", "city": "Lyon",
+                      "postalCode": "69002", "country": "FR"},
   "paymentMethodToken": "tok_hf_9f2c41"
 }
 ```
@@ -110,27 +111,44 @@ The table is generated from the OpenAPI contract named in the front matter.
 The API answers `202 Accepted` with a `Location` header pointing to `/v1/orders/{orderId}` and a body with the order identifier, the customer-facing order number and the status:
 
 ```json
-{ "orderId": "ord_01JH9A3C2X", "orderNumber": "HL-2612-48213", "status": "PAYMENT_PENDING",
-  "total": {"amount": 12950, "currency": "EUR"}, "placedAt": "2026-12-08T10:14:03Z" }
+{ "orderId": "ord_01JP4XHMFR", "orderNumber": "HL-2503-48213", "status": "ACCEPTED",
+  "total": {"amount": 12950, "currency": "EUR"}, "placedAt": "2025-03-12T10:14:03Z" }
 ```
 
-`Retry-After: 2` tells the client when to read the order first. When the stock for a line is no longer available, the API returns `409` with the problem type for out-of-stock items and the affected line identifiers, so the client can offer the customer a choice.
+`Retry-After: 2` tells the client when to read the order first. By then the order is usually `PAYMENT_PENDING` or already `CONFIRMED`.
+
+The API answers `409` with the affected line identifiers when a line is known to be sold out, so the client can offer the customer a choice [@api-handbook-12-7]. The check uses the Order service's own count of sellable units; the reservation in Inventory follows after the `202`. In the rare case that the reservation fails, the order becomes `REJECTED` with the reason `out_of_stock` and nothing is charged. A client must therefore handle both: the refusal at once and the rejection later.
 
 ## Read and list orders {#sec-op-read}
 
-`GET /v1/orders/{orderId}` returns one order; reads of a single order are answered within 300 milliseconds at p99 [@api-handbook-12-7]. `GET /v1/orders` lists the caller's orders newest first, with cursor pagination of at most 100 items. A list without `placedSince` covers the last 12 months [@api-assumptions]; the default was added in 1.2.0 after usage monitoring showed a few clients fetching several years of history with every line.
+`GET /v1/orders/{orderId}` returns one order; reads of a single order are answered within 300 milliseconds at p99 [@api-handbook-12-7]. `GET /v1/orders` lists the caller's orders newest first, with cursor pagination of at most 100 items. A list without `placedSince` covers the last 12 months [@api-assumptions]; the default was added in 1.2.0. Usage monitoring had shown a few queries of the mobile app fetching two years of history with every line; a default range and a cost limit there cut the load on the database by an order of magnitude [@api-handbook-12-7], and the list received the same default. No contract diff reports such a change, so it was announced to every consumer before the release.
 
 The order list is served from the order-history read model, which is consistent within one second and offers read-your-writes for thirty seconds after the customer's own change [@swa-handbook-a7].
 
 ## Cancel an order and retry a payment {#sec-op-actions}
 
-Actions that are not simple updates are modelled as action resources [@api-handbook-12-7]. `POST /v1/orders/{orderId}/cancellation` asks to cancel an order before shipment; the time of the request is the business time the Order aggregate compares with the shipment time. `POST /v1/orders/{orderId}/payment-retries` pays a declined order again with another method and starts a new payment attempt. Both answer `202` with the order and `409` when the order's state does not allow the action.
+Actions that are not simple updates are modelled as action resources [@api-handbook-12-7]. Both answer `202` with the order, and `409` when the order's state does not allow the action.
+
+`POST /v1/orders/{orderId}/cancellation` asks to cancel an order before shipment. The time at which the request arrives is the business time the service compares with the shipment time.
+
+`POST /v1/orders/{orderId}/payment-retries` starts a new payment attempt with the same or another method. It exists for technical failures, when the provider could not be reached or never received the attempt; the service has then already tried once more on its own. The order shows `paymentRetryUntil`, ten minutes later, and is rejected if nobody retries by then [@api-assumptions]. A payment that the bank declined makes the order `REJECTED`, which is final: the customer places a new order with another method.
+
+| Status of the order | Cancellation | Payment retry |
+| :--- | :--- | :--- |
+| `ACCEPTED` | Accepted; becomes `CANCELLED` | `409` |
+| `PAYMENT_PENDING`, attempt in progress | Accepted; stays pending with `cancellationRequestedAt` and becomes `CANCELLED` when the outcome is known, or `REJECTED` if the bank declines | `409` |
+| `PAYMENT_PENDING` with `paymentRetryUntil` | Accepted; becomes `CANCELLED` | Accepted |
+| `CONFIRMED`, not shipped | Accepted; becomes `CANCELLED`; the payment is voided or refunded | `409` |
+| `CONFIRMED`, shipped | `409`; the customer uses the returns process | `409` |
+| `REJECTED`, `CANCELLED` | `409` | `409` |
+
+: Actions allowed per state {#tbl-actions}
 
 ## Partner operations {#sec-op-partners}
 
 `GET /v1/partner/shipped-orders?shippedSince=` returns orders shipped since a time, with their tracking numbers. The tracking number was missing from the first draft of this representation; the partner team found the gap while prototyping against the mock server, and it was added before any code was written [@api-handbook-12-7].
 
-`POST /v1/partner/tracking-updates` updates tracking for up to 500 shipments in one call and answers `207` with a result per item. The partner whose nightly loop had made 40,000 calls now makes about eighty [@api-handbook-12-7]. Larger uploads go to an asynchronous job outside this version.
+`POST /v1/partner/tracking-updates` updates tracking for up to 500 shipments in one call and answers `207` with a result per item. The partner whose nightly loop had made 40,000 calls now makes about eighty [@api-handbook-12-7]. Larger uploads go to an asynchronous job, which has a contract of its own.
 
 # Data Model {#sec-data_model}
 
@@ -148,7 +166,9 @@ Actions that are not simple updates are modelled as action resources [@api-handb
 | `orderId` | string | Opaque and stable; safe to show in partner systems |
 | `orderNumber` | string | Customer-facing number used in e-mails and the contact centre |
 | `status` | string | `ACCEPTED`, `PAYMENT_PENDING`, `CONFIRMED`, `REJECTED` or `CANCELLED` [@swa-handbook-a7] |
-| `statusReason` | string | Present for `REJECTED` and `CANCELLED`: `out_of_stock`, `payment_declined`, `customer_request` |
+| `statusReason` | string | Present for `REJECTED` and `CANCELLED`: `out_of_stock`, `payment_declined`, `payment_not_completed`, `customer_request` |
+| `cancellationRequestedAt` | date-time | Present while a cancellation waits for a payment outcome |
+| `paymentRetryUntil` | date-time | Present after a technical payment failure; a retry is accepted until then |
 | `total` | object | Integer amount in minor units and an ISO 4217 currency |
 | `trackingNumber` | string | Present once shipped |
 
@@ -162,24 +182,28 @@ Every `POST` requires an `Idempotency-Key`, stored for 24 hours [@api-handbook-1
 
 - The same key with the same body returns the stored response, without creating a second order or a second cancellation.
 - The same key with a different body returns `422` with the problem type for a key conflict.
+- The same key while the first request is still running returns `409` with the problem type for a request in progress; the client waits and repeats.
 - The key is stored in the same transaction as the order, so a crash after the commit and before the response is answered correctly when the client retries.
-- A new attempt to buy, after a rejection, is a new order with a new key; a new attempt to pay is a payment retry on the same order.
+- Only final answers are stored. A `429` or `503` is not, so the same key can succeed later.
+- A new attempt to buy, after a rejection, is a new order with a new key. A payment retry has its own key too, on the same order.
 
 `GET` operations are safe and can be repeated freely.
 
 # Errors {#sec-errors}
 
-Errors are RFC 9457 problem details (`application/problem+json`) with stable `type` URIs. No internal code, stack trace or provider decline code appears in a problem [@api-handbook-12-7].
+Errors are RFC 9457 problem details (`application/problem+json`) with stable `type` URIs under `https://api.harbourline.example`. The table is the registry of version 1; the API design guidelines reproduce it, and the build compares the two. No internal code, stack trace or provider decline code appears in a problem [@api-handbook-12-7].
 
 | Status | Problem type | Meaning | Consumer action |
 | :--- | :--- | :--- | :--- |
 | 401 | `/problems/unauthenticated` | Missing or invalid token | Refresh the token; do not retry unchanged |
+| 403 | `/problems/insufficient-scope` | The partner's credentials lack the operation's scope | Ask the partner integration lead for the scope |
 | 404 | `/problems/order-not-found` | No such order for this caller | Do not retry; the caller may not see other customers' orders |
 | 409 | `/problems/out-of-stock` | Lines no longer available; `affectedLines` lists them | Offer the customer a choice |
 | 409 | `/problems/invalid-state` | The order's state does not allow the action | Read the order; show its state |
+| 409 | `/problems/request-in-progress` | The first request with this key has not finished | Wait for `Retry-After`; repeat with the same key |
 | 413 | `/problems/batch-too-large` | More than 500 items in one tracking update | Split the batch |
 | 422 | `/problems/idempotency-key-conflict` | Same key, different body | Fix the client; do not retry |
-| 422 | `/problems/validation` | The request failed validation | Fix the request |
+| 422 | `/problems/validation` | The body cannot be read or a field is wrong; `errors` lists the fields | Fix the request |
 | 429 | `/problems/rate-limited` | Rate limit reached | Wait for `Retry-After` |
 | 503 | `/problems/unavailable` | Overloaded or a dependency failed before commit | Retry with the same key after `Retry-After` |
 
@@ -192,7 +216,7 @@ A `404` is returned, not a `403`, when a caller asks for an order that exists bu
 | Operation | Server deadline | Client advice | Why |
 | :--- | :--- | :--- | :--- |
 | Place an order | 3 seconds, propagated to every call inside [@swa-handbook-a7] | Timeout at 4 seconds; retry with the same key, at most twice, with jittered backoff | The key makes a retry safe; the client's timeout must exceed the server's deadline |
-| Read an order | 1 second | Retry freely with backoff | Safe operation |
+| Read an order | 1 second [@api-assumptions] | Retry freely with backoff | Safe operation |
 | Cancel, retry payment | 3 seconds | Retry with the same key | Idempotent by key |
 | Tracking update | 10 seconds for 500 items | Retry the whole batch with the same key | Per-item results are stored with the key |
 
@@ -205,7 +229,7 @@ A `503` before commit means no order was created; a timeout on the client side d
 - **Data.** No card data crosses this interface; payment methods are tokens from the provider's hosted fields. Customer e-mail addresses are not part of the order representation.
 - **Abuse.** Per-caller rate limits; request size and depth limits from the shared parsing configuration [@api-handbook-18-8].
 
-The threat model of this case covers the saved-payment-method endpoints, which use the same backend for frontend and authorization model.
+The endpoints for saved payment methods are not part of this contract: only the backends for frontend call them, and they are specified with the Payment module. The threat model of this case covers them.
 
 # Non-Functional Requirements and SLA {#sec-nfr_sla}
 
@@ -251,6 +275,8 @@ The major version is in the path. Compatible changes, such as an optional field,
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
-| 1.0.0 | 2026-11-20 | Placement, reads, cancellation, payment retry, partner operations |
-| 1.1.0 | 2026-12-02 | Optional `payments` array for gift cards; the single-method field is still accepted |
-| 1.2.0 | 2026-12-08 | Default 12-month range on the order list; service levels and partner rate limits stated in the contract |
+| 1.0.0 | 2024-07-05 | Placement, reads, cancellation, payment retry, partner operations; service levels and partner rate limits |
+| 1.1.0 | 2025-03-17 | Optional `payments` array for gift cards, the single-method field is still accepted; four other optional fields, among them `cancellationRequestedAt` and `paymentRetryUntil` |
+| 1.2.0 | 2025-06-16 | Default 12-month range on the order list; five other compatible changes, among them the per-item `problem` in tracking results |
+
+The two releases carry the eleven compatible changes of the first year; the repository's changelog lists each with the consumers it affects [@api-assumptions]. There has been no breaking change [@api-handbook-12-7].

@@ -18,7 +18,7 @@ sla:
   latency_p95_ms: 2000
   throughput: "About 500 OrderConfirmed events per second at peak"
 language: "en"
-date: "2026-12-08"
+date: "2025-03-17"
 document_control:
   version: "1.1.0"
   status: "Approved"
@@ -32,18 +32,18 @@ document_control:
     - "Ordering team's software architect"
   history:
     - version: "1.0.0"
-      date: "2026-11-21"
+      date: "2024-07-05"
       author: "Ordering team"
       changes: "Schema of OrderConfirmed agreed with its four consumers before implementation"
     - version: "1.1.0"
-      date: "2026-12-08"
+      date: "2025-03-17"
       author: "Ordering team"
       changes: "Optional paymentMethods on OrderConfirmed for gift cards; consumer lag objectives; replay rules"
 ---
 
 # Overview and Parties {#sec-overview}
 
-ORDER-EVENTS-v1 is the asynchronous contract of the Order service: the integration events it publishes about every order, and the commands its saga sends to Payment [@api-handbook-14-7]. It replaced a synchronous chain in which Ordering called Notification, Loyalty and the warehouse system in turn, so that a slow warehouse delayed confirmations and a Loyalty failure rolled back the order.
+ORDER-EVENTS-v1 is the asynchronous contract of the Order service: the integration events it publishes about every order, and the commands its saga sends to Payment [@api-handbook-14-7]. It replaced a synchronous chain in which Ordering called Notification, Loyalty and the warehouse system in turn, so that a slow warehouse delayed confirmations and a Loyalty failure rolled back the order. Since the change, the p99 of a confirmation has fallen from 1.8 to 0.4 seconds, and orders were confirmed throughout a two-hour outage of Loyalty [@api-handbook-14-7].
 
 This document is for the teams that consume the events and for the ordering team that publishes them. The AsyncAPI 3.0 document at `contracts/order-events.yaml` is the readable form of the contract; the schemas themselves are registered in Avro in the schema registry, and the producer's build checks every change against it.
 
@@ -55,7 +55,7 @@ This document is for the teams that consume the events and for the ordering team
 
 ## Scope and purpose {#sec-scope}
 
-The contract separates intent from fact. `AuthorizePayment` is a command to one recipient, Payment, which must act on it; `OrderConfirmed` is an event that any subscriber may react to, and the producer does not know or wait for them [@api-handbook-14-7]. Reactions to confirmation are independent of each other, so they are choreographed; the payment steps are ordered and compensated, so they are orchestrated by the saga (ADR-0002 of the Order service case).
+The contract separates intent from fact. `AuthorizePayment` is a command to one recipient, Payment, which must act on it; `OrderConfirmed` is an event that any subscriber may react to, and the producer does not wait for any of them [@api-handbook-14-7]. Reactions to confirmation are independent of each other, so they are choreographed; the payment steps are ordered and compensated, so they are orchestrated by the saga (ADR-0002 of the Order service case). Payment answers with its own events, `PaymentAuthorized` and `PaymentFailed`, which belong to Payment's contract and are not repeated here.
 
 # Interaction Diagram {#sec-interaction}
 
@@ -84,7 +84,7 @@ relations:
   - {from: outbox, to: relay, label: "committed rows"}
   - {from: relay, to: topic, label: "order events"}
   - {from: relay, to: queue, label: "commands"}
-  - {from: queue, to: payment, label: "AuthorizePayment"}
+  - {from: queue, to: payment, label: "one command"}
   - {from: payment, to: provider, label: "authorize"}
   - {from: topic, to: subscribers, label: "OrderConfirmed"}
   - {from: topic, to: analytics, label: "all events, replay"}
@@ -116,11 +116,14 @@ Every message carries an envelope and a body [@api-handbook-14-7]. The envelope 
 
 ```json
 {
-  "orderId": "ord_01JH9A3C2X", "orderNumber": "HL-2612-48213", "customerRef": "cus_7Q2M",
+  "orderId": "ord_01JP4XHMFR", "orderNumber": "HL-2503-48213", "customerRef": "cus_7Q2M",
   "lines": [{"sku": "JKT-ALP-M-BLU", "quantity": 1,
-             "unitPrice": {"amount": 12950, "currency": "EUR"}, "lineTotal": {"amount": 12950, "currency": "EUR"}}],
+             "unitPrice": {"amount": 12950, "currency": "EUR"},
+             "lineTotal": {"amount": 12950, "currency": "EUR"}}],
   "total": {"amount": 12950, "currency": "EUR"}, "tax": {"amount": 2158, "currency": "EUR"},
-  "deliveryAddress": {"city": "Bristol", "country": "GB"}, "confirmedAt": "2026-12-08T10:14:06Z"
+  "deliveryAddress": {"line1": "12 rue de la République", "city": "Lyon",
+                      "postalCode": "69002", "country": "FR"},
+  "confirmedAt": "2025-03-12T10:14:06Z", "paymentMethods": ["card"]
 }
 ```
 
@@ -128,7 +131,7 @@ Every field is documented in the generated event catalogue with the consumers th
 
 ## Payment commands {#sec-msg-commands}
 
-`AuthorizePayment` carries the order, the `paymentAttemptId` and the amount; Payment uses the attempt identifier as the provider's idempotency key. `VoidAuthorization` undoes an authorization when the order cannot proceed; it is a new business action, idempotent by the same attempt identifier. Commands travel on a queue, not on the event topic, because each has exactly one recipient that must act.
+`AuthorizePayment` carries the order, the `paymentAttemptId` and the amount; Payment uses the attempt identifier as the provider's idempotency key. `CapturePayment` takes the authorized amount once the order is confirmed. `VoidAuthorization` releases an authorization that was not captured, when the order cannot proceed or is cancelled; `RefundPayment` returns captured money, with a `refundId` of its own because one payment can be refunded in parts. Each is idempotent by its identifier. Commands travel on a queue, not on the event topic, because each has exactly one recipient that must act.
 
 # Data Model {#sec-data_model}
 
@@ -136,10 +139,12 @@ Every field is documented in the generated event catalogue with the consumers th
 | :--- | :--- | :--- | :--- |
 | `OrderAccepted` | Event | Order state at acceptance | Analytics |
 | `OrderConfirmed` | Event | Order state at confirmation | Notification, Loyalty, Fulfilment, analytics |
-| `OrderRejected` | Event | Order identifier and reason | Notification, analytics |
-| `OrderCancelled` | Event | Order identifier and the business time of the request | Notification, Loyalty, Fulfilment, analytics |
+| `OrderRejected` | Event | Order identifier and number, customer reference, reason | Notification, analytics |
+| `OrderCancelled` | Event | Order identifier and number, customer reference, business time of the request | Notification, Loyalty, Fulfilment, analytics |
 | `AuthorizePayment` | Command | Attempt identifier, amount, method token | Payment |
+| `CapturePayment` | Command | Attempt identifier, amount | Payment |
 | `VoidAuthorization` | Command | Attempt identifier | Payment |
+| `RefundPayment` | Command | Attempt identifier, refund identifier, amount | Payment |
 
 : Messages and their consumers {#tbl-messages-consumers}
 
@@ -183,13 +188,13 @@ messages:
 
 # Timeouts and Retries {#sec-timeouts}
 
-Publication is not on the customer's path: the order is acknowledged once it and its outbox row are committed. The relay retries publication indefinitely with backoff and alerts when the outbox lag exceeds thirty seconds [@order-handbook-15-7]. Consumers retry five times with backoff and jitter before dead-lettering. Payment's command handling has its own provider timeout of 1.5 seconds and never retries an authorization with a new attempt identifier [@swa-handbook-a7].
+Publication is not on the customer's path: the order is acknowledged once it and its outbox row are committed. The relay retries publication indefinitely with backoff and alerts when the outbox lag exceeds thirty seconds [@order-handbook-15-7]. Consumers retry five times with backoff and jitter before dead-lettering. Payment's command handling has its own provider timeout of 1.5 seconds and never changes the attempt identifier when it repeats a call [@swa-handbook-a7].
 
 # Security {#sec-security}
 
 - Producers and consumers authenticate to the broker with service identities; the broker grants write on `orders.order-events.v1` to the Order service only, and read per consumer group.
 - No message carries card data or the customer's e-mail address; the customer reference is resolved by the consumers that are allowed to.
-- Messages are encrypted in transit; the topic's 30-day retention is the longest any personal data in it is kept.
+- Messages are encrypted in transit; the topic keeps them, delivery address included, for 30 days. A consumer that stores the address longer answers for it in its own retention schedule.
 
 # Non-Functional Requirements and SLA {#sec-nfr_sla}
 
@@ -197,7 +202,7 @@ At the design peak, the confirmation flow produces about 500 `OrderConfirmed` ev
 
 | Requirement | Target | Measured by |
 | :--- | :--- | :--- |
-| Publication delay | Outbox lag under 30 seconds | Outbox lag alert |
+| Publication delay | 95% within 2 seconds of the commit [@api-assumptions]; alert when the outbox lag passes 30 seconds | Outbox lag |
 | Notification lag | Oldest unprocessed confirmation under 2 minutes; customers expect the e-mail within five | Consumer-group lag alert [@api-handbook-14-7] |
 | Retention | 30 days, so a defect found within a month can be repaired by replay | Topic configuration |
 | Throughput | About 500 confirmations per second at peak | Producer metrics |
@@ -224,5 +229,5 @@ The replay mode of every consumer suppresses external side effects, so a replay 
 
 | Version | Date | Change |
 | :--- | :--- | :--- |
-| 1.0.0 | 2026-11-21 | Four order events and two payment commands |
-| 1.1.0 | 2026-12-08 | Optional `paymentMethods` on `OrderConfirmed` for gift cards; lag objectives and replay rules |
+| 1.0.0 | 2024-07-05 | Four order events and four payment commands |
+| 1.1.0 | 2025-03-17 | Optional `paymentMethods` on `OrderConfirmed` for gift cards; lag objectives and replay rules |
