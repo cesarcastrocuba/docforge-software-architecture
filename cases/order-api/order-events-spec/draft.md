@@ -151,7 +151,7 @@ The saga sends one `AuthorizePayment` per payment method, each with its own atte
 [
   {"orderId": "ord_01JP5C7T2D", "paymentAttemptId": "pay_01JP5C7W4A",
    "amount": {"amount": 5000, "currency": "EUR"},
-   "giftCardCode": "GC-7KQ2-M9XT-41PD"},
+   "giftCardCode": "GC-EXAMPLE-0001"},
   {"orderId": "ord_01JP5C7T2D", "paymentAttemptId": "pay_01JP5C7X8E",
    "amount": {"amount": 7950, "currency": "EUR"},
    "savedPaymentMethod": {"savedPaymentMethodId": "pm_4T8K", "customerRef": "cus_7Q2M",
@@ -187,7 +187,7 @@ An order has at most one attempt in progress, so the saga sends the second comma
 Delivery is at least once, so every consumer is written for a second delivery [@api-handbook-14-7]:
 
 - Loyalty and Notification keep an inbox: the `eventId` is recorded in the same transaction as the effect, and a repeated identifier is ignored.
-- Fulfilment keeps a version check per order, so an older event never reverts a shipment to an earlier state.
+- Fulfilment keeps the `occurredAt` of the last event applied per order and ignores an earlier one, so an older event never reverts a shipment to an earlier state.
 - Payment uses `paymentAttemptId` as the provider's idempotency key, and as the key of a gift card's debit, so a repeated `AuthorizePayment` never charges twice.
 - Each consumer's build includes the shared fixture that delivers every message twice and out of order and asserts a single effect.
 

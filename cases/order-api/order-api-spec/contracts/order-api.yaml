@@ -48,7 +48,7 @@ paths:
                   cartId: "cart_01JP5C6R9B"
                   deliveryAddress: {line1: "12 rue de la République", city: "Lyon", postalCode: "69002", country: "FR"}
                   payments:
-                    - {method: gift_card, token: "GC-7KQ2-M9XT-41PD", amount: {amount: 5000, currency: "EUR"}}
+                    - {method: gift_card, token: "GC-EXAMPLE-0001", amount: {amount: 5000, currency: "EUR"}}
                     - {method: card, savedPaymentMethodId: "pm_4T8K", amount: {amount: 7950, currency: "EUR"}}
       responses:
         "202":
@@ -212,7 +212,7 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/OrderPage"}
-              example: {items: [{orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CONFIRMED, trackingNumber: "TRK-5520193", total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}]}
+              example: {items: [{orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CONFIRMED, trackingNumber: "TRK-5520193", total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z", shippedAt: "2025-03-20T15:42:10Z"}]}
         "401": {$ref: "#/components/responses/Unauthenticated"}
         "403": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}
@@ -287,7 +287,7 @@ components:
       name: Idempotency-Key
       in: header
       required: true
-      description: Client-generated key; the same key and body return the stored response for 24 hours
+      description: Client-generated key, scoped to the caller and the operation; the same key and body return the stored response for 24 hours
       schema: {type: string, maxLength: 64}
     Traceparent:
       name: traceparent
@@ -431,6 +431,7 @@ components:
               lineTotal: {$ref: "#/components/schemas/Money"}
         trackingNumber: {type: string}
         placedAt: {type: string, format: date-time}
+        shippedAt: {type: string, format: date-time, description: "When the order was shipped; absent before that. A partner continues its poll of shipped orders from the latest value it received"}
     OrderPage:
       type: object
       properties:

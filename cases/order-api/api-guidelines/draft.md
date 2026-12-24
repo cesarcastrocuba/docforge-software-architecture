@@ -68,7 +68,7 @@ Each rule has an identifier that design reviews and lint reports quote. A rule t
 
 # Errors {#sec-errors}
 
-Errors are problem details with stable types. The table is the registry. The Order API returns all of these types, its OpenAPI document names them, and the build fails when the two lists differ. A new API reuses a type whose meaning fits and adds a new one here before using it.
+Errors are problem details with stable types. The table is the registry. The Order API returns all of these types, its OpenAPI document names them, and the build of any API fails when it names a type that is not in the registry. A new API reuses a type whose meaning fits and adds a new one here before using it.
 
 RFC 9457 allows the type `about:blank` when the status code says everything. The checkout does not use it, because partners' clients branch on `type` alone, and one rule without exceptions was simpler to explain to them [@api-assumptions].
 

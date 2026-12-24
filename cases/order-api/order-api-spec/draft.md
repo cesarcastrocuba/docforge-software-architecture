@@ -112,7 +112,7 @@ A customer who chose a saved card sends its identifier instead of a token: `"sav
 
 ```json
 "payments": [
-  {"method": "gift_card", "token": "GC-7KQ2-M9XT-41PD",
+  {"method": "gift_card", "token": "GC-EXAMPLE-0001",
    "amount": {"amount": 5000, "currency": "EUR"}},
   {"method": "card", "savedPaymentMethodId": "pm_4T8K",
    "amount": {"amount": 7950, "currency": "EUR"}}
@@ -191,6 +191,7 @@ A request carries exactly one of the three payment fields. With none or more tha
 | `paymentRetryUntil` | date-time | Present after a technical payment failure; a retry is accepted until then |
 | `total` | object | Integer amount in minor units and an ISO 4217 currency |
 | `trackingNumber` | string | Present once shipped |
+| `shippedAt` | date-time | Since 1.2.0: present once shipped; a partner continues its poll of shipped orders from the latest value it received |
 
 : Order representation fields {#tbl-order-fields}
 
@@ -200,6 +201,7 @@ Consumers ignore fields they do not know, and treat an unknown `status` as "in p
 
 Every `POST` requires an `Idempotency-Key`, stored for 24 hours [@api-handbook-12-7].
 
+- A key belongs to one caller and one operation. The same value from another caller, or on another operation, is a different key, so no caller can receive an answer stored for someone else.
 - The same key with the same body returns the stored response, without creating a second order or a second cancellation.
 - The same key with a different body returns `422` with the problem type for a key conflict.
 - The same key while the first request is still running returns `409` with the problem type for a request in progress; the client waits and repeats.
@@ -212,7 +214,7 @@ Every `POST` requires an `Idempotency-Key`, stored for 24 hours [@api-handbook-1
 
 # Errors {#sec-errors}
 
-Errors are RFC 9457 problem details (`application/problem+json`) with stable `type` URIs under `https://api.harbourline.example`. The table is the registry of version 1; the API design guidelines reproduce it, and the build compares the two. No internal code, stack trace or provider decline code appears in a problem [@api-handbook-12-7].
+Errors are RFC 9457 problem details (`application/problem+json`) with stable `type` URIs under `https://api.harbourline.example`. The table is the registry of version 1; the API design guidelines reproduce it, and the build fails when a type is missing there. No internal code, stack trace or provider decline code appears in a problem [@api-handbook-12-7].
 
 | Status | Problem type | Meaning | Consumer action |
 | :--- | :--- | :--- | :--- |
@@ -295,6 +297,7 @@ The major version is in the path. Compatible changes, such as an optional field,
 | Place an order with a gift card and a card that the bank declines | Order ends `REJECTED` with `payment_declined`; the gift card's balance is as before |
 | Retry the card payment of an order whose gift card was debited | One new attempt for the card's amount; the gift card is not debited again |
 | Send the same key twice at once | One order; the second answer is `409` with the request-in-progress problem type, or the stored response |
+| Send a key that another caller has used | A new order; the other caller's response is never returned |
 | Read another customer's order | `404` |
 | Call any operation without its scope | `403` with the insufficient-scope problem type |
 | 501 tracking items | `413` with the batch-too-large problem type |
@@ -309,6 +312,6 @@ The major version is in the path. Compatible changes, such as an optional field,
 | :--- | :--- | :--- |
 | 1.0.0 | 2024-07-05 | Placement, reads, cancellation, payment retry, partner operations; service levels and partner rate limits. `savedPaymentMethodId` is in the contract from the start and answers `422` until saved cards launch |
 | 1.1.0 | 2025-03-17 | Optional `payments` array for gift cards, the two single-method fields are still accepted; four other optional fields, among them `cancellationRequestedAt` and `paymentRetryUntil` |
-| 1.2.0 | 2025-06-16 | Default 12-month range on the order list; five other compatible changes, among them the per-item `problem` in tracking results |
+| 1.2.0 | 2025-06-16 | Default 12-month range on the order list; five other compatible changes, among them the per-item `problem` in tracking results and `shippedAt` |
 
 The two releases carry the eleven compatible changes of the first year; the repository's changelog lists each with the consumers it affects [@api-assumptions]. There has been no breaking change [@api-handbook-12-7].

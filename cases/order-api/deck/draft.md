@@ -150,7 +150,7 @@ Kicker: Decision
 # We ask you to endorse three things today
 
 ## The contracts
-- ORDER-API-v1 and ORDER-EVENTS-v1 as published
+- ORDER-API-v1 and ORDER-EVENTS-v1, approved on 5 July, as the only way in
 - Breaking changes only with a new version
 
 ## The retirement notice

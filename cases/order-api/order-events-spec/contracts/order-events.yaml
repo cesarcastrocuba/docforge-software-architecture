@@ -127,7 +127,7 @@ components:
         - name: cardToken
           payload: {orderId: "ord_01JP4XHMFR", paymentAttemptId: "pay_01JP4XHQ7K", amount: {amount: 12950, currency: "EUR"}, paymentMethodToken: "tok_hf_9f2c41"}
         - name: giftCardOfMixedOrder
-          payload: {orderId: "ord_01JP5C7T2D", paymentAttemptId: "pay_01JP5C7W4A", amount: {amount: 5000, currency: "EUR"}, giftCardCode: "GC-7KQ2-M9XT-41PD"}
+          payload: {orderId: "ord_01JP5C7T2D", paymentAttemptId: "pay_01JP5C7W4A", amount: {amount: 5000, currency: "EUR"}, giftCardCode: "GC-EXAMPLE-0001"}
         - name: savedCardOfMixedOrder
           payload:
             orderId: "ord_01JP5C7T2D"
