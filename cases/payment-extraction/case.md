@@ -9,8 +9,8 @@ source:
 # Extracting Payment from the core
 
 This is the brief the head of engineering hands to the Payment team's software
-architect eighteen months after the modular core of the Order service went
-live. Requirements marked *(handbook)* come from the source sections named in
+architect in December 2025, close to eighteen months after the modular core of
+the Order service went live in July 2024. Requirements marked *(handbook)* come from the source sections named in
 the provenance; figures marked *(assumed)* are illustrative and listed in
 `assumptions.yaml`.
 
@@ -23,25 +23,29 @@ of them are met for one module.
 Harbourline Outfitters, the online outdoor retailer of the earlier cases, runs
 its checkout on the Order service core: Cart and Pricing, Ordering, Payment and
 Customer in one deployment, with Catalogue as a separate service *(handbook)*.
-The teams have grown from two teams of four to five stream-aligned teams, a
-pricing team and a platform team; a payment team of five forms around Payment
-for its extraction *(handbook)*.
+The two teams of four that rebuilt the checkout become five stream-aligned
+teams, a pricing team and a platform team in January 2026; a payment team of
+five forms around Payment for its extraction *(handbook; the date is assumed)*.
 
-Payment was built to be extracted. It has its own schema, its own transaction
-boundary and an interface that only the orchestrator in Ordering calls, through
-commands on the broker; no query joins across its boundary *(handbook)*.
+Payment was built to be extracted. It has its own schema and its own transaction
+boundary, and no query joins across it. An order is paid only through commands
+that the orchestrator in Ordering sends on the broker *(handbook)*. Saved cards,
+added in October 2024, gave Payment a second way in: HTTP endpoints for the
+backends for frontend and the support screen, and one for the provider's
+callbacks. The threat model of the Order API case describes them.
 
 ## 2. Business context and drivers
 
 - **A regulatory audit.** The audit requires that the component handling
   payment data run with its own access controls, its own deployment approvals
   and its own audit trail *(handbook)*. The finding must be closed before the
-  audit's follow-up at the end of March 2027 *(assumed)*.
+  audit's follow-up at the end of March 2026 *(assumed)*.
 - **A different rhythm.** Payment's changes follow the provider's calendar and
   the audit's approvals; Ordering and Pricing ship several times a week for
   campaigns. The gap has held for two quarters *(assumed)*.
-- **The campaign calendar.** The spring campaign starts in March; no change to
-  payment may run during it *(assumed)*.
+- **The campaign calendar.** The annual sale is on 8 January, and a smaller
+  spring campaign starts in March. No change to payment may run during either
+  *(assumed)*.
 
 ## 3. Current state
 
@@ -50,7 +54,7 @@ commands on the broker; no query joins across its boundary *(handbook)*.
 | Deployment | One core deployment, one pipeline, one on-call rotation |
 | Access | Every core developer can change Payment and reach its schema through the core's tooling |
 | Data | `payment` schema in the core database; event-sourced ledger at up to 600 events per second at peak *(handbook)* |
-| Collaboration | `AuthorizePayment` and `CapturePayment` sent as commands through the broker, even inside one unit *(handbook)* |
+| Collaboration | `AuthorizePayment` and `CapturePayment` sent as commands through the broker, even inside one unit *(handbook)*; saved methods and provider callbacks over HTTP |
 | Verification | Contract tests on Payment's port; architecture tests forbid reaching its implementation *(handbook)* |
 
 ## 4. The problem
@@ -81,7 +85,9 @@ and without a step we cannot undo until we are sure?*
 **In scope**
 
 - Payment's code, schema, ledger streams and finance projections.
-- The provider credentials and the egress route through the ambassador.
+- The saved payment methods with their audit log, and the endpoints for them and
+  for the provider's callbacks.
+- The provider credentials and the ambassador that carries the provider calls.
 - The removal of Payment from the core's repository, pipeline and database.
 
 **Out of scope**
@@ -97,7 +103,8 @@ and without a step we cannot undo until we are sure?*
 | Head of engineering (sponsor) | Audit closed without slowing the other teams | Approves the decision and the plan (A) |
 | Payment team's software architect | A move that can be reversed and verified | Writes the decision, plan, data architecture and register (R) |
 | Ordering and pricing teams | No change to their releases; short freezes | Consulted (C) |
-| Platform team | Namespace, pipeline and access group from templates | Consulted; builds them (C) |
+| Platform team | Namespace, pipeline, access group and gateway routes from templates | Consulted; builds them (C) |
+| Storefront team | Saved cards that keep working; the pause of the schema move | Consulted (C) |
 | Security engineering | Evidence for each control | Approves the controls (A) |
 | Finance systems | Ledger and reconciliation unchanged | Consulted on the projections (C) |
 
@@ -110,6 +117,8 @@ and without a step we cannot undo until we are sure?*
 2. Keep the event-sourced ledger and the gift-card balances complete and in
    sequence.
 3. Reconcile with the provider's settlement file every night.
+4. Keep customers' saved payment methods, their audit log and the provider's
+   callbacks working through every step.
 
 **Architecturally significant quality requirements, ranked**
 
@@ -125,7 +134,8 @@ and without a step we cannot undo until we are sure?*
 
 - No change to Payment's public interface or the command contracts.
 - The broker delivers at least once; consumers keep an inbox *(handbook)*.
-- No step during a campaign or in the last week of a month *(assumed)*.
+- No change in production during a campaign or in the last seven days of a
+  month, when finance closes its books *(assumed)*.
 - Technology neutrality: the handbook names no products *(handbook)*.
 
 ## 10. Assumptions and open questions
@@ -154,7 +164,9 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
    condition as its own trigger.
 2. **Run, switch, move, delete.** The migration plan runs the service on the
    existing schema, switches consumers by configuration, moves the schema with
-   change data capture, and deletes the old code last.
+   change data capture, and deletes the old code last. The copy back to the old
+   schema runs before the first payment reaches the new database, so a reversal
+   loses none.
 3. **An append-only ledger moved safely.** The data architecture validates the
    move per stream, by count, sequence and hash, and keeps personal data out of
    the events.
@@ -166,7 +178,28 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 
 - One more pipeline, database, network hop and on-call rotation *(handbook)*.
 - No rollback by configuration after Payment's code leaves the core.
+- For the 25 minutes of the schema move, early on a Tuesday, customers can use
+  their saved cards but not add or remove one.
 - Payment keeps sharing the core's broker cluster.
+- Finance cannot total payments by customer from the ledger, because its events
+  name no customer. The data protection officer asked for that before the move.
+
+## What happened
+
+| Date | Event |
+| --- | --- |
+| 12 to 19 January 2026 | The Payments service runs in shadow for a week. It builds the same authorizations as the module |
+| 20 January | The consumers and the routes of the HTTP endpoints are switched by configuration |
+| 10 February | The schema moves to its own database with a pause of the consumers and a short dual-run |
+| 20 February | Payment's code is out of the core; the old schema is archived |
+| End of March | The audit's follow-up closes the finding |
+
+The extraction took six weeks and caused no incident a customer could see.
+Reconciliation with the provider showed no difference at any step. The costs
+that the decision record had named arrived too: one more pipeline, a network hop
+with its own timeouts, and on-call duty for a second service *(handbook; the
+dates and the audit's closure are assumed)*. The condition for merging Payment
+back into the core stays in the record.
 
 ## Views
 
@@ -175,7 +208,7 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 | Deployment, today | The core with its Payment module | Migration plan |
 | Deployment, transition | What moves where, with the dual-run copy | Migration plan |
 | Deployment, target | Payment in its own namespace and database | Migration plan, deck |
-| Data flow | Commands, ledger, projections and reconciliation | Data architecture |
+| Data flow | Commands, saved methods, callbacks, ledger, projections and reconciliation | Data architecture |
 | Unit chart | Workloads per place after each step | Deck |
 
 ## Tech stack of the design

@@ -9,12 +9,12 @@ assumptions:
     why: "Keeps one company across the cases and the solutions architecture examples."
     status: proposed
   - id: document-dates
-    value: "evaluation dated 2026-10 and 2026-11; review 2026-12-15; sale on 2027-01-08; re-check on 2027-01-06"
+    value: "last year's sale in January 2025; evaluation dated 2025-10-30 and 2025-11-06; changes live by 2025-12-04; review 2025-12-15; re-check on 2026-01-07 at 16:00; sale on 2026-01-08 at 08:00; freeze from 6 to 9 January"
     used_in: [case, tech-eval, readiness, deck]
     why: "The handbook does not date the sale."
     status: proposed
   - id: profile-figures
-    value: "about 60% of placement time waiting for locks and database CPU about 45% at last year's peak minute; prototype p99 610 ms, lock waits under 5%, CPU about 55%"
+    value: "about 60% of placement time waiting for locks and database CPU about 25% in the replay of last year's peak minute; one order in five contained one of ten items, the hottest in 8% of orders; bursts of 700 per second within the peak minute; 60 database connections; counter row held about 1.5 ms and a stock row about 8 ms per order, about 100 ms while the counter's queue was full; this year's headline item in one order in five; prototype p99 610 ms, lock waits under 5%, CPU about 55%"
     used_in: [tech-eval]
     why: "The handbook says the measured limit was lock contention, not how much; the figures illustrate it and are consistent with its 640 ms stress result."
     status: proposed
@@ -29,7 +29,7 @@ assumptions:
     why: "The handbook describes the switches and the dashboard, not the review's open items."
     status: proposed
   - id: shard-details
-    value: "best-seller list of 200 items; rebalancing every minute; numbers carry their partition"
+    value: "last year's gap-free counter row; best-seller list of 200 items with eight shards each; rebalancing every minute; numbers carry their partition as an added segment and may have gaps; partners and the contact centre's tools treat the number as text"
     used_in: [tech-eval, readiness]
     why: "The handbook says hot stock rows were sharded, not how."
     status: proposed
@@ -37,4 +37,14 @@ assumptions:
     value: "deployment freeze from two days before the sale to the day after"
     used_in: [case, readiness]
     why: "A common practice the handbook implies but does not state."
+    status: proposed
+  - id: background-load
+    value: "15,000 cart pages open at the sale's peak, each read every 3 seconds, so 5,000 version reads per second of about 1 ms; assistant at 40 questions per second (order-assistant, peak-load) with two reads of about 2 ms each and a stub model in the stress test; cart refresh interval of 30 seconds as a switch; three connections per instance for message consumers and jobs, which use about 12 ms of database time per order"
+    used_in: [readiness, deck]
+    why: "Saved carts and the assistant went live in the same core shortly before the sale; the handbook's stress test does not mention them."
+    status: proposed
+  - id: provider-limit
+    value: "opening ten minutes at the full 1,500 orders per second, then 300 per second; temporary limit of 1,600 authorizations per second; simulated provider with its limit of 600 calls per second switched off in the stress test; RE-06 closes with the higher limit or with a signed fallback (messages, saga alert at 30 minutes for the sale, support briefing)"
+    used_in: [case, readiness, deck]
+    why: "The handbook gives the provider's limit (600 per second, 1.6) and the sale's target (1,500 per second, 19.6) but does not say how the two were reconciled."
     status: proposed

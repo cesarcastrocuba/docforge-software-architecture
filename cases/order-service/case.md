@@ -24,16 +24,19 @@ aggregate, transactions, ports, tests and the decisions that hold them together.
 Harbourline Outfitters sells outdoor clothing and equipment online in six
 European markets and is adding three more *(assumed)*. Its checkout is being
 rebuilt in-house to replace a hosted commerce suite whose contract is ending
-*(assumed)*. The rebuild has two teams of four developers: an ordering team
-and a catalogue team, with a product owner each and an operations engineer
-shared with another service *(handbook)*.
+*(assumed)*. The rebuild has two teams of four developers *(handbook)*. The
+ordering team owns the Ordering, Payment and Customer code; the catalogue team
+owns Catalogue and the Cart and Pricing code. Each has a product owner, and
+they share an operations engineer with another service.
 
 The ordering team inherits a working prototype of the Order service, a backlog
 that includes a partner order channel for three logistics partners, and an
-architecture description that consists of one slide *(handbook)*. The first
-release is four weeks away. Two campaigns a year produce most of the margin,
-and the first one after release will put the service at five times its
-ordinary load *(handbook)*.
+architecture description that consists of one slide *(handbook)*. It takes over on Monday
+17 June 2024, and the first release is four weeks away, on 15 July. Two
+campaigns a year produce most of the margin, and the first one after release,
+in November, will put the service at 500 orders a second in its busiest minutes,
+five times the busiest minute of an ordinary day *(handbook; the dates are
+assumed)*.
 
 ## 2. Business context and drivers
 
@@ -110,7 +113,8 @@ change, and how will we know it stays that way?*
 
 - The public Order API contract and its events in detail (the Order API case).
 - The storefront and its backends for frontend (the saved-carts case).
-- The Payments, Inventory and Notification services, beyond their contracts.
+- The payment provider and the Inventory and Notification services, beyond
+  their contracts.
 - The platform: cluster, broker operation, networks (the solutions architecture
   examples).
 
@@ -122,10 +126,10 @@ change, and how will we know it stays that way?*
 | Ordering team's software architect | A structure the team can build and keep | Writes the description, the records and the design (R) |
 | Ordering team (four developers) | Where new code goes; tests that run fast | Builds the service (R); consulted on every record (C) |
 | Product owner, ordering | The partner channel's date; what the customer sees while payment is pending | Consulted on states and wording (C) |
-| Payments team | One idempotent contract per attempt; no provider codes in Ordering | Consulted on the payment port (C) |
+| Payment module owner (one of the ordering team's developers) | One idempotent contract per attempt; no provider codes in Ordering | Keeps the provider relationship; consulted on the payment port (C) |
 | Operations engineer | How the service fails when Payments is slow; what to watch | Consulted on runtime and operability (C) |
 | Security engineering | Where card-related data and tokens flow | Consulted on the token flow (C) |
-| Catalogue team | A clean dependency from Pricing on the catalogue's prices | Informed (I) |
+| Catalogue team | The interface through which Ordering asks Pricing for a quote | Builds Cart and Pricing inside the same unit; consulted on module rules (C) |
 
 ## 8. Requirements
 
@@ -135,8 +139,9 @@ change, and how will we know it stays that way?*
    its status.
 2. Stock is reserved and payment authorized for every accepted order, in that
    order, and the order is confirmed, rejected or held as pending.
-3. A customer may cancel a confirmed order before shipment; the authorization
-   is voided or refunded.
+3. A customer may cancel an order until it is shipped. If the payment is still
+   being authorized, the request is recorded and takes effect when the outcome
+   is known; money that was held or taken is given back.
 4. Subscribers learn about every accepted, confirmed, rejected and cancelled
    order.
 5. A customer sees their order history, including orders placed seconds ago.
@@ -147,7 +152,7 @@ change, and how will we know it stays that way?*
 | --- | --- | --- | --- |
 | 1 | Integrity | A duplicate authorization request does not charge twice; no invariant of an order is broken | Handbook 3.8, 9.7 |
 | 2 | Availability | Payments does not respond for up to fifteen minutes at peak; orders are still acknowledged and held as `PAYMENT_PENDING` | Handbook 3.8 |
-| 3 | Performance | 500 order submissions per second, five times an ordinary day, with p99 acknowledgment within 2 seconds | Handbook 1.6, 3.8 |
+| 3 | Performance | 500 order submissions per second, five times the busiest minute of an ordinary day, with p99 acknowledgment within 2 seconds | Handbook 1.6, 3.8 |
 | 4 | Modifiability | A new payment provider changes one adapter and its contract fixtures, and nothing in the domain or application packages | Handbook 3.8 |
 
 ## 9. Constraints
@@ -157,7 +162,8 @@ change, and how will we know it stays that way?*
 - **Skills and platform:** an existing relational database skill set and a
   container platform operated by a platform team *(handbook)*.
 - **Provider:** the payment provider allows 600 authorization calls per second
-  per merchant and is reached only through the Payments service *(handbook)*.
+  per merchant *(handbook)* and is reached only through the Payment module. At
+  peak that leaves 100 a second to work off orders that waited during an outage.
 - **No distributed transactions:** the provider cannot take part in one, and
   the old design's distributed transaction caused the forty-minute outage
   *(handbook)*.
@@ -190,13 +196,16 @@ Open questions for the design review:
 | --- | --- | --- |
 | Software architecture document (arc42) | Ordering team, reviewers, operations | Approve the structure for the first release |
 | ADR-0001: a modular monolith with a separate catalogue | Both teams, head of engineering | The style and deployment topology |
-| ADR-0002: an orchestrated saga for order placement | Ordering and Payments teams | How the workflow is coordinated and compensated |
+| ADR-0002: an orchestrated saga for order placement | Ordering team, head of engineering | How the workflow is coordinated and compensated |
 | Low-level design of the `Order` aggregate | Ordering team | How the rules are written in code and tested |
+| Domain model | Both teams, finance systems, fulfilment | Where each context starts and which word means what |
+| Quality scenarios | Ordering team, operations | Which figure each test must check before a campaign |
 | Stakeholder deck | Head of engineering, product | Endorse the approach before release |
 
-Review gates: the SAD and both ADRs at the design review two weeks before
-release, which walks the four scenarios through the runtime view; the
-low-level design before the aggregate's code is merged.
+Review gates: the SAD and both ADRs at the design review on 1 July 2024, two
+weeks before release, which walks the four scenarios through the runtime view;
+the low-level design before the aggregate's code is merged; the quality
+scenarios again before the first campaign.
 
 ## How the documents answer the brief
 
@@ -209,12 +218,13 @@ low-level design before the aggregate's code is merged.
    needs (repository, payment authorization, inventory reservation); adapters
    implement them. A new provider is a new adapter (SAD, building block view).
 3. **One aggregate owns the order's rules.** `Order` enforces five invariants
-   and is the only way to change an order; every transition records a domain
-   event (low-level design).
+   and is the only way to change an order; acceptance, confirmation, rejection
+   and cancellation are each published as an event (low-level design).
 4. **Acknowledge, then pay.** The order is acknowledged when it is durable; an
    orchestrated saga reserves stock and authorizes payment, with
    `PAYMENT_PENDING` for unknown outcomes and compensation for failures
-   (ADR-0002).
+   (ADR-0002). A count of sellable units kept in the core turns away an order
+   for an item that is already sold out before it is acknowledged.
 5. **Commit state and event together.** The order and its event are written in
    one transaction through an outbox; every consumer keeps an inbox.
 6. **Boundaries from evidence.** The domain model classifies the subdomains,
@@ -229,9 +239,42 @@ low-level design before the aggregate's code is merged.
   core: local transactions at the price of a shared failure domain (ADR-0001).
 - A customer can wait in `PAYMENT_PENDING`, and reconciliation becomes an
   operated process with an owner and a backlog alert (ADR-0002).
+- The sellable count can be wrong for a moment, so an acknowledged order can
+  still be rejected for lack of stock; the customer is told and nothing is
+  charged (SAD, runtime view).
 - An orchestrator to build and run, with durable saga state and age alerts,
   instead of a choreography nobody can follow (ADR-0002).
+- Orders that waited during a provider outage are all final within an hour only
+  if the campaign's peak has passed by then. A longer peak needs a higher quota
+  from the provider (SAD, runtime view).
+- Order numbers form a series without gaps, as finance asked, so every
+  placement locks one counter row. The load test before release passed with it;
+  the annual sale case shows what it cost later.
 - Mapping code and fakes to maintain for every port.
+
+## What happened
+
+| Date | Event | Document |
+| --- | --- | --- |
+| May 2024 | Legacy analysis and event storming give the first context boundaries | Domain model 0.9.0 |
+| 17 June 2024 | The ordering team takes over the prototype; the two decision records and the first architecture description follow in the same week | ADR-0001, ADR-0002, SAD 1.0.0 |
+| 1 July 2024 | Design review: three points confirmed, two risks (an unbounded payment pool, no timeout on the inventory call), two trade-off points. A classification of the fields finds the customer's e-mail address in the draft order event; a customer reference replaces it before the contract is published on 5 July | SAD 1.1.0, deck |
+| 15 July 2024 | First release | |
+| October 2024 | Quality review before the campaign: the fault-injection test finds a reconciliation retry that could have charged twice, and the load test a connection pool sized for the old peak | SAD 1.2.0, quality scenarios 1.1.0 |
+| November 2024 | First campaign: Payment is partly unavailable for twelve minutes; 3,100 orders wait in `PAYMENT_PENDING` and are completed within forty minutes, with no duplicate charge | Quality scenarios 1.2.0 |
+| January 2025 | The first annual sale reaches 500 orders a second again, and this time checkout slows to eight seconds. The annual sale case finds out why | |
+| January 2025 | A delayed cancellation exposes a rule written against processing time; the rule now compares business times | Low-level design 1.2.0 |
+| July 2025 | First-year review: no invariant violation reached production in the first six months, against eleven incidents the year before; a new promotion type takes one to two weeks | Domain model 1.1.0 |
+
+The findings and results are the handbook's; the dates are assumed. One result
+cost more than planned: the prototype's module boundaries. The team moved the
+code into module folders in one week and found 117 violations, which it worked
+off over the first three months at about a tenth of each iteration *(handbook)*.
+
+The other cases continue this timeline: the Order API and its events (from
+June 2024), saved carts (September 2025), the order-support assistant (October
+2025), the annual sale of January 2026, the extraction of Payment (January and
+February 2026) and the platform two years on (November 2026).
 
 ## Views
 
@@ -244,7 +287,8 @@ low-level design before the aggregate's code is merged.
 | Runtime | Order placement; provider timeout and reconciliation | SAD, section 6 |
 | Deployment | Kubernetes workloads of the core (illustration) | SAD, section 7 |
 | C4 level 3: components | Inside the Ordering module, around the aggregate | Low-level design |
-| Runtime | `ConfirmPayment` with a version conflict | Low-level design |
+| Runtime | `ConfirmPayment` racing a cancellation | Low-level design |
+| Context map, class and state diagrams | Nine contexts; the `Order` model and its states | Domain model |
 
 ## Tech stack of the design
 
@@ -262,6 +306,6 @@ choice sits behind a port or a platform boundary *(assumed)*.
 ## Provenance
 
 Derived from Appendix A.1 and A.2 and the worked examples in Sections 1.6, 3.8,
-4.8, 8.7, 9.7 and 15.7 of the *Software Architecture Handbook* by Franz César Castro
+4.8, 6.6, 8.7, 9.7 and 15.7 of the *Software Architecture Handbook* by Franz César Castro
 Cuba, release v1.0.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
 every figure marked *(assumed)* are fictitious.

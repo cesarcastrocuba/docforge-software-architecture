@@ -5,7 +5,7 @@ author: "Ordering team"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-08"
+date: "2024-07-01"
 topic: "The Order service of the checkout"
 variants: [full, condensed]
 ---
@@ -13,7 +13,7 @@ variants: [full, condensed]
 <!-- layout: title -->
 Kicker: Design review · ordering
 # An Order service that stays correct at peak and safe to change
-Structure, decisions and the tests that keep them, four weeks before release
+Structure, decisions and the tests that keep them, two weeks before release
 
 Note:
 Three parts: why the prototype cannot go live as it is, how the service is structured and the two decisions behind it, and how we will know the structure holds after release.
@@ -31,7 +31,7 @@ Kicker: Why now
 
 ## Every day
 - Order status set from several code paths
-- Eleven incidents in a year from invalid transitions
+- Eleven incidents in a year from invalid changes
 
 ## What must change
 - The provider leaves the customer's wait
@@ -60,7 +60,7 @@ Kicker: Characteristics
 - No invariant violation in production
 
 ## Availability
-- Payments silent for fifteen minutes
+- Payment silent for fifteen minutes
 - Orders still acknowledged, held as pending
 
 ## Performance
@@ -112,7 +112,7 @@ relations:
 Source: [@order-handbook-a1]
 
 Note:
-Each module is a hexagon: the domain declares the ports it needs, adapters implement them, and a configurator wires real adapters in production and fakes in tests. Architecture tests fail the build on a cross-module reference to internals or a query across schemas. Catalogue is a separate service, because browsing load must not force scaling the order path.
+Each module is a hexagon: the domain declares the ports it needs, adapters implement them, and a configurator wires real adapters in production and fakes in tests. Architecture tests fail the build on a cross-module reference to internals or a query across schemas. The prototype's code broke these rules 117 times when we moved it into modules last week; those cases are on a list that can only shrink, and the last shared tables will be separated about three months after release. Catalogue is a separate service, because browsing load must not force scaling the order path.
 
 ---
 
@@ -160,7 +160,7 @@ ADR-0002. A timeout is not a decline: the order waits in PAYMENT_PENDING and a s
 
 <!-- layout: section -->
 # How we will know it holds
-Fitness functions, not good intentions
+Tests in the build, at night and before each season
 
 ---
 
@@ -174,7 +174,7 @@ Kicker: Verification
 - Contract tests per port and event
 
 ## Every night
-- Payments errors for fifteen minutes
+- Payment errors for fifteen minutes
 - Relay killed between publish and position
 - Load at 500 placements per second [@order-handbook-a1]
 
@@ -185,7 +185,7 @@ Kicker: Verification
 Source: [@order-handbook-a1]
 
 Note:
-The first nightly fault-injection run failed: a retry in the reconciliation job created a new attempt identifier instead of reusing the stored one, which could have charged twice. It was fixed and the test kept. The load test found a connection pool sized for the old peak; the pool is now set from the capacity model and checked in the deployment review.
+Two of these are not in place today. The payment adapter's connection pool has no limit yet; a load test will prove the bounded one. The call that reserves stock has no timeout; a fault-injection test will prove it. Both have an owner and both are due before the release on 15 July.
 
 ---
 
@@ -199,7 +199,7 @@ Kicker: Decision
 
 ## Operated processes
 - Owners for reconciliation and dead letters
-- Runbooks followed by someone else
+- Each runbook tried by someone other than its author
 
 ## Deferred store choice
 - Order store behind its port
@@ -208,10 +208,10 @@ Kicker: Decision
 Source: [@order-handbook-1-6]
 
 Note:
-These belong to the head of engineering and the product owner, not to the team alone. The store decision is deferred on purpose: the load test will tell us what we need, and the port keeps the change local. The deadline is the first partner's go-live, three to six months after release.
+These belong to the head of engineering and the product owner, not to the team alone. The store decision is deferred on purpose: the load test will tell us what we need, and the port keeps the change local. The deadline is the first partner's go-live, which is due within six months of release.
 
 ---
 
 <!-- layout: closing -->
-# Correct orders, one charge, rules the build enforces
-Questions and next steps
+# Release on 15 July if the two open risks are closed
+Next: bounded payment pool and inventory timeout, both tested by 8 July

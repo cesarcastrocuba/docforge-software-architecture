@@ -10,9 +10,9 @@ domain:
 version: "1.1.0"
 status: approved
 owner: "Architecture forum"
-review_date: "2026-12-14"
+review_date: "2027-06-14"
 language: en
-date: "2026-12-04"
+date: "2026-12-14"
 diagram_style: outline
 data:
   building_blocks: "data/building_blocks.csv"
@@ -34,7 +34,7 @@ document_control:
     - version: "1.1.0"
       date: "2026-12-14"
       author: "Architecture forum"
-      changes: "Idempotent consumption as a building block after INC-2026-231; conformance checks; variations for a consumer-only component"
+      changes: "Idempotent consumption as a building block after INC-2026-231; conformance checks; handling of a message step by step; state of the existing components; variations for a consumer-only component"
 ---
 
 # Purpose and Scope {#sec-purpose_and_scope}
@@ -112,10 +112,43 @@ nodes:
 relations:
   - {from: instances, to: collector, label: "Telemetry", technology: "OTLP"}
   - {from: instances, to: db, label: "State, inbox, outbox", technology: "SQL"}
-  - {from: instances, to: broker, label: "Consume", technology: "AMQP"}
+  - {from: instances, to: broker, label: "Consume", technology: "Subscribe"}
   - {from: relay, to: db, label: "Reads outbox", technology: "CDC"}
-  - {from: relay, to: broker, label: "Publish", technology: "AMQP"}
+  - {from: relay, to: broker, label: "Publish", technology: "Publish"}
 ```
+
+## How a message is handled {#sec-message_handling}
+
+@fig-inbox shows the same message arriving twice, because the first acknowledgment was lost. The effect and the inbox row are written in one transaction, so either both exist or neither does. The second delivery fails on the inbox's unique key and changes nothing.
+
+```diagram
+type: sequence
+id: fig-inbox
+title: "The same message delivered twice"
+alt: "The broker delivers message m-81 to the message adapter. The adapter inserts m-81 in the inbox and applies the effect in one transaction, which commits. Its acknowledgment to the broker is lost. The broker delivers m-81 again. The insert in the inbox is refused because the key exists, no effect is applied, and the adapter acknowledges the message."
+participants:
+  - {id: broker, kind: queue, label: "Event broker"}
+  - {id: msg, kind: container, label: "Message adapter"}
+  - {id: db, kind: database, label: "Own schema"}
+messages:
+  - {from: broker, to: msg, label: "Message m-81"}
+  - {from: msg, to: db, label: "Inbox m-81 + effect, commit"}
+  - {from: msg, to: broker, label: "Acknowledge (lost)", kind: async}
+  - {from: broker, to: msg, label: "Message m-81 again"}
+  - {from: msg, to: db, label: "Inbox m-81"}
+  - {from: db, to: msg, label: "Key exists: no effect", kind: reply}
+  - {from: msg, to: broker, label: "Acknowledge", kind: async}
+```
+
+This works when the effect is a row in the same database. An effect outside it, such as an email or a call to a provider, cannot join the transaction. The component then has to choose, and to record the choice:
+
+| Effect | Order of steps | What a crash can cause |
+| :--- | :--- | :--- |
+| Row in the component's schema | Inbox row and effect in one transaction | Nothing |
+| Call to a system that accepts an idempotency key, such as the payment provider | Record the key, call, mark complete; repeat the call with the same key after a crash | A repeated call with a single effect |
+| Call to a system without one, such as the email provider | Record, send, mark complete; do not repeat | A lost email, never a second one [@evo-handbook-a4] |
+
+: Where the effect happens decides the order of steps {#tbl-effects}
 
 # Architecture Building Blocks {#sec-architecture_building_blocks}
 
@@ -176,6 +209,21 @@ A component conforms when it realises every ABB with the listed SBBs and its bui
 | Contracts | Contract diff and schema compatibility checks passing in the producer's build |
 | Telemetry | A trace that crosses the broker in the component test; redaction tests passing |
 | Recovery | A restore of the component's schema rehearsed in the last quarter |
+
+## Where the existing components stand {#sec-existing_components}
+
+| Component | State | What is missing |
+| :--- | :--- | :--- |
+| Order service core | Conforms, except the returns module | Returns reads the `ordering` schema (waiver W-01) |
+| Payments service | Conforms, as an event-sourced variation | Nothing |
+| Loyalty | Conforms | Nothing |
+| Notification | Conforms since the fix of 17 November | Nothing |
+| Fulfilment | Partly | Calls Ordering synchronously (debt item TD-01) |
+| Reporting-store loader, analytics export | Do not conform | An inbox (waiver W-03, until 31 January 2027) |
+
+: Conformance of the components in production, December 2026 {#tbl-conformance}
+
+The states are illustrative [@evo-assumptions].
 
 # Known Limitations {#sec-known_limitations}
 

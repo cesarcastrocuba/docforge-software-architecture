@@ -26,6 +26,9 @@ for frontend; three logistics partners that place orders for their clients and
 track shipments; and four event subscribers, Notification, Loyalty, Fulfilment
 and analytics *(handbook)*.
 
+The brief is dated mid-June 2024, when the team takes over the Order service
+four weeks before its first release *(assumed dates)*.
+
 The old Order API grew endpoint by endpoint over eight years *(handbook)*.
 Nobody can list every consumer of every endpoint, and some goals take six
 calls. Order confirmation is a synchronous chain: Ordering calls Notification,
@@ -44,8 +47,8 @@ Loyalty and the warehouse system in turn *(handbook)*.
   provider responses in full and checked ownership only in the storefront; a
   penetration test found that any logged-in customer could list another
   customer's saved cards by changing an identifier *(handbook)*.
-- **Support load.** API questions are a steady stream of support tickets,
-  because the contract lives in people's heads rather than in a specification.
+- **Support load.** Consumers open a support ticket to find out how an endpoint
+  behaves, because there is no specification to read.
 
 ## 3. Current state
 
@@ -117,7 +120,8 @@ relaunch?*
 
 1. Place an order and know its outcome.
 2. Show a customer's order history.
-3. Cancel an order before shipment; pay a declined order again.
+3. Cancel an order before shipment; try the payment again when a technical
+   failure prevented it.
 4. Retrieve shipped orders since a time, with tracking numbers.
 5. Update tracking for many shipments at once.
 6. Tell every subscriber about every confirmed, rejected and cancelled order.
@@ -158,6 +162,7 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 | ORDER-EVENTS-v1 interface specification with its AsyncAPI contract | Subscribers, Payment | Consume events and commands |
 | Threat model of saved payment methods | Security engineering | Relaunch the feature |
 | ADR-0003: resource-oriented API, versioned in the path | Consumer teams | The style and versioning policy |
+| API design guidelines, after a year of use | Every team that builds an HTTP API | Which decisions of the Order API become rules for the next one |
 | Stakeholder deck | Head of engineering, partner lead | Endorse the contracts |
 
 ## How the documents answer the brief
@@ -172,7 +177,8 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
    (ORDER-EVENTS-v1).
 4. **Ownership checked where the data lives.** Every saved-method use case
    checks ownership, deny by default, with generated negative tests (threat
-   model).
+   model). An order names a saved card by its identifier, and Payment checks
+   the owner before it charges (ORDER-API-v1, ORDER-EVENTS-v1).
 5. **Decisions become house rules.** The API design guidelines turn the Order
    API's decisions into numbered MUST and SHOULD rules with a registry of
    problem types, so the next API starts where this one ended.
@@ -181,12 +187,36 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 
 - Two API styles side by side: resources for everyone, a query API for mobile
   screens (ADR-0003).
+- A customer whose card is declined must place a new order. The API retries a
+  payment on the same order only after a technical failure, because the order
+  model treats a decline as final (Order service case).
+- A saved card that is not the customer's, or was just removed, is refused
+  after the `202`, as a declined payment, because placement does not wait for
+  Payment.
 - Larger events, about two kilobytes each, in exchange for no callbacks at
   peak and faithful replays *(handbook)*.
 - Two major versions running in parallel for six months whenever a breaking
   change is unavoidable.
 - Removing a saved method calls the provider, so removal can fail and must be
   retried.
+
+## What happened
+
+| Date | Event | Document |
+| --- | --- | --- |
+| 24 June 2024 | The style and the versioning policy are decided | ADR-0003 |
+| 5 July 2024 | Both contracts are published after each consumer team prototyped against the mock server; the partner team found the missing tracking numbers before any code was written | ORDER-API-v1 1.0.0, ORDER-EVENTS-v1 1.0.0 |
+| 15 July 2024 | First release. Confirmation no longer waits for a subscriber; its p99 falls from 1.8 to 0.4 seconds | |
+| October 2024 | The penetration test finds no way to another customer's saved methods and two low-severity points in response headers; saved cards launch | Threat model 1.2.0 |
+| March 2025 | Gift cards arrive as optional fields in both contracts; an order can be paid with a gift card and a card, one command each | ORDER-API-v1 1.1.0, ORDER-EVENTS-v1 1.1.0 |
+| June 2025 | Usage monitoring leads to a default date range on order lists | ORDER-API-v1 1.2.0 |
+| August 2025 | After a year with eleven compatible changes and no breaking one, and two thirds fewer support tickets, the decisions become guidelines | API design guidelines 1.0.0 |
+
+During one two-hour outage of Loyalty, orders went on being confirmed, and
+Loyalty worked through its backlog in twelve minutes after recovery. The
+partner whose nightly loop had made 40,000 calls now makes about eighty. The
+results are the handbook's; the dates are assumed and follow the timeline of the
+Order service case.
 
 ## Views
 

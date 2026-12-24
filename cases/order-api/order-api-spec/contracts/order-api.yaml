@@ -9,9 +9,9 @@ info:
     currency codes. Errors use RFC 9457 problem details with stable types.
     Every POST requires an Idempotency-Key, stored for 24 hours.
 servers:
-  - url: https://api.harbourline.example/orders
+  - url: https://api.harbourline.example
     description: Production (illustrative)
-  - url: https://mock.api.harbourline.example/orders
+  - url: https://mock.api.harbourline.example
     description: Mock server generated from this contract
 security:
   - customerToken: []
@@ -25,6 +25,9 @@ paths:
       operationId: placeOrder
       summary: Place an order from a cart
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.place]
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
         - $ref: "#/components/parameters/Traceparent"
@@ -34,45 +37,71 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/PlaceOrderRequest"
-            example:
-              cartId: "cart_01JH9A2B7Q"
-              deliveryAddress: {line1: "12 Harbour Street", city: "Bristol", postalCode: "BS1 4QA", country: "GB"}
-              paymentMethodToken: "tok_hf_9f2c41"
+            examples:
+              cardToken:
+                value:
+                  cartId: "cart_01JP4XF3E0"
+                  deliveryAddress: {line1: "12 rue de la République", city: "Lyon", postalCode: "69002", country: "FR"}
+                  paymentMethodToken: "tok_hf_9f2c41"
+              giftCardAndSavedCard:
+                value:
+                  cartId: "cart_01JP5C6R9B"
+                  deliveryAddress: {line1: "12 rue de la République", city: "Lyon", postalCode: "69002", country: "FR"}
+                  payments:
+                    - {method: gift_card, token: "GC-EXAMPLE-0001", amount: {amount: 5000, currency: "EUR"}}
+                    - {method: card, savedPaymentMethodId: "pm_4T8K", amount: {amount: 7950, currency: "EUR"}}
       responses:
         "202":
           description: Order accepted; payment is being confirmed
           headers:
-            Location: {schema: {type: string}, description: "/v1/orders/{orderId}"}
+            Location: {schema: {type: string}, description: "Path of the new order on the same host, for example /v1/orders/ord_01JP4XHMFR"}
             Retry-After: {schema: {type: integer}, description: "Seconds before polling, 2"}
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
-        "401": {$ref: "#/components/responses/Problem"}
-        "409": {$ref: "#/components/responses/Problem"}
+              example:
+                orderId: "ord_01JP4XHMFR"
+                orderNumber: "HL-2503-0941207"
+                status: ACCEPTED
+                total: {amount: 12950, currency: "EUR"}
+                placedAt: "2025-03-19T10:14:03Z"
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Conflict"}
         "422": {$ref: "#/components/responses/Problem"}
-        "429": {$ref: "#/components/responses/Problem"}
-        "503": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/RetryLater"}
+        "503": {$ref: "#/components/responses/RetryLater"}
     get:
       operationId: listOrders
       summary: List the caller's orders, newest first
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.read]
       parameters:
         - {name: cursor, in: query, schema: {type: string}}
         - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
-        - {name: placedSince, in: query, schema: {type: string, format: date-time}}
+        - {name: placedSince, in: query, schema: {type: string, format: date-time}, description: "Default since 1.2.0: 12 months before the request"}
       responses:
         "200":
           description: One page of orders and the cursor of the next
           content:
             application/json:
               schema: {$ref: "#/components/schemas/OrderPage"}
-        "401": {$ref: "#/components/responses/Problem"}
-        "429": {$ref: "#/components/responses/Problem"}
+              example: {items: [{orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CONFIRMED, total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}], nextCursor: "c_01JP4XHMFR"}
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/RetryLater"}
+        "503": {$ref: "#/components/responses/RetryLater"}
   /v1/orders/{orderId}:
     get:
       operationId: getOrder
       summary: Read one order and its status
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.read]
       parameters:
         - $ref: "#/components/parameters/OrderId"
       responses:
@@ -81,13 +110,25 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
-        "401": {$ref: "#/components/responses/Problem"}
+              example: {orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CONFIRMED, lines: [{lineId: "1", sku: "JKT-ALP-M-BLU", quantity: 1, lineTotal: {amount: 12950, currency: "EUR"}}], total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/RetryLater"}
+        "503": {$ref: "#/components/responses/RetryLater"}
   /v1/orders/{orderId}/cancellation:
     post:
       operationId: cancelOrder
       summary: Ask to cancel an order before shipment
+      description: |
+        An ACCEPTED or CONFIRMED order becomes CANCELLED. While a payment is in
+        progress the order stays PAYMENT_PENDING with cancellationRequestedAt set,
+        and becomes CANCELLED when the outcome is known, or REJECTED if the payment
+        is declined. Every payment method of the order gets its money back.
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.place]
       parameters:
         - $ref: "#/components/parameters/OrderId"
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -98,17 +139,33 @@ paths:
             schema: {$ref: "#/components/schemas/CancellationRequest"}
       responses:
         "202":
-          description: Cancellation accepted; the authorization is voided or refunded
+          description: Cancellation accepted; money that was held or taken is given back
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
+              example: {orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CANCELLED, statusReason: customer_request, total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
-        "409": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/RetryLater"}
+        "503": {$ref: "#/components/responses/RetryLater"}
   /v1/orders/{orderId}/payment-retries:
     post:
       operationId: retryPayment
-      summary: Pay a declined order again with another method
+      summary: Try a payment again after a technical failure
+      description: |
+        Allowed while the order is PAYMENT_PENDING and shows paymentRetryUntil. A
+        payment the bank declined makes the order REJECTED, which is final; the
+        customer places a new order. The new attempt replaces the card payment that
+        failed, for the same amount; what a gift card or another card has already
+        paid is kept. A gift card is never retried, because its payment does not
+        fail for technical reasons.
       tags: [orders]
+      security:
+        - customerToken: []
+        - partnerCredentials: [orders.place]
       parameters:
         - $ref: "#/components/parameters/OrderId"
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -118,24 +175,33 @@ paths:
           application/json:
             schema:
               type: object
-              required: [paymentMethodToken]
+              oneOf:
+                - required: [paymentMethodToken]
+                - required: [savedPaymentMethodId]
               properties:
-                paymentMethodToken: {type: string}
+                paymentMethodToken: {type: string, description: "A card, as a token from the provider's hosted fields"}
+                savedPaymentMethodId: {type: string, description: "A method the customer saved; customers only"}
       responses:
         "202":
           description: A new payment attempt was started
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Order"}
+              example: {orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: PAYMENT_PENDING, total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z"}
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
-        "409": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/RetryLater"}
+        "503": {$ref: "#/components/responses/RetryLater"}
   /v1/partner/shipped-orders:
     get:
       operationId: listShippedOrders
       summary: Retrieve orders shipped since a time (partners)
       tags: [partners]
       security:
-        - partnerCredentials: []
+        - partnerCredentials: [orders.read]
       parameters:
         - {name: shippedSince, in: query, required: true, schema: {type: string, format: date-time}}
         - {name: cursor, in: query, schema: {type: string}}
@@ -146,15 +212,19 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/OrderPage"}
-        "401": {$ref: "#/components/responses/Problem"}
-        "429": {$ref: "#/components/responses/Problem"}
+              example: {items: [{orderId: "ord_01JP4XHMFR", orderNumber: "HL-2503-0941207", status: CONFIRMED, trackingNumber: "TRK-5520193", total: {amount: 12950, currency: "EUR"}, placedAt: "2025-03-19T10:14:03Z", shippedAt: "2025-03-20T15:42:10Z"}]}
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/RetryLater"}
+        "503": {$ref: "#/components/responses/RetryLater"}
   /v1/partner/tracking-updates:
     post:
       operationId: updateTracking
       summary: Update tracking for up to 500 shipments in one call (partners)
       tags: [partners]
       security:
-        - partnerCredentials: []
+        - partnerCredentials: [tracking.write]
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -167,6 +237,7 @@ paths:
               properties:
                 items:
                   type: array
+                  minItems: 1
                   maxItems: 500
                   items: {$ref: "#/components/schemas/TrackingUpdate"}
       responses:
@@ -185,9 +256,17 @@ paths:
                         orderId: {type: string}
                         status: {type: integer}
                         problem: {$ref: "#/components/schemas/Problem"}
+              example:
+                results:
+                  - {orderId: "ord_01JP4XHMFR", status: 200}
+                  - {orderId: "ord_01JP4XZZZZ", status: 404, problem: {type: "https://api.harbourline.example/problems/order-not-found", title: "There is no such order", status: 404}}
+        "401": {$ref: "#/components/responses/Unauthenticated"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Conflict"}
         "413": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}
-        "429": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/RetryLater"}
+        "503": {$ref: "#/components/responses/RetryLater"}
 components:
   securitySchemes:
     customerToken:
@@ -208,7 +287,7 @@ components:
       name: Idempotency-Key
       in: header
       required: true
-      description: Client-generated key; the same key and body return the stored response for 24 hours
+      description: Client-generated key, scoped to the caller and the operation; the same key and body return the stored response for 24 hours
       schema: {type: string, maxLength: 64}
     Traceparent:
       name: traceparent
@@ -226,6 +305,47 @@ components:
       content:
         application/problem+json:
           schema: {$ref: "#/components/schemas/Problem"}
+          examples:
+            forbidden:
+              value: {type: "https://api.harbourline.example/problems/insufficient-scope", title: "The credentials lack a scope", status: 403}
+            notFound:
+              value: {type: "https://api.harbourline.example/problems/order-not-found", title: "There is no such order", status: 404}
+            tooLarge:
+              value: {type: "https://api.harbourline.example/problems/batch-too-large", title: "The batch has too many items", status: 413}
+            validation:
+              value:
+                type: "https://api.harbourline.example/problems/validation"
+                title: "The request is not valid"
+                status: 422
+                errors: [{pointer: "/payments", detail: "The amounts do not add up to the order total"}]
+    Unauthenticated:
+      description: RFC 9457 problem details; the token is missing or invalid
+      headers:
+        WWW-Authenticate: {schema: {type: string}, description: The scheme the client must use}
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Problem"}
+          example: {type: "https://api.harbourline.example/problems/unauthenticated", title: "The request is not authenticated", status: 401}
+    Conflict:
+      description: RFC 9457 problem details; the order's state or a running request prevents the action
+      headers:
+        Retry-After: {schema: {type: integer}, description: "Seconds to wait; sent with request-in-progress only"}
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Problem"}
+          example: {type: "https://api.harbourline.example/problems/invalid-state", title: "The order's state does not allow this", status: 409}
+    RetryLater:
+      description: RFC 9457 problem details; the request was not carried out and can be repeated
+      headers:
+        Retry-After: {schema: {type: integer}, description: Seconds to wait before repeating the request}
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Problem"}
+          examples:
+            rateLimited:
+              value: {type: "https://api.harbourline.example/problems/rate-limited", title: "Too many requests", status: 429}
+            unavailable:
+              value: {type: "https://api.harbourline.example/problems/unavailable", title: "The service cannot answer now", status: 503}
   schemas:
     Money:
       type: object
@@ -245,19 +365,41 @@ components:
     PlaceOrderRequest:
       type: object
       required: [cartId, deliveryAddress]
+      oneOf:
+        - required: [paymentMethodToken]
+        - required: [savedPaymentMethodId]
+        - required: [payments]
       properties:
         cartId: {type: string}
         deliveryAddress: {$ref: "#/components/schemas/Address"}
-        paymentMethodToken: {type: string, description: Single method; kept for compatibility}
+        paymentMethodToken: {type: string, description: "Token from the provider's hosted fields. Send exactly one of the three payment fields"}
+        savedPaymentMethodId:
+          type: string
+          description: |
+            A method the customer saved. Accepted with a customer token only; a partner gets the
+            validation problem. Payment checks the owner when it authorizes: a method of another
+            customer, a removed one and an unknown one all end the order as REJECTED with
+            payment_declined.
         payments:
           type: array
-          description: One entry per payment method (added in 1.1.0 for gift cards)
+          minItems: 1
+          description: |
+            One entry per payment method (added in 1.1.0 for gift cards). The amounts add up to the
+            order total, in its currency; otherwise the answer is the validation problem.
           items:
             type: object
             required: [method, amount]
+            oneOf:
+              - properties: {method: {const: card}}
+                required: [token]
+              - properties: {method: {const: card}}
+                required: [savedPaymentMethodId]
+              - properties: {method: {const: gift_card}, savedPaymentMethodId: false}
+                required: [token]
             properties:
               method: {type: string, enum: [card, gift_card]}
-              token: {type: string}
+              token: {type: string, description: "For a card, the token from the hosted fields; for a gift card, its code"}
+              savedPaymentMethodId: {type: string, description: "For a card only, instead of token; customers only"}
               amount: {$ref: "#/components/schemas/Money"}
     CancellationRequest:
       type: object
@@ -271,7 +413,12 @@ components:
         orderId: {type: string}
         orderNumber: {type: string, description: Customer-facing number}
         status: {type: string, enum: [ACCEPTED, PAYMENT_PENDING, CONFIRMED, REJECTED, CANCELLED]}
-        statusReason: {type: string}
+        statusReason:
+          type: string
+          enum: [out_of_stock, payment_declined, payment_not_completed, customer_request]
+          description: Present for REJECTED and CANCELLED; clients tolerate values they do not know
+        cancellationRequestedAt: {type: string, format: date-time, description: Set while a cancellation waits for a payment outcome}
+        paymentRetryUntil: {type: string, format: date-time, description: Set after a technical payment failure; a payment retry is accepted until then}
         total: {$ref: "#/components/schemas/Money"}
         lines:
           type: array
@@ -284,6 +431,7 @@ components:
               lineTotal: {$ref: "#/components/schemas/Money"}
         trackingNumber: {type: string}
         placedAt: {type: string, format: date-time}
+        shippedAt: {type: string, format: date-time, description: "When the order was shipped; absent before that. A partner continues its poll of shipped orders from the latest value it received"}
     OrderPage:
       type: object
       properties:
@@ -302,11 +450,27 @@ components:
       type: object
       required: [type, title, status]
       properties:
-        type: {type: string, format: uri}
+        type:
+          type: string
+          format: uri
+          description: |
+            One of the registered types under https://api.harbourline.example/problems/:
+            unauthenticated, insufficient-scope, order-not-found, out-of-stock,
+            invalid-state, request-in-progress, batch-too-large,
+            idempotency-key-conflict, validation, rate-limited, unavailable
         title: {type: string}
         status: {type: integer}
         detail: {type: string}
         instance: {type: string}
         affectedLines:
           type: array
+          description: With out-of-stock, the cart lines that cannot be supplied
           items: {type: string}
+        errors:
+          type: array
+          description: With validation, the fields that failed
+          items:
+            type: object
+            properties:
+              pointer: {type: string, description: JSON Pointer to the field}
+              detail: {type: string}

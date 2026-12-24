@@ -9,7 +9,7 @@ assumptions:
     why: "Keeps one company across the cases and the solutions architecture examples."
     status: proposed
   - id: document-dates
-    value: "RFC 0007 created 2026-12-01 and accepted 2026-12-11; review 2026-12-03, second reading 2026-12-10"
+    value: "RFC 0007 created 2025-09-01 and accepted 2025-09-11; review 2025-09-03, second reading 2025-09-10; mobile app version in the stores on 2025-09-29 with the feature off, staff on 2025-10-06, 10% of customers on 2025-10-20, everyone on 2025-11-03; 3.4 s at p95 measured in production"
     used_in: [rfc, arch-review, adr, deck]
     why: "The handbook does not date the review."
     status: proposed
@@ -19,12 +19,12 @@ assumptions:
     why: "The handbook gives the proposal, not the business evidence behind it."
     status: proposed
   - id: design-details
-    value: "operation names, the larger-quantity rule for the same product, the five-minute clock correction, at most one push per cart every ten seconds, cart read p95 within 150 ms, 90-day retention of abandoned carts, rollout to 10% of customers"
+    value: "operation names, the larger-quantity rule for the same product, the clock correction with the phone's sending time (and the five-minute rule of version 2 it replaces), markers of removed lines for 90 days, one push per cart at most every two seconds, web cart page read every three seconds, cart read p95 within 150 ms, 90-day retention of abandoned carts, rollout to 10% of customers"
     used_in: [rfc, adr, arch-review, deck]
     why: "The handbook states the rule (merge added lines, last writer wins per line), not these details."
     status: proposed
   - id: extra-findings
-    value: "findings AR-07 (device clocks) and AR-08 (retention) from a second reading"
+    value: "findings AR-07 (dating of offline changes) and AR-08 (retention) from a second reading"
     used_in: [arch-review]
     why: "The handbook lists six findings; the two added ones illustrate a second reading."
     status: proposed

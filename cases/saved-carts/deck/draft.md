@@ -5,7 +5,7 @@ author: "Storefront team"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-11"
+date: "2025-09-11"
 topic: "Saved carts across devices"
 variants: [full, condensed]
 ---
@@ -53,7 +53,7 @@ One owner, one interface, one stated rule
 
 <!-- layout: comparison -->
 Kicker: Findings
-# Every Major finding has a resolution in version 2
+# The six findings of the first reading are resolved
 
 | Finding | Classification | Resolution |
 | :--- | :--- | :--- |
@@ -62,11 +62,12 @@ Kicker: Findings
 | No offline conflict rule | Major | Merge added lines; last writer wins per line |
 | No sync measure | Minor | Visible on the other device within 5 s at p95 [@carts-handbook-a6] |
 | Prices in the cart | Minor | Priced at checkout |
+| No decision record | Minor | Decision record 0005 |
 
 Source: [@carts-handbook-a6]
 
 Note:
-The sixth finding, no decision record, is closed by a decision record that keeps the rejected browser-only option. The second reading added two smaller findings: clock correction for conflicts, and a retention rule for abandoned carts.
+The decision record keeps the rejected browser-only option as well. The second reading added two: the clock rule on the next slides, and a retention rule for abandoned carts.
 
 ---
 
@@ -94,6 +95,25 @@ The handbook lists last-writer-wins, server-wins, field-level merge and user res
 
 ---
 
+<!-- layout: comparison -->
+<!-- condensed: keep -->
+Kicker: Second reading
+# The first clock rule let an old change win
+
+| Boots, same customer | What happened | Result |
+| :--- | :--- | :--- |
+| Phone, offline, 10:00 | Quantity set to 3 | Queued |
+| Laptop, 10:30 | Quantity set to 2 | The last wish |
+| Phone reconnects, 11:00: old rule | Change redated to 11:00 | 3 |
+| Phone reconnects, 11:00: new rule {.highlight} | Change keeps 10:00 | 2 |
+
+Source: [@carts-assumptions]
+
+Note:
+The old rule replaced any time more than five minutes off the server's with the time of arrival. An offline change is always old when it arrives. Now the phone sends its own time with the batch, the server works out how wrong the phone's clock is, and corrects each change by that difference.
+
+---
+
 <!-- layout: section -->
 # The decision
 What we ask for
@@ -109,20 +129,20 @@ Kicker: Decision
 - Its decision record
 
 ## The rollout
-- Behind a flag, staff first
-- Then a tenth of customers
+- New app version first, feature off
+- Then staff, a tenth, everyone
 
-## Still open
-- Clock correction
+## Still to be built
+- Test for the clock correction
 - Cart retention rule
 
 Source: [@carts-assumptions]
 
 Note:
-No change is needed in Ordering, and nothing new runs for the platform team. The retention rule closes with the privacy notice in January.
+No change is needed in Ordering, and nothing new runs for the platform team. The retention rule closes with the privacy notice in October, before the first customers see the feature.
 
 ---
 
 <!-- layout: closing -->
-# One cart, one owner, one stated rule
-Questions and next steps
+# Staff can try it in the first week of October
+Customers follow before the November campaign

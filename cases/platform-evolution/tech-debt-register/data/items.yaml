@@ -2,9 +2,9 @@
   name: Synchronous call from Fulfilment to Ordering
   type: architectural
   quadrant: prudent-deliberate
-  description: Fulfilment calls the Order API synchronously to read order details before it creates a shipment, instead of keeping what it needs from the order events.
+  description: Fulfilment calls the Order API synchronously before it creates a shipment, to read the delivery instructions that the order events do not carry.
   consequences: A slow Ordering slows the warehouse, and every change to the order representation needs a joint release with the fulfilment team.
-  remediation: Carry the shipment's data in the OrderConfirmed event and keep a local copy in Fulfilment; remove the call once the fitness function for synchronous calls passes.
+  remediation: Add the delivery instructions to the OrderConfirmed event as an optional field and keep a local copy in Fulfilment; remove the call once the fitness function for synchronous calls passes.
   reporter: Ordering team's software architect
   assignee: Fulfilment team
   principal: 12
@@ -25,7 +25,7 @@
   interest: 4
   status: open
   found: 2026-09-01
-  target: 2027-06-30
+  target: 2027-05-31
 - id: TD-03
   name: Refund amount computed twice
   type: code
@@ -39,7 +39,7 @@
   interest: 3
   status: open
   found: 2026-08-20
-  target: 2027-06-30
+  target: 2027-04-30
 - id: TD-04
   name: Return status set from several code paths
   type: code
@@ -53,7 +53,7 @@
   interest: 3
   status: open
   found: 2026-09-01
-  target: 2027-09-30
+  target: 2027-07-31
 - id: TD-05
   name: Pricing interface leaks promotion internals
   type: architectural
@@ -69,12 +69,12 @@
   found: 2026-07-10
   target: 2027-06-30
 - id: TD-06
-  name: Single-provider settings in the payment adapter
+  name: Single-provider settings in the Payments service
   type: design
   quadrant: prudent-deliberate
-  description: The payment adapter reads one provider's credentials and endpoints from global settings, a shortcut taken for the first release.
-  consequences: The second payment provider cannot be added without touching every deployment's configuration.
-  remediation: Move provider settings under a routing rule by market inside the Payment component, behind the existing port.
+  description: The Payments service reads one provider's credentials, endpoints and time limits from one global group of settings, a shortcut taken for the first release and kept when Payment left the core.
+  consequences: A second provider has nowhere to put its settings, and every adapter test has to replace the global ones.
+  remediation: Give each provider its own group of settings and choose the group by market, behind the existing port.
   reporter: Payment team
   assignee: Payment team
   principal: 5
@@ -100,8 +100,8 @@
   name: Order events version 1 still published
   type: versioning
   quadrant: prudent-deliberate
-  description: The Order service publishes order events in versions 1 and 2, because two consumers have not moved to version 2.
-  consequences: Every change to an order event is implemented and tested twice, and the old version carries the customer email it should not.
+  description: The Order service publishes order events in versions 1 and 2, because two consumers have not moved to version 2, which can describe an order with several deliveries.
+  consequences: Every change to an order event is implemented and tested twice, and an order with several deliveries, as marketplace sellers will create, cannot be expressed in version 1.
   remediation: Set a sunset date with the consumers' owners, track their move with the event-compatibility fitness function and stop version 1.
   reporter: Ordering team
   assignee: Ordering team
@@ -109,12 +109,12 @@
   interest: 2
   status: open
   found: 2026-04-01
-  target: 2027-09-30
+  target: 2027-07-31
 - id: TD-09
   name: Consumers written before the inbox convention
   type: design
   quadrant: prudent-inadvertent
-  description: Some event consumers were written before the convention that every consumer keeps an inbox, so a redelivered message can repeat its effect.
+  description: Some event consumers were written before the convention that every consumer keeps an inbox, so a redelivered message can repeat its effect. Notification is fixed; the reporting-store loader and the analytics export are known to be affected.
   consequences: Notification sent about two thousand customers repeated confirmation emails in incident INC-2026-231; the same can happen in any consumer not yet audited.
   remediation: Audit every consumer (action AI-05), add an inbox where it is missing and keep the shared redelivery fixture in each consumer's build.
   reporter: Postmortem of INC-2026-231
@@ -156,7 +156,7 @@
   name: Early decisions without records
   type: documentation
   quadrant: reckless-inadvertent
-  description: Four structural decisions of the first release, such as the outbox relay design, were never written as decision records.
+  description: Four structural decisions of the first release, such as the partition key of the order topic, were never written as decision records.
   consequences: New developers ask the same questions, and one reversal was proposed without knowing the original reasons.
   remediation: Write retrospective decision records for the four decisions and link them from the architecture description.
   reporter: Ordering team's software architect

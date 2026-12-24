@@ -1,22 +1,22 @@
 ---
-title: "Checkout is ready for three times last year's peak, on three conditions"
+title: "Checkout is ready for three times last year's peak, on five conditions"
 subtitle: "Readiness for the annual sale: what changed, what was tested, what is left"
 author: "Ordering team"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-15"
+date: "2025-12-15"
 topic: "Readiness of checkout for the annual sale"
 variants: [full, condensed]
 ---
 
 <!-- layout: title -->
 Kicker: Sale readiness · checkout
-# Checkout is ready for three times last year's peak, on three conditions
+# Checkout is ready for three times last year's peak, on five conditions
 Readiness for the annual sale: what changed, what was tested, what is left
 
 Note:
-Three parts: what went wrong last year, what we changed and how we tested it, and the three conditions that must close before the sale opens.
+Three parts: what went wrong last year, what we changed and how we tested it, and the five conditions that must close before the sale opens.
 
 ---
 
@@ -41,7 +41,7 @@ Kicker: Last year
 Source: [@sale-handbook-19-6]
 
 Note:
-The profile, read afterwards, showed that placement spent most of its time waiting for locks at the peak minute while the database had spare CPU. That is why a larger server was never the answer.
+We replayed that hour with the real orders. Placement spent most of its time waiting for locks while the database had spare CPU, so a larger server would not have helped. The nightly test at the same rate had passed because it spread the orders evenly over the catalogue.
 
 ---
 
@@ -105,6 +105,7 @@ Kicker: Evidence
 ## Stress
 - 1,500 placements per second [@sale-handbook-19-6]
 - p99 of 640 ms [@sale-handbook-19-6]
+- Saved carts and the assistant in the mix
 
 ## Soak and shedding
 - Eight hours, no memory growth [@sale-handbook-19-6]
@@ -117,39 +118,58 @@ Kicker: Evidence
 Source: [@sale-handbook-19-6]
 
 Note:
-The game day injected a slow Pricing rule, a stalled broker partition and an exhausted pool without telling the on-call engineer which. Each was found by a burn-rate or freshness alert.
+The mix included the two features that are new in the core since last year: open cart pages that read the cart every three seconds, and the order assistant with a stand-in for the model. The game day injected a slow Pricing rule, a stalled broker partition and an exhausted pool without telling the on-call engineer which. Each was found by a burn-rate or freshness alert.
 
 ---
 
 <!-- layout: section -->
 # What is left
-Three conditions before the sale
+Five conditions before the sale
+
+---
+
+<!-- layout: comparison -->
+<!-- condensed: keep -->
+Kicker: Payment provider
+# At the provider's normal limit, customers would wait 15 minutes for a confirmation
+
+| Opening ten minutes at the sale target | Normal limit | Temporary limit |
+| :--- | :--- | :--- |
+| Authorizations per second | 600 | 1,600 |
+| Orders waiting at the end | 540,000 | None |
+| Longest wait for confirmation | 15 minutes | Seconds |
+| Queue empty again | 30 minutes later | At once |
+
+Source: [@sale-assumptions]
+
+Note:
+The stress test ran with the simulated provider's limit switched off, to measure placement alone, so it could not show this. Order placement itself is not affected, because the customer gets the order number before the payment is authorized. Finance has asked the provider for the higher limit. The condition closes in one of two ways: the provider confirms it in writing, or the fallback is ready and signed by the head of engineering. The fallback is a longer confirmation time announced on the order page and in the e-mail, a 30-minute alert and a support briefing.
 
 ---
 
 <!-- layout: cards -->
 Kicker: Decision
-# We ask for go with three conditions
+# We ask for go with five conditions
 
-## Switches
-- Named approver for history limits
-- Storefront team, by 22 December [@sale-assumptions]
+## By 22 December [@sale-assumptions]
+- Provider's higher limit, or the signed fallback: finance
+- Final best-seller list: ordering team
+- Approver for history limits: storefront team
 
-## Hot items
-- Final best-seller list from merchandising
-- Catalogue team, by 22 December [@sale-assumptions]
+## By 29 December [@sale-assumptions]
+- Rate limits raised to the sale target: storefront team
 
-## Capacity
-- Instances set the day before
-- Platform team, on 7 January [@sale-assumptions]
+## On 7 January [@sale-assumptions]
+- Instance counts set: platform team
+- Panel checks all five at 16:00
 
 Source: [@sale-assumptions]
 
 Note:
-The panel meets again on 6 January [@sale-assumptions]. If a condition is still open, the head of engineering decides whether to cap traffic at the gateway or to move the start of the sale.
+The rate limits are still set for one and a half times last year's traffic and would turn away about half of the customers we expect. If one condition has no evidence on 7 January, the answer is no-go. The head of engineering then moves the start of the sale or opens it with traffic capped at the gateway.
 
 ---
 
 <!-- layout: closing -->
-# Measured limits removed, every switch with an owner
-Questions and next steps
+# The panel meets again on the eve of the sale
+Each condition needs evidence attached by then

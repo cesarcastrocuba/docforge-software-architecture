@@ -5,7 +5,7 @@ author: "Payment team"
 doc_type: "presentation"
 language: "en"
 template: "modern"
-date: "2026-12-14"
+date: "2025-12-15"
 topic: "Extracting Payment from the Order service core"
 variants: [full, condensed]
 ---
@@ -36,12 +36,12 @@ Kicker: Why now
 
 ## Not the reason
 - Team size alone
-- Load, far below three times the peak
+- Load: the sale review deals with it
 
 Source: [@pay-handbook-a5]
 
 Note:
-The record that chose the modular monolith named the triggers that would reopen it. A different release cadence over two quarters and a regulatory requirement for separate controls are both met for Payment [@pay-handbook-a5]. These are the measured disintegrators the handbook asks for; team size alone would not justify a network boundary.
+The record that chose the modular monolith named the triggers that would reopen it. A different release cadence over two quarters and a regulatory requirement for separate controls are both met for Payment [@pay-handbook-a5]. These are measured reasons, as the handbook asks; team size alone would not justify a network boundary. The annual sale is planned right at the limit of the load trigger, and its own review deals with it.
 
 ---
 
@@ -65,7 +65,7 @@ Kicker: Options
 Source: [@pay-handbook-a5]
 
 Note:
-See the decision record in this case. Applying the controls to the whole core would put every Ordering and Pricing developer under them. The hosted product was rejected because the gift-card ledger and the reconciliation process were already built. Extraction is cheap because Payment already had its own schema, its own transaction boundary and an interface reached only through commands.
+See the decision record in this case. Applying the controls to the whole core would put every Ordering and Pricing developer under them. The hosted product was rejected because the gift-card ledger and the reconciliation process were already built. Extraction is cheap because Payment already had its own schema and its own transaction boundary, and orders are paid only through commands.
 
 ---
 
@@ -84,18 +84,18 @@ Kicker: Steps
 type: units
 id: fig-steps
 title: "Payment workloads per place after each step"
-alt: "Before step 1 four payment workloads run in the core. After step 1 the service runs beside the module, two in the core and two in the payment namespace. After step 2 the consumers have moved too. After step 3 the schema and projections have moved, so five run outside the core. After step 4 the module's code is retired."
+alt: "Before step 1 seven payment workloads are in the core: credentials, consumers, HTTP endpoints, schema, saved methods, projections and the module's code. After step 1 the new service and the credentials are in the payment namespace and six workloads remain in the core. After step 2 the consumers and the endpoints have moved, so each side has four. After step 3 the schema, the saved methods and the projections have moved: seven are in the payment namespace and only the module's code is left in the core. After step 4 that code is retired."
 unit: "one workload"
 note: "from the migration plan's inventory"
 steps: ["Today", "Step 1", "Step 2", "Step 3", "Step 4"]
 series:
-  - {label: "In the core", counts: [5, 3, 2, 1, 0]}
-  - {label: "Payment namespace", counts: [0, 2, 3, 5, 5]}
+  - {label: "In the core", counts: [7, 6, 4, 1, 0]}
+  - {label: "Payment namespace", counts: [0, 2, 4, 7, 7]}
   - {label: "Retired", counts: [0, 0, 0, 0, 1]}
 ```
 
 Note:
-The steps follow the handbook's incremental pattern. First, deploy the Payments service on the existing schema and run a shadow comparison for a week [@pay-handbook-a5]. Next, move the command consumers, a configuration change because the orchestrator already sends commands through the broker [@pay-handbook-a5]. Then move the schema with change data capture during a short dual-run [@pay-handbook-a5]. Last, delete Payment's code from the core [@pay-handbook-a5].
+The steps follow the handbook's incremental pattern. First, deploy the Payments service on the existing schema and run a shadow comparison for a week [@pay-handbook-a5]. The eighth workload is the new service itself; the core's other modules stay where they are. Next, move the command consumers, a configuration change because the orchestrator already sends commands through the broker [@pay-handbook-a5], and the routes of the endpoints for saved cards and provider callbacks. Then move the schema with change data capture during a short dual-run [@pay-handbook-a5]. Last, delete Payment's code from the core [@pay-handbook-a5].
 
 ---
 
@@ -108,16 +108,16 @@ Kicker: Target
 type: deployment
 id: fig-deck-target
 title: "Order service core and Payments service target"
-alt: "In the target the Order service core runs in the ordering namespace without the Payment module, and the Payments service runs in its own payment namespace. The core sends payment commands through the broker to the Payments service, which writes its own payment database and calls the provider through the ambassador."
+alt: "In the target the Order service core runs in the ordering namespace without the Payment module, and the Payments service runs in its own payment namespace. The core sends payment commands through the broker to the Payments service, which writes its own payment database and calls the provider through an ambassador beside it. The provider sends it signed callbacks."
 orientation: landscape
 spacing: compact
 relation_labels: technology
 model: ../model/estate.yaml
-view: {as_of: target, exclude: [cdc], at: {core: [0, 0], broker: [0, 1], payment-svc: [0, 2], ambassador: [0, 3], provider: [0, 4], core-db: [1, 0], payment-db: [1, 2]}}
+view: {as_of: target, exclude: [cdc, clients], at: {core: [0, 0], broker: [0, 1], payment-svc: [0, 2], payment-ambassador: [0, 3], provider: [0, 4], core-db: [1, 0], payment-db: [1, 2]}}
 ```
 
 Note:
-The view is drawn from the same model as the migration plan's today, transition and target views.
+The view is drawn from the same model as the migration plan's today, transition and target views. It leaves out the backends for frontend and the support screen, which call the service for saved cards.
 
 ---
 
@@ -136,6 +136,7 @@ Kicker: Evidence
 ## At the schema move
 - Pause and drain, not a live switch
 - Counts, sequences and hashes per stream
+- Copy back to the old schema running before payments resume
 
 Source: [@pay-handbook-a5]
 
@@ -180,11 +181,11 @@ Kicker: Decision
 
 ## The extraction
 - The decision record as accepted
-- Four steps from 11 January [@payment-assumptions]
+- Four steps from 12 January [@payment-assumptions]
 
 ## The freezes
 - Core deployments frozen in two windows
-- Two hours each, on Tuesdays
+- Three hours each, on Tuesdays
 
 ## The on-call
 - Payment team on call from the switch
@@ -193,10 +194,10 @@ Kicker: Decision
 Source: [@payment-assumptions]
 
 Note:
-Deleting the code from the core can wait until after the spring campaign without harm, because the earlier steps already meet the audit.
+Each freeze starts an hour before its two-hour window. During the second one, customers cannot add or remove a saved card for about 25 minutes from six in the morning [@payment-assumptions]. Deleting the code from the core can wait until after the spring campaign. When the schema move is accepted, the core's payment database user is locked and its provider certificate revoked, so the audit's controls hold from then on.
 
 ---
 
 <!-- layout: closing -->
-# Own controls for Payment, unchanged releases for everyone else
-Questions and next steps
+# Step 1 starts on Monday 12 January, after the sale
+Next: the auditor confirms the boundary before the holidays

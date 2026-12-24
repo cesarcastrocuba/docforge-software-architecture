@@ -11,8 +11,9 @@ source:
 This is the brief the head of engineering hands to the software architect of the
 ordering team. Facts marked *(handbook 25.6)* or similar come from the section of
 the *Software Architecture Handbook* named in brackets; figures marked *(assumed)*
-are illustrative and listed in `assumptions.yaml`. The case keeps its own dates
-and record numbers; they do not order it against the other cases on this site.
+are illustrative and listed in `assumptions.yaml`. The work starts in October
+2025, while another part of the team prepares the annual sale, and the proposal
+that closes the case is from November 2026.
 
 The case stays inside the Order service of the other cases on this site. The
 question is not whether Harbourline should use a language model, but where a
@@ -153,7 +154,7 @@ Open questions:
 | Quality scenarios | Ordering team, contact-centre lead | What the evaluation gates and objectives are |
 | Threat model | Security engineering | Is the assistant safe to widen, and later to act? |
 | Low-level design of the `Support` module | Developers and coding agents | How a question becomes a validated, cited answer |
-| RFC 0008 | Ordering team, security, contact centre | May the assistant cancel an item or change an address after the customer confirms? |
+| RFC 0008 | Ordering team, security, contact centre | May the assistant cancel an item or change an address after the customer confirms, and what must change in the `Order` aggregate first? |
 | Review deck | Head of engineering, product | One-year results and the ask for confirmed actions |
 
 ## How the documents answer the brief
@@ -195,7 +196,9 @@ Open questions:
   set, adjusted one prompt and released in two days *(handbook 25.6)*.
 - **Next.** The team is specifying confirmed actions, the option recorded in
   the decision record *(handbook 25.6)*; RFC 0008 and version 2.0.0 of the threat model are
-  the result.
+  the result. The review found that the model was the smaller part of the work:
+  the order could not lose a single item at all, so the RFC first changes a rule
+  of the `Order` aggregate and gives the two actions to the order page.
 
 ## Principles the design is reviewed against
 
@@ -212,6 +215,7 @@ in the agent instructions is also a fitness function *(handbook 25.5.3)*.
 | Sequence | One question answered and cited, and the fallback | Low-level design |
 | Data flow | What reaches the model, and from where | Threat model |
 | Components | Confirmed actions through command use cases | RFC 0008 |
+| Sequence | One item cancelled while the warehouse may be picking it | RFC 0008 |
 
 ## Tech stack of the design
 

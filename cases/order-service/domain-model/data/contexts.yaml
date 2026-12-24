@@ -1,7 +1,7 @@
 - id: pricing
   name: Pricing
   type: core
-  team: Ordering team (pricing team after eighteen months)
+  team: Pricing team (catalogue team until January 2026)
   responsibility: Prices a cart with stacked promotions and market tax plug-ins, and issues the quote that Ordering accepts.
   purpose: Give every cart the price the marketing team intends, with the promotions of the day and the tax rules of the market.
   business_model: revenue
@@ -9,7 +9,7 @@
   roles:
   - Analysis context
   inbound:
-  - 'Web storefront: PriceCart query'
+  - 'Web storefront: QuoteCart query'
   - 'Catalogue: product and list-price events'
   outbound:
   - 'Ordering: quote, the only interface between the two contexts'
@@ -35,15 +35,17 @@
   inbound:
   - 'Web and mobile backends for frontend: PlaceOrder and CancelOrder commands'
   - 'Logistics partners: PlaceOrder through the partner channel'
-  - 'Payment: AuthorizationSucceeded and AuthorizationDeclined outcomes'
+  - 'Payment: PaymentAuthorized and PaymentFailed events, the second with one of four reasons'
   - 'Fulfilment: ShipmentDispatched event'
   outbound:
   - 'Pricing: quote request'
-  - 'Payment: AuthorizePayment command with a payment attempt identifier'
-  - 'Fulfilment, Notification, Finance, Customer Care, Loyalty and analytics: order events'
+  - 'Payment: AuthorizePayment, CapturePayment, VoidAuthorization and RefundPayment commands with a payment attempt identifier'
+  - 'Fulfilment, Notification, Loyalty and analytics: order events'
+  - 'Finance and Customer Care: the same events, read through the reporting store'
   decisions:
   - An order whose payment outcome is unknown waits in PAYMENT_PENDING and is resolved by reconciliation
   - A confirmed order may be cancelled only before shipment, compared on business time
+  - A cancellation asked for while payment is in progress is recorded and applied when the outcome is known
   - Each use case changes one Order; other rules run after commit through the outbox
   assumptions:
   - A customer's limit on unpaid orders is a soft rule, checked by a query and corrected afterwards
@@ -55,18 +57,19 @@
 - id: payment
   name: Payment
   type: core
-  team: Ordering team (payment team after eighteen months)
-  responsibility: Authorizes, voids and refunds the payment attempts of an order through the external provider, and hides the provider's codes.
-  purpose: Turn the provider's protocol and decline codes into four domain outcomes for Ordering.
+  team: Payment team (ordering team until February 2026)
+  responsibility: Authorizes, captures, voids and refunds the payment attempts of an order, through the external provider for cards and from its own ledger for gift cards, and hides the provider's codes.
+  purpose: Turn the provider's protocol and its more than forty decline codes into four failure reasons that Ordering understands.
   business_model: revenue
   evolution: custom-built
   roles:
   - Gateway context
   inbound:
-  - 'Ordering: AuthorizePayment, VoidPayment and RefundPayment commands'
+  - 'Ordering: AuthorizePayment, CapturePayment, VoidAuthorization and RefundPayment commands'
+  - 'Backends for frontend: add, list and remove saved payment methods; the support screen looks them up'
   - 'Payment provider: callbacks'
   outbound:
-  - 'Ordering: the four authorization outcomes'
+  - 'Ordering: PaymentAuthorized and PaymentFailed events'
   - 'Payment provider: authorization and status calls through an adapter'
   decisions:
   - A retried callback with a known payment attempt identifier changes nothing
@@ -94,7 +97,7 @@
 - id: customer-care
   name: Customer Care
   type: supporting
-  team: Customer care systems team
+  team: Fulfilment team
   responsibility: Handles returns and customer requests after shipment, under customer-service rules.
   business_model: engagement
   evolution: product
@@ -112,8 +115,8 @@
 - id: notification
   name: Notification
   type: generic
-  team: Ordering team
-  responsibility: Sends customer emails through an adopted delivery service; a thin context.
+  team: Fulfilment team (ordering team at first)
+  responsibility: Sends customer e-mails through an adopted delivery service; a thin context.
   business_model: engagement
   evolution: commodity
   roles:

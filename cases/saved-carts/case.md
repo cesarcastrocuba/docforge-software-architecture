@@ -9,7 +9,7 @@ source:
 # Saved carts across devices
 
 This is the brief the product owner of the storefront gives the storefront
-team, and the review the ordering team's software architect runs on the team's
+team in late August 2025, and the review the ordering team's software architect runs on the team's
 first design. Requirements marked *(handbook)* come from the source sections
 named in the provenance; figures marked *(assumed)* are illustrative and
 listed in `assumptions.yaml`.
@@ -43,7 +43,7 @@ finds an empty cart on the laptop.
 | --- | --- |
 | Web cart | Kept in the browser; lost on another device |
 | Mobile cart | Kept on the device; lost on another device |
-| Owner of carts | Cart and Pricing module, `cart` schema *(handbook)* |
+| Owner of carts | Cart and Pricing module, `cart` schema *(handbook)*; run by the catalogue team |
 | Review practice | Design review checklist in the handbook's Appendix E *(handbook)* |
 
 ## 4. The problem
@@ -63,6 +63,7 @@ devices, offline included, without creating a second owner of cart data?*
 | --- | --- | --- |
 | Cart follows the customer | Change visible on another device | Within 5 seconds at p95 *(handbook)* |
 | Nothing lost offline | Added lines lost in a merge | None |
+| The last wish wins | Older offline changes that beat a newer online one | None |
 | Current prices | Carts priced at checkout with stored prices | None *(handbook)* |
 | Team independence | Changes needed in Ordering | None *(handbook)* |
 
@@ -87,7 +88,7 @@ devices, offline included, without creating a second owner of cart data?*
 | Storefront team | Build and own the feature | Writes the RFC and the decision record (R) |
 | Mobile team | Offline queue and push refresh | Consulted (C) |
 | Ordering team's software architect | Rules kept across modules | Leads the review (C) |
-| Pricing team | Prices computed at checkout | Consulted (C) |
+| Catalogue team | Prices computed at checkout | Consulted (C) |
 
 ## 8. Requirements
 
@@ -125,18 +126,40 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 ## How the documents answer the brief
 
 1. **Review against rules.** The review applies the design checklist and
-   classifies six findings, three of them Major.
+   classifies six findings, three of them Major. A second reading follows one
+   offline change through the rule minute by minute and finds a fourth.
 2. **One owner.** The revised RFC keeps carts in the Cart and Pricing module
    and reaches them only through its interface.
 3. **A stated rule.** ADR-0005 merges added lines and lets the last writer win
-   per line, confirmed by property-based tests.
+   per line. The phone sends its own time with each batch, so that the server
+   can correct a wrong clock without making old changes look new.
 4. **Measured.** Synchronization has a target and two ways to measure it.
 
 ## Trade-offs accepted
 
 - A network call to read the cart on page load.
-- Conflicts decided by device time, corrected by the server when far off.
-- One event per cart change on the broker.
+- Offline changes dated by the phone and corrected by the server. A clock
+  changed between the edit and the synchronization is not corrected.
+- One event per cart change on the broker, and an open web page that reads the
+  cart every three seconds.
+
+## What happened
+
+| When | Event |
+| --- | --- |
+| 3 September 2025 | The one-hour review sends the first version back |
+| 10 September | The second reading finds that an old offline change can win |
+| 11 September | Version 3 and ADR-0005 are accepted |
+| 29 September | The mobile app version with the offline queue and the push is in the app stores, with the feature off |
+| 6 October | Staff accounts use the saved cart behind a flag, on the web and in the app |
+| 20 October | One in ten signed-in customers; the retention rule is live since the 15th |
+| 3 November | Every signed-in customer, two weeks before the campaign |
+
+The design reused the existing module and its interface, added one event and
+needed no change in Ordering *(handbook; the dates are assumed)*. In production,
+95 percent of changes were visible on the other device within 3.4 seconds
+*(assumed)*. The review took one hour. Moving cart data out of another team's
+schema after release would have needed work from three teams.
 
 ## Views
 
@@ -145,6 +168,7 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 | Components, as proposed | The `cart_sync` table and the direct read | Architecture review |
 | Components, revised | Backends for frontend through the cart interface | RFC |
 | Runtime | An offline edit merged with an online one | RFC |
+| Clock correction | One line followed from the edit to the merge | RFC, architecture review |
 
 ## Tech stack of the design
 

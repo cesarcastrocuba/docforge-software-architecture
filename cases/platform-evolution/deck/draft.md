@@ -1,5 +1,5 @@
 ---
-title: "Two years on, the core keeps changing in a day because its rules run in the build"
+title: "A change now takes three days; nine months will bring it back to one"
 subtitle: "An incident, six principles, one template and a nine-month roadmap"
 author: "Architecture forum"
 doc_type: "presentation"
@@ -12,7 +12,7 @@ variants: [full, condensed]
 
 <!-- layout: title -->
 Kicker: Architecture forum · checkout
-# Two years on, the core keeps changing in a day because its rules run in the build
+# A change now takes three days; nine months will bring it back to one
 An incident, six principles, one template and a nine-month roadmap
 
 Note:
@@ -40,7 +40,7 @@ Kicker: The incident
 Source: [@evo-handbook-a4]
 
 Note:
-About two thousand customers received duplicates; no order or payment was affected. Loyalty, which keeps an inbox, ignored the repeats. Detection took six hours because the warning had no runbook. The fix records the message identifier before the send: at worst one lost email, never a duplicate.
+About two thousand customers received duplicates; no order or payment was affected. Loyalty, which keeps an inbox, ignored the repeats. Detection took six hours because the warning had no runbook. The fix records the message identifier before the send: at worst one lost email, never a duplicate. The same test, run in the other builds, has since found two more consumers without an inbox.
 
 ---
 
@@ -69,7 +69,7 @@ Kicker: Principles
 Source: [@evo-handbook-3-7]
 
 Note:
-The failing examples in the principles document are our own: the saved-carts proposal before its review breaks the first principle, and the November incident breaks the second. A rule without a check is a guideline, not a principle.
+The failing examples in the principles document are our own: the saved-carts proposal before its review breaks the first principle, and the November incident breaks the second. A rule that has no check yet is listed as a guideline.
 
 ---
 
@@ -134,21 +134,16 @@ Lead time for returns is three times the service average, and the returns code t
 
 ---
 
-<!-- layout: cards -->
+<!-- layout: comparison -->
 Kicker: Plan
-# Four plateaus, each a stable state with a measure at exit
+# Gift orders arrive in the second quarter, marketplace sellers in the third
 
-## Guardrails
-- Fitness functions in every build
-- Debt ranked by interest
-
-## Providers and pricing
-- Second provider, by market
-- Pricing behind a port
-
-## Returns and retirements
-- Characterization tests first
-- HTTP client and events v1 gone
+| Plateau | Ends | Measure at exit |
+| :--- | :--- | :--- |
+| Guardrails | March | Four fitness functions in every build |
+| Providers, pricing and gift orders | June | Second provider in two markets; gift orders on sale |
+| Returns and retirements | July | The rules sellers need replaced; HTTP client and events v1 gone |
+| Target | September | First sellers live; lead time about a day for two months |
 
 Source: [@evo-handbook-23-6]
 
@@ -169,7 +164,7 @@ Kicker: Decision
 
 ## The principles
 - Six, each with a check
-- Waivers with expiry dates
+- Three waivers, with expiry dates
 
 ## The template
 - Every new component starts from it
@@ -187,5 +182,5 @@ The forum reviews the principles after any incident or repeated waiver; the idem
 ---
 
 <!-- layout: closing -->
-# Rules in the build, decisions with triggers, debt with interest
-Questions and next steps
+# First check: the guardrails, on 31 March
+The forum reviews each plateau before the next one starts

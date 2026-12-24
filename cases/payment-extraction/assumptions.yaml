@@ -9,12 +9,12 @@ assumptions:
     why: "Keeps one company across the cases and the solutions architecture examples."
     status: proposed
   - id: document-dates
-    value: "documents dated 2026-12; steps from 2027-01-11 to 2027-02-19, with the dates of each window"
-    used_in: [migration-plan, adr, data-architecture, risk-register, deck]
-    why: "The handbook says the extraction took six weeks, not when; the dates place it between the holiday returns and the spring campaign."
+    value: "question opened in July 2025, decided on 2025-12-04; steps from 2026-01-12 to 2026-02-20, with the dates of each window; no production change in the last seven days of a month"
+    used_in: [case, migration-plan, adr, data-architecture, risk-register, deck]
+    why: "The handbook says the extraction came eighteen months after the core and took six weeks, not when; the dates place it between the annual sale of 8 January 2026 and the spring campaign, on the timeline of the Order service case."
     status: proposed
   - id: audit-follow-up
-    value: "the audit's follow-up at the end of March 2027; controls accepted on a namespace, pipeline and database boundary"
+    value: "the audit's follow-up at the end of March 2026, which closed the finding; controls accepted on a namespace, pipeline and database boundary"
     used_in: [case, risk-register]
     why: "The handbook names the audit's requirement, not its timing or the boundary it accepts."
     status: proposed
@@ -24,24 +24,39 @@ assumptions:
     why: "The handbook says the cadences differ; two quarters is the measure ADR-0001's trigger uses."
     status: proposed
   - id: step-windows
-    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run; seven days without reads before code removal"
+    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run before acceptance; the reverse copy started before consumers resume and kept until step 4; a reversal of the schema move in five steps within 30 minutes; the core's payment user locked and its certificate revoked when step 3 is accepted; seven days without reads, other than the reverse copy and the dual-run comparison, before code removal; every ledger stream compared on the day before the move and the changed ones in its window; deployments frozen for three hours at each switch, from one hour before the window"
     used_in: [migration-plan, risk-register, deck]
     why: "The handbook gives the steps and a week of shadow comparison, not the length of each window."
     status: proposed
   - id: shadow-method
-    value: "the shadow builds provider requests and ledger events without calling the provider"
+    value: "the shadow builds provider requests and ledger events without calling the provider, from a copy of every command on a queue of its own"
     used_in: [migration-plan, risk-register, deck]
     why: "The handbook says the shadow compared authorizations from both paths; calling the provider twice would charge twice."
     status: proposed
   - id: payment-volumes
-    value: "about 120 ledger events per second on an ordinary day, 500 bytes per event, about 2 TB of ledger a year; attempts about 60 GB a year; settlement records about 150 GB"
+    value: "three ledger events per order at 500 bytes (45 GB a year); 1.1 attempts per order at 400 bytes (13 GB a year); 300 bytes per settlement line (about 11 GB for 13 months); captures sent after waiting authorizations, so that a peak second holds 500 authorizations and about 100 captures; an authorization valid for days"
     used_in: [data-architecture]
-    why: "Derived from the handbook's 600 events per second at peak and about 100 submissions per second on an ordinary day; event size is assumed."
+    why: "The handbook gives about thirty million orders a year (10.8) and 600 ledger events per second at peak; events per order, attempts per order, row sizes and the order in which provider calls are sent are assumed. The provider's limit of 600 a second (1.6) explains the ledger's peak rate."
+    status: proposed
+  - id: pause-backlog
+    value: "under one order per second around 06:00 on an ordinary Tuesday (daily profile of the Order service case: 82,000 orders, 100 per second in the busiest minute); ten per second as the plan's allowance; the backlog drained at 400 commands per second"
+    used_in: [migration-plan, adr, data-architecture]
+    why: "The handbook gives the peak and the ordinary day, not the early morning; the figures show that a 25-minute pause is harmless and that the drain stays below the provider's limit."
+    status: proposed
+  - id: ledger-without-customer
+    value: "the customer reference is kept on the attempt only and removed after 24 months; version 1.0.0 of the data architecture had proposed to add it to each ledger event"
+    used_in: [case, data-architecture]
+    why: "The handbook pseudonymizes personal data in closed orders after 24 months and keeps an append-only ledger; the rule shows how the two fit together."
     status: proposed
   - id: quality-thresholds
     value: "quality thresholds, retention of token references (90 days) and settlement records (13 months)"
     used_in: [data-architecture]
     why: "The handbook gives retention for orders and personal data, not for these entities."
+    status: proposed
+  - id: saved-methods-in-the-move
+    value: "routes of the saved-method and callback endpoints switched at the gateway in step 2; saved methods read-only and callbacks answered 503 for the 25-minute pause of step 3; the provider repeats an unanswered callback, newly signed, for 24 hours; saved methods kept until the customer removes them or closes the account, their audit log for 24 months; at most one use per order at 200 bytes, methods under 1 GB"
+    used_in: [case, migration-plan, data-architecture, risk-register]
+    why: "The handbook's case A.5 names the commands only; saved payment methods (18.8) belong to the same Payment component and have to move with it."
     status: proposed
   - id: risk-scores
     value: "likelihood and impact scores, appetite, owners and due dates in the risk register"

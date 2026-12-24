@@ -18,13 +18,18 @@ assumptions:
     used_in: [case, quality-scenarios, deck]
     why: "The handbook gives the gates (Section 25.2) and the results (Section 25.6), not the business target, the staff step or the production sample."
     status: proposed
+  - id: evaluation-judge
+    value: "exact facts compared by code; the rest scored by a second model, pinned, with the case's rubric; calibrated on 100 answers labelled by two contact-centre agents, 95 agreements; repeated for every judge version and every quarter; judge suspended below 90 agreements; release held when more than five passed cases fail; correctness of 93% read as 260 of 280 cases"
+    used_in: [quality-scenarios, deck]
+    why: "The handbook describes rubric scoring and gives the percentages, not the judge, its calibration or the counts."
+    status: proposed
   - id: peak-load
-    value: "40 questions per second at the sale's peak: the busiest hour of the previous sale times the expected share of assistant users"
+    value: "40 questions per second at the sale's peak: 1,500 placements per second, of which 2.5% ask the assistant while the order is still being processed (37.5, rounded up); about 3 s per model call, so about 120 calls in flight"
     used_in: [quality-scenarios, lld]
-    why: "The handbook does not size the load."
+    why: "The handbook gives the sale's target of 1,500 placements per second (19.6), not the share of customers who ask."
     status: proposed
   - id: design-figures
-    value: "3.5 s adapter deadline inside the 4 s objective; four turns, one order summary and three articles per call (about 2,500 input tokens); 10 questions per customer per minute; bulkhead of 64 concurrent model calls per instance; breaker probes after 30 s; budget alert at 80%; first text within 1.5 s at p95; a schema retry only while nothing has been streamed and at least 1.5 s remain; three instances at the peak; questions up to 500 characters; six next-step values; replacement of a model within 5 working days"
+    value: "3.5 s adapter deadline inside the 4 s objective; four turns, one order summary and three articles per call (about 2,500 input tokens); 10 questions per customer per minute; bulkhead of 20 concurrent model calls per instance; breaker probes after 30 s; budget alert at 80%; first text within 1.5 s at p95; a schema retry only while nothing has been streamed and at least 1.5 s remain; the core's twelve instances on the sale day (handbook 19.1.5) and four on an ordinary day; questions up to 500 characters; six next-step values; replacement of a model within 5 working days"
     used_in: [lld, quality-scenarios]
     why: "The handbook names the tactics (deadline, fallback, limits, budget), not their values."
     status: proposed
@@ -39,7 +44,7 @@ assumptions:
     why: "Illustrative findings that explain design choices the handbook describes."
     status: proposed
   - id: rfc-figures
-    value: "cancellations and address changes about a quarter of the remaining hand-offs; half of them from the app; rollout to all markets over four weeks; intent wrong in 1.6% of sampled cancellation conversations last quarter; signed proposal expires after two minutes; at most two actions per conversation; ten-minute reversal on the order page where the command allows it; 30 further adversarial cases; release gate of zero unrequested proposals and zero unconfirmed executions; new addresses excluded"
+    value: "cancellations and address changes about a quarter of the remaining hand-offs; half of them from the app; rollout to all markets over four weeks; intent wrong in 1.6% of sampled cancellation conversations last quarter; signed proposal expires after two minutes; at most two actions per conversation; two weeks on the order page before the dry run; the changed order rule, the hold in the warehouse and the discount kept when an item is cancelled; 30 further adversarial cases; release gate of zero unrequested proposals and zero unconfirmed executions; new addresses excluded"
     used_in: [rfc, threat-model, deck]
     why: "The handbook stops at answering; the RFC is the case's own next step and every figure in it is illustrative."
     status: proposed

@@ -17,15 +17,15 @@
 - upstream: ordering
   downstream: notification
   pattern: open-host-service, published-language
-  notes: Notification turns order events into customer emails.
+  notes: Notification turns order events into customer e-mails.
 - upstream: ordering
   downstream: finance
   pattern: open-host-service, published-language
-  notes: Finance raises an Invoice from the confirmed-order event.
+  notes: Finance raises an Invoice from each confirmed order, which it reads from the reporting store fed by the order events.
 - upstream: ordering
   downstream: customer-care
   pattern: open-host-service, published-language
-  notes: Customer Care reads order and shipment facts from events and owns the returns process.
+  notes: Customer Care reads order and shipment facts from the reporting store and owns the returns process.
 - upstream: identity
   downstream: ordering
   pattern: conformist

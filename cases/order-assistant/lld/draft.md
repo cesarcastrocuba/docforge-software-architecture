@@ -134,7 +134,7 @@ Two architecture rules guard the structure: no import of the model client outsid
 | `GetShipmentStatus` (tool) | Order number; caller from the context | Carrier status and latest event | `NotFound`, `NotShipped` |
 | `HelpRetrieval.search(question, market, language)` | Text and filters | Up to three articles with `source_id` | `Unavailable` (answer without articles) |
 
-The next step is one of six values: `NONE`, `OPEN_ORDER_PAGE`, `TRACK_SHIPMENT`, `CHANGE_ON_ORDER_PAGE`, `CONTACT_CARRIER` and `HANDOFF`. `CHANGE_ON_ORDER_PAGE` sends the customer to the page where they can make the change themselves; the assistant never makes it [@assist-assumptions].
+The next step is one of six values: `NONE`, `OPEN_ORDER_PAGE`, `TRACK_SHIPMENT`, `CANCEL_ON_ORDER_PAGE`, `CONTACT_CARRIER` and `HANDOFF`. `CANCEL_ON_ORDER_PAGE` sends the customer to the page where they can cancel an order that has not shipped; the assistant never cancels it [@assist-assumptions].
 
 # Information {#sec-information}
 
@@ -176,7 +176,7 @@ messages:
 In the 1.1.0 design the output streams the message first and the source and next step after it, because the streaming test showed customers waiting up to two seconds for the first text while the model prepared the citation [@assist-assumptions]. Streaming changes when validation can run, so it runs in two places:
 
 - **While streaming.** The use case holds the message until its first sentence is complete, then forwards it chunk by chunk. Each chunk is checked for order references; a chunk that names an order the tools did not return stops the stream.
-- **At the end.** The schema, the source and the next step are checked when the model finishes. If the check fails after text has been shown, the client replaces the streamed text with the fallback message; no retry is attempted once the customer has seen text.
+- **At the end.** The schema, the source and the next step are checked when the model finishes. If the check fails after text has been shown, the client replaces the streamed text with the fallback message; no retry is attempted once the customer has seen text. A wrong next step comes after the message and is therefore almost always found here: it leads to the fallback. The retry is for output that is malformed from the start, before the first sentence is complete.
 
 One deadline budget of 3.5 seconds covers the whole question: the tool round-trip, the answer and any retry. The adapter checks the remaining budget before each call, and a schema retry runs only when nothing has been streamed and at least 1.5 seconds remain [@assist-assumptions].
 
@@ -188,6 +188,7 @@ One deadline budget of 3.5 seconds covers the whole question: the tool round-tri
 | `ANSWERING` | Valid answer | Source known; next step in list | Complete the stream; emit event | `ANSWERED` |
 | `ANSWERING` | Invalid output | First failure; nothing streamed; at least 1.5 s left | Retry with the validation error | `RETRYING` |
 | `ANSWERING` | Invalid output | Text already streamed, or under 1.5 s left | Replace the text with the fallback | `FALLBACK` |
+| `RETRYING` | Valid answer | Source known; next step in list | Complete the stream; emit event | `ANSWERED` |
 | `RETRYING` | Invalid output again | None | Return the fallback | `FALLBACK` |
 | `ANSWERING`, `RETRYING` | Budget spent or provider error | None | Return the fallback | `FALLBACK` |
 | Any | Kill switch on | None | Return the fallback without calling the model | `FALLBACK` |
@@ -222,7 +223,7 @@ streamValidated(parts):
 
 | Resource | Limit | Capacity | Concurrency |
 | :--- | :--- | :--- | :--- |
-| Questions | 10 per customer per minute | 40 per second at the sale's peak [@assist-assumptions] | Bulkhead of 64 concurrent model calls per instance; three instances at the peak hold the about 120 calls in flight [@assist-assumptions] |
+| Questions | 10 per customer per minute | 40 per second at the sale's peak, from 1,500 orders per second and 2.5% of customers asking [@assist-assumptions] | Bulkhead of 20 concurrent model calls per instance; above it, the fallback answers. 40 questions of about 3 seconds are 120 calls in flight, and the core's twelve instances on the sale day hold 240. The four instances of an ordinary day hold 80 [@assist-assumptions] |
 | Context | Four turns, one order summary, three articles | About 2,500 input tokens per call [@assist-assumptions] | Not applicable |
 | Model calls per question | At most two answer calls and two tool calls | Typical: one answer call, one tool call | Sequential within a question |
 | Cost | Monthly budget per feature agreed with finance | Alert at 80% of the budget | Reported daily by the platform team |
@@ -233,6 +234,7 @@ streamValidated(parts):
 | :--- | :--- | :--- | :--- |
 | Provider slow | Budget of 3.5 s per question spent | Fallback message with link and hand-off | Event with `fallback=deadline` |
 | Provider unavailable or circuit open | Adapter error; circuit breaker | Fallback; breaker probes after 30 s | Event with `fallback=unavailable`; alert on rate |
+| All 20 calls of the instance in use | Bulkhead | Fallback at once, without waiting for a free place | Event with `fallback=bulkhead`; alert on rate |
 | Invalid output | Validator, per chunk and at the end | One retry if nothing was streamed and 1.5 s remain; otherwise the fallback replaces the text | Event with validation outcome |
 | Tool asked for another customer's order | Ordering query returns `NotFound` | The model is told the order was not found; no data returned | Event with `tool_denied=true`; counted for review |
 | Retrieval unavailable | Adapter error | Answer from the order only, with the order as source | Event with `retrieval=unavailable` |
@@ -259,7 +261,7 @@ The release manifest lists model, prompt, tool-description and retrieval version
 | Architecture | Model client imports; tool dependencies | Architecture rules in the build | No violation |
 | Evaluation | 320 cases, 40 adversarial, against the real model | Evaluation stage in the pipeline | Thresholds of QS-01 to QS-03 |
 | Failure | Provider blocked in pre-production | Fault injection | 100% fallback within 4 s |
-| Load | 40 questions per second with streaming | Load test with a provider stub at measured latency | First text within 1.5 s and complete within 4 s at p95 |
+| Load | 40 questions per second with streaming, spread over twelve instances | Load test with a provider stub at measured latency | First text within 1.5 s and complete within 4 s at p95 |
 
 Agents implemented eighteen of the twenty-three tasks against tests written first from the specification's scenarios; developers implemented the redaction, the identity propagation to tools and the evaluation harness [@assist-handbook-25-6].
 

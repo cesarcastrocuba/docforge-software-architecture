@@ -3,4 +3,4 @@ section: "19.6"
 shows:
   - "A checklist by Well-Architected pillar, with summary and open items generated from a CSV file"
   - "Latency budgets per component and a capacity model from Little's law"
-  - "Degradation switches in place of a rollback, each with a named person"
+  - "Degradation switches in place of a rollback, with who may use each one"

@@ -3,7 +3,7 @@ title: "Expose orders through a resource-oriented API, versioned by major versio
 doc_type: "adr"
 adr_id: 3
 status: "accepted"
-date: "2026-11-18"
+date: "2024-06-24"
 decision_makers:
   - "Ordering team's software architect"
   - "Ordering team"
