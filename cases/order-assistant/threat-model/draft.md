@@ -63,31 +63,36 @@ This version does two things. It remaps the threats of the live assistant to the
 
 # Data-Flow Diagram {#sec-data_flow_diagram}
 
-@fig-dfd shows the assistant's processes, stores and external entities. The proposal of RFC 0008 adds one flow: a confirmed command from the `Support` module to an Ordering command use case.
+@fig-dfd shows the assistant's processes, stores and external entities. The proposal of RFC 0008 adds one flow: a confirmed command from the `Support` module to an Ordering command use case. Each dashed frame is a zone behind one of the four trust boundaries; what lies outside the frames is run by Harbourline's own teams.
 
 ```diagram
 type: dataflow
 id: fig-dfd
 title: "Order-support assistant: data flow"
-orientation: portrait
-alt: "The customer sends a question to the backend for frontend, which calls the Support module with the customer's identity. The Support module sends a redacted prompt to the model access service and receives tool requests and the answer. It queries the Ordering module as the customer; Ordering reads the orders store, which includes customer notes. Support searches the help articles store, writes turns and answers to the conversation store, writes wide events to telemetry, and hands off to the contact centre. Under RFC 0008, Support would send a confirmed command to Ordering."
+orientation: landscape
+alt: "Four trust zones are framed: the internet with the customer, the model provider with the model access service, the Ordering module with its orders store, and the help articles. The customer sends a question to the backend for frontend, which calls the Support module with the customer's identity. The Support module sends a redacted prompt to the model access service and receives tool requests and the answer. It queries the Ordering module as the customer; Ordering reads the orders store, which includes customer notes. Support searches the help articles store, writes turns and answers to the conversation store, writes wide events to telemetry, and hands off to the contact centre. Under RFC 0008, Support would send a confirmed command to Ordering."
 elements:
   - {id: customer, kind: external, label: "Customer", at: [0, 0]}
   - {id: bff, kind: process, label: "1. Backend for frontend", at: [0, 1]}
   - {id: support, kind: process, label: "2. Support module", at: [1, 1]}
   - {id: model, kind: external, label: "Model access service", at: [0, 2]}
   - {id: contact, kind: external, label: "Contact centre", at: [1, 0]}
-  - {id: ordering, kind: process, label: "3. Ordering module", at: [2, 1]}
-  - {id: help, kind: store, label: "D2 Help articles", at: [1, 2]}
-  - {id: orders, kind: store, label: "D1 Orders and notes", at: [3, 1]}
+  - {id: ordering, kind: process, label: "3. Ordering module", at: [1, 2]}
+  - {id: help, kind: store, label: "D2 Help articles", at: [2, 1]}
+  - {id: orders, kind: store, label: "D1 Orders and notes", at: [1, 3]}
   - {id: conversations, kind: store, label: "D3 Conversations", at: [2, 0]}
   - {id: events, kind: store, label: "D4 Wide events", at: [2, 2]}
+boundaries:
+  - {id: internet, label: "Internet", contains: [customer]}
+  - {id: modelzone, label: "Model", contains: [model]}
+  - {id: content, label: "Content", contains: [help]}
+  - {id: module, label: "Ordering module", contains: [ordering, orders]}
 relations:
   - {from: customer, to: bff, label: "question, confirmation"}
   - {from: bff, to: support, label: "question, identity"}
   - {from: support, to: model, label: "redacted prompt"}
   - {from: model, to: support, label: "tool request, answer"}
-  - {from: support, to: ordering, label: "query; command (RFC 0008)"}
+  - {from: support, to: ordering, label: "query, command"}
   - {from: ordering, to: orders, label: "read, write"}
   - {from: support, to: help, label: "search"}
   - {from: support, to: conversations, label: "turns, answers"}
@@ -138,6 +143,23 @@ The fifteen threats were classified with STRIDE per element. Each is rated with 
 | T-15 | A loop of proposals and confirmations changes the same order repeatedly (cascading actions) | One action per confirmation; idempotency key per command; at most two actions per conversation |
 
 : Threats and controls in detail {#tbl-threat-detail}
+
+## Coverage per element {#sec-coverage}
+
+Every element of @fig-dfd was examined for each STRIDE category that applies to its kind: all six for processes; tampering, repudiation, information disclosure and denial of service for stores; spoofing and repudiation for external entities, and for the model access service also what its answers and its provider can do. A dash means the category does not apply.
+
+| Element | S | T | R | I | D | E |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Customer (external) | Session at the backend for frontend | – | T-11, T-14 | – | – | – |
+| 1. Backend for frontend | Customer session | T-07 | T-11 | Plain text only | T-09 | Holds no tools |
+| 2. Support module | Caller from the session | T-02, T-07 | T-14 | T-04 | T-09, T-15 | T-01, T-12 |
+| 3. Ordering module | T-03 | Commands validated again | Audit entry | T-03 | T-09, T-15 | T-13 |
+| Model access service (external) | Service identity | T-10 | Versions stored with each answer | T-05 | T-09 | T-01 |
+| Contact centre (external) | Staff sign-on | – | Hand-off kept with the conversation | – | – | – |
+| D1 Orders and notes | – | T-02 | Audit entry | T-03 | Covered by T-09 | – |
+| D2 Help articles | – | T-08 | Owner and version | Internal articles only | Answers fall back to a hand-off | – |
+| D3 Conversations | – | Only Support writes | T-11 | T-06 | Deleted after 30 days | – |
+| D4 Wide events | – | Only Support writes | Itself the evidence | No message text | Sampling limits | – |
 
 ## Mapping to the OWASP Top 10 lists {#sec-owasp-mapping}
 

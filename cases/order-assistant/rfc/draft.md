@@ -70,7 +70,7 @@ Two new command use cases, `CancelOrderLine` and `ChangeDeliveryAddress`, join `
 | Today | Proposed | Why |
 | :--- | :--- | :--- |
 | Order lines cannot change after acceptance | Lines cannot be added or increased after acceptance. A line of a confirmed order can be cancelled once, before it is picked. It stays in the order, marked with the time | The record of what was ordered and priced is kept; no new price or stock check is needed |
-| Authorizations sum to the order total before confirmation | Unchanged. The order total stays as accepted, and a second amount, the total due, is the order total less the cancelled lines | A line is cancelled only after confirmation, when the payment has been captured, so the difference is refunded with `RefundPayment` |
+| Authorizations sum to the order total before confirmation | Unchanged. The order total stays as accepted, and a second amount, the total due, is the order total less the cancelled lines | A line is cancelled only after confirmation. The saga has asked for the capture by then, so the difference is refunded with `RefundPayment`; at a peak, when captures wait, Payment sends the capture first |
 | The delivery address is fixed with the order | It can be replaced by another address of the same customer in the same market until the parcel goes to the carrier | A new market would change tax, currency and carrier |
 
 : What changes in the Order aggregate {#tbl-aggregate}
