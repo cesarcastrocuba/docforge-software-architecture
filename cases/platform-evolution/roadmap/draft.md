@@ -152,6 +152,7 @@ The tables below come from `data/work_packages.csv`: the packages in start order
 | Consumers' move off events v1 | WP-10, WP-12 | Each consuming team | The sunset date moves and the sellers move with it, because version 1 cannot describe an order with several deliveries; no consumer is cut off |
 | Characterization tests of the rules sellers need | WP-08 | Fulfilment team | No rule is replaced without them; the first sellers join later |
 | Contracts with the first sellers | WP-12 | Product leadership | The feature is released for staff only |
+| Decision on RFC 0008, cancelling one item and changing the address of an order, in review until 15 January 2027 | WP-11 | Ordering team's software architect | No package needs a yes, and the plan holds no capacity for one. The RFC changes the same aggregate, API and events as gift orders. If it is accepted, the head of engineering decides whether it moves gift orders to a later date in P2 or waits until P4 has closed |
 
 # Governance {#sec-governance}
 

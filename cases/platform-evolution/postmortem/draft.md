@@ -51,7 +51,7 @@ After a broker maintenance window, about two thousand customers received two or 
 
 # Impact {#sec-impact}
 
-Customers received repeated confirmation emails for orders placed during the maintenance window and shortly after it. Orders, payments, loyalty points and shipments were unaffected. Loyalty received repeated messages too and ignored them, because it keeps an inbox [@evo-handbook-a4].
+Customers received repeated confirmation emails, nearly all for orders placed during the maintenance window and a few for orders of the night after it. Orders, payments, loyalty points and shipments were unaffected. Loyalty received repeated messages too and ignored them, because it keeps an inbox [@evo-handbook-a4].
 
 | Measure | Value |
 | :--- | :--- |
@@ -62,7 +62,7 @@ Customers received repeated confirmation emails for orders placed during the mai
 | Time to detect | About six hours, from 02:12 to 08:20 |
 | Contact-centre contacts about the duplicates | About 90 [@evo-assumptions] |
 
-The two-hour maintenance window explains the number of customers. A little over 2,100 orders are placed in two hours of an ordinary night. Their confirmations were waiting when the brokers returned, and it was this backlog that the rebalancing delivered again [@evo-assumptions].
+The two-hour maintenance window explains nearly all of the 2,100 customers. About 2,160 orders are placed in two hours of an ordinary night. Their confirmations were waiting when the brokers returned, and the three rebalances delivered about 2,050 of them again, once or twice each. The other 50 or so belong to three batches of later orders on the two partitions that stayed unstable (@sec-resolution). Each of these batches was acknowledged at the second delivery, so their customers got two emails [@evo-assumptions].
 
 The number itself comes from the email provider's send log, not from the complaints. The team looked for orders with more than one confirmation sent between 02:10 and 08:35 [@evo-assumptions]. All of them received an apology the same day.
 
@@ -90,7 +90,7 @@ Three consumer-group rebalances in the twenty minutes after the broker maintenan
 
 # Resolution {#sec-resolution}
 
-By 02:32 the group was stable again on 22 of the topic's 24 partitions. On the other two, one instance took longer to send its batch than the broker allowed for an acknowledgment, so parts of it were delivered again all night. The on-call engineer stopped the consumer of these two partitions at 08:35; the other 22 went on. The confirmations of the two partitions waited on the broker: 640 in two and a half hours, a twelfth of the 7,700 or so orders of such a morning [@evo-assumptions]. Orders were unaffected. The team applied the idempotent consumer pattern: Notification now records the message identifier with the notification in one transaction and ignores a repeated identifier [@evo-handbook-a4]. The fix went to every instance, the stopped consumer restarted at 11:05, and the held confirmations were sent within ten minutes.
+By 02:32 the group was stable again on 22 of the topic's 24 partitions. On the other two, one instance was sometimes slower to send a batch than the broker allowed for an acknowledgment. About 970 orders reached these partitions between 02:32 and 08:35, and three batches of them, some 50 orders, were delivered a second time. The on-call engineer stopped the consumer of these two partitions at 08:35; the other 22 went on. The confirmations of the two partitions waited on the broker: 640 in two and a half hours, a twelfth of the 7,700 or so orders of such a morning [@evo-assumptions]. Orders were unaffected. The team applied the idempotent consumer pattern: Notification now records the message identifier with the notification in one transaction and ignores a repeated identifier [@evo-handbook-a4]. The fix went to every instance, the stopped consumer restarted at 11:05, and the held confirmations were sent within ten minutes.
 
 The fix contains a trade-off the team recorded as a decision. An email cannot be unsent, so the record is written before the send and marked complete after it. A crash between the two can lose one email; it cannot send two. The team judged one lost confirmation, which the customer can see in the order history, preferable to duplicates [@evo-handbook-a4].
 

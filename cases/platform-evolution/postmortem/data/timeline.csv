@@ -6,7 +6,7 @@ time,event,source
 2026-11-17T07:45:00+00:00,First customer complaint about repeated confirmation emails reaches the contact centre,contact centre log
 2026-11-17T08:20:00+00:00,On-call engineer links the complaints to the 02:30 sending-volume warning,incident channel
 2026-11-17T08:30:00+00:00,Traces show the same OrderConfirmed message identifier delivered several times to Notification,tracing
-2026-11-17T08:35:00+00:00,Notification consumer stopped on the two partitions that still repeat messages; their confirmations wait on the broker; orders unaffected,incident channel
+2026-11-17T08:35:00+00:00,Notification consumer stopped on the two partitions that still repeat a batch now and then; their confirmations wait on the broker; orders unaffected,incident channel
 2026-11-17T10:40:00+00:00,Idempotent-consumer fix merged with a test that delivers each message twice,pipeline
 2026-11-17T11:05:00+00:00,Fix deployed to every Notification instance; stopped consumer restarted,deployment log
 2026-11-17T11:15:00+00:00,The 640 confirmations held during the pause have all been sent,email provider dashboard
