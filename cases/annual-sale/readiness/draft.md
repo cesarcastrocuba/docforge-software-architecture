@@ -110,9 +110,11 @@ The features that are new since last year add to that. @tbl-connections counts t
 | Order assistant, two reads per question | 40 questions per second | 4 ms | Under 1 |
 | **Total** | | | **44** |
 
-: Database connections needed at the sale's peak {#tbl-connections}
+: Database connections needed by requests at the sale's peak {#tbl-connections}
 
 Twelve instances with six connections each give 72 for these requests. Message consumers and jobs have a separate pool of three per instance, 36 in all. Together that is 108 of the database's 150.
+
+The consumers do the work behind the queue: saga steps, payment records and outbox rows. In the stress test they used about 12 milliseconds of database time per order [@sale-assumptions]. At 1,600 authorizations per second, the higher limit of RE-06, that is about 19 busy connections of the 36. The pool would become the limit only above 22 milliseconds per order, and the test that closes RE-06 checks this at the full rate.
 
 A question to the assistant takes about three seconds, almost all of it in the model. It holds no database connection meanwhile, and at most 20 model calls run per instance, so a slow model cannot take capacity from placement. The model is not part of the stress test; a stub answered after three seconds, and the provider's quota was confirmed separately by the platform team.
 
@@ -136,7 +138,7 @@ RE-06 closes in one of two ways, and both are prepared in parallel so that it cl
 
 | Way to close RE-06 | Evidence | Who signs |
 | :--- | :--- | :--- |
-| Higher limit | The provider's written confirmation of 1,600 per second for the week of the sale; a test in which Payment's consumers send at that rate to the simulated provider | Finance systems lead |
+| Higher limit | The provider's written confirmation of 1,600 per second for the week of the sale; a test in which Payment's consumers send at that rate to the simulated provider within their 36 database connections | Finance systems lead |
 | Fallback at 600 | The order page and the e-mail, ready to say that the confirmation may take up to 30 minutes; the alert on old orders set to 30 minutes for the day; a briefing that support has received | Head of engineering, who accepts the wait for the customers |
 
 : Evidence that closes RE-06 {#tbl-re06}
@@ -168,7 +170,7 @@ The sale is not a release: the code is frozen from two days before. Its "rollbac
 | Assistant slow, over its budget or taking capacity | Any time | Kill switch: the assistant gives only the standard order-status message | Ordering team on call |
 | Still above objective | Any time | Lower the history page's limits; history shedding already runs automatically | To be named (OE-04) |
 | Oldest order waiting for payment above 5 minutes | Any time | Show the longer confirmation time on the order page; call the provider's sale-day contact | Ordering team on call |
-| Errors above 1% for 5 minutes | Any time | Cap traffic at the gateway to the stress-tested rate; queue page for the excess | Incident commander |
+| Errors above 1% for 5 minutes | Any time | Cap traffic at the gateway to the last rate at which errors stayed below 1%, and never above the stress-tested 1,500 per second; queue page for the excess | Incident commander |
 | Stand-down | 2026-01-09, 10:00 | Scale back; lift the freeze | Platform team |
 
 The gateway cap is the last switch because it turns customers away; it is used only when placement itself is at risk.
