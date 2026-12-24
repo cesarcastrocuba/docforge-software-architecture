@@ -3,7 +3,7 @@ title: "Build the core as a modular monolith, with Catalogue as a separate servi
 doc_type: "adr"
 adr_id: 1
 status: "accepted"
-date: "2026-11-24"
+date: "2024-06-19"
 decision_makers:
   - "Ordering team's software architect"
   - "Head of engineering"
@@ -12,7 +12,6 @@ consulted:
   - "Platform team"
   - "Operations engineer"
 informed:
-  - "Payments team"
   - "Product owners"
 tags:
   - "style"
@@ -33,7 +32,7 @@ The forces pull in different directions:
 - **Team capacity.** Every deployable unit brings a pipeline, a data store, credentials, dashboards and an on-call rota. Two teams can run only a few of them well.
 - **Change.** Markets and providers must be added in one place, and a later team must be able to take a module away without a rewrite.
 
-Which architectural style and deployment topology should the rebuilt checkout core use?
+The first release is four weeks away, so the choice must also be one the teams can reach from the prototype's code. Which architectural style and deployment topology should the rebuilt checkout core use?
 
 <!-- standards -->
 
@@ -61,7 +60,7 @@ Status: accepted. Revisit when any trigger in @sec-confirmation is met.
 
 ## Consequences {#sec-consequences}
 
-- Good, because placing an order is one local transaction per aggregate, with no saga needed between Cart and Ordering.
+- Good, because turning a cart into an order needs no saga between Cart and Ordering; only the steps that involve Inventory and the payment provider do (ADR-0002).
 - Good, because two teams run three deployments, one relational database server and one broker; the operating cost of the microservices candidate was estimated at about two and a half times the hybrid's, before on-call duty [@order-handbook-4-8].
 - Good, because Catalogue scales independently of the core, so a campaign's browsing load does not force scaling the order path.
 - Good, because each module has its own schema and published interface, so a module can later become a service by changing the deployment topology, not the design.
@@ -69,6 +68,7 @@ Status: accepted. Revisit when any trigger in @sec-confirmation is met.
 - Bad, because the core database server is a single point of failure for the core; separate schemas keep local transactions but share the server.
 - Bad, because the broker must be operated from the first release, with its runbook and dead-letter handling.
 - Bad, because the module boundaries hold only while machines check them: without the architecture tests below, the monolith decays into the layered prototype.
+- Bad, because the prototype breaks the new rules on the first day. Existing violations go on an allow-list that may only shrink, and separate schemas for every module will take longer than the four weeks to release.
 
 ## Confirmation {#sec-confirmation}
 
@@ -76,8 +76,8 @@ The decision is protected by fitness functions that run in every build or every 
 
 | Check | Pass condition | Runs |
 | :--- | :--- | :--- |
-| Module matrix test | No cross-module reference to internals | Every build |
-| Schema grant test | No query joins tables from two schemas; each module's user reads only its schema | Every build |
+| Module matrix test | No cross-module reference to internals, except those on the shrinking allow-list | Every build |
+| Schema grant test | No query joins tables from two schemas; each module's user reads only its schema; same allow-list | Every build |
 | Event contract test | Every event the core publishes matches its registered schema | Every build |
 | Load test | Core at 500 orders per second; Catalogue at its own peak | Nightly |
 
@@ -120,5 +120,5 @@ The work this decision creates is in the plan, so its cost is visible: the archi
 
 - Derived from the handbook's worked example on choosing the checkout's style, Section 4.8, and the reference design in Appendix A.1.
 - The SAD shows the result in its building block view (level 1 and level 2) and lists the module rules among its cross-cutting concepts.
-- The payment-extraction case shows what happens when triggers 2 and 3 are met for one module.
+- The payment-extraction case shows what happens when a trigger is met for one module.
 - [ADR-0002: Coordinate order placement with an orchestrated saga](../0002-orchestrated-saga/draft.md)

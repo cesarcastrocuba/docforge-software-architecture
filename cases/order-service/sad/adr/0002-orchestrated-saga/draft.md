@@ -3,12 +3,12 @@ title: "Coordinate order placement with an orchestrated saga"
 doc_type: "adr"
 adr_id: 2
 status: "accepted"
-date: "2026-11-26"
+date: "2024-06-21"
 decision_makers:
   - "Ordering team's software architect"
   - "Ordering team"
 consulted:
-  - "Payments team lead"
+  - "Payment module owner"
   - "Inventory team"
   - "Operations engineer"
   - "Product owner, ordering"
@@ -58,7 +58,7 @@ In order of weight:
 
 # Decision Outcome {#sec-decision_outcome}
 
-Chosen option: "Orchestrated saga in Ordering, after the acknowledgment", because it is the only option that meets drivers 1 to 4 together. The orchestrator is a state machine in the Ordering module with durable state per order: it reserves stock, authorizes payment, confirms the order as the pivot, then captures and hands over to fulfilment [@order-handbook-15-7]. An unknown payment outcome is a state, `PAYMENT_PENDING`, resolved by a status query by `payment_attempt_id` every five minutes and a nightly settlement comparison [@swa-handbook-a7]. Commands and replies travel on the broker through the outbox and each consumer's inbox.
+Chosen option: "Orchestrated saga in Ordering, after the acknowledgment", because it is the only option that meets drivers 1 to 4 together. The orchestrator is a state machine in the Ordering module with durable state per order: it reserves stock, authorizes payment, confirms the order as the pivot, then captures and hands over to fulfilment [@order-handbook-15-7]. While a payment is in progress or its outcome is unknown the order is in `PAYMENT_PENDING`; an unknown outcome is resolved by a status query by `payment_attempt_id` every five minutes and a nightly settlement comparison [@swa-handbook-a7]. Commands and replies travel on the broker through the outbox and each consumer's inbox.
 
 Status: accepted. Synchronous payment is kept in this record as the reference for comparison.
 
@@ -78,7 +78,7 @@ Status: accepted. Synchronous payment is kept in this record as the reference fo
 | Test or control | Pass condition |
 | :--- | :--- |
 | Fault injection on every saga step, killing instances mid-step | Every saga reaches a completed or compensated state |
-| Payments returns errors for fifteen minutes at target load | Acknowledgment within objective; every order final after recovery; at most one authorization per `payment_attempt_id` [@order-handbook-3-8] |
+| Payment returns errors for fifteen minutes at target load | Acknowledgment within objective; every order final after recovery; at most one authorization per `payment_attempt_id` [@order-handbook-3-8] |
 | Provider charges and the answer is lost | Status query finds the authorization; the order is confirmed; no second charge |
 | Inventory fails after authorization | The authorization is voided and the order rejected with a reason |
 | Dashboard and alerts | Saga instances by state and age; page on any instance older than fifteen minutes [@order-handbook-15-7] |

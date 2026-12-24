@@ -18,7 +18,7 @@
   definition: The state of an order whose payment outcome is not yet known; reconciliation resolves it.
 - term: Authorization outcome
   context: payment
-  definition: One of four domain results of an authorization, translated from the provider's codes.
+  definition: "The result of one attempt: authorized, unknown, or failed for one of four reasons (insufficient funds, card problem, suspected fraud, technical failure) translated from the provider's codes."
 - term: Product
   context: catalogue
   definition: An item that can be sold, with the attributes the storefront shows.
