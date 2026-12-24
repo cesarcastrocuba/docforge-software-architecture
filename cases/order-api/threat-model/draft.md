@@ -162,7 +162,8 @@ Every element of @fig-dfd was examined for each STRIDE category that applies to 
 | 1. Web backend for frontend | Customer session | T-08 | T-03 | Token kept server-side | Rate limits | Covered by T-02 |
 | 2. Payment module | T-07, T-09 | T-02, T-11 | T-03 | T-10 | T-05 | T-02 |
 | 3. Callback endpoint | T-01 | T-08 (shared parsing) | Callback identifiers logged | Covered by D3 (T-04) | Rate limit per source | No privileges beyond the update |
-| 4. Support screen | Staff sign-on | Read-only | Audited access | T-06 | – | T-06 | | 5. Order API | T-09 | T-08 (shared parsing) | T-03 | Returns no saved method | Rate limits | T-02 |
+| 4. Support screen | Staff sign-on | Read-only | Audited access | T-06 | – | T-06 |
+| 5. Order API | T-09 | T-08 (shared parsing) | T-03 | Returns no saved method | Rate limits | T-02 |
 | D1 Saved methods | – | Only Payment writes | T-03 | Encrypted at rest; tokens only | Storage alerts | – |
 | D2 Audit log | – | Append-only store | Itself the evidence | No tokens | Storage alerts | – |
 | D3 Logs and traces | – | Append-only store | Access logged | T-04 | Sampling limits | – |

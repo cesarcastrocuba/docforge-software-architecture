@@ -266,8 +266,10 @@ The major version is in the path. Compatible changes, such as an optional field,
 | Consumer-driven contract per consumer | Every consumer's recorded expectations pass against the provider |
 | Repeat `POST /v1/orders` with the same key and body | One order; identical response |
 | Same key, different body | `422` with the key-conflict problem type |
-| Read another customer's order | `404` | | Call any operation without its scope | `403` with the insufficient-scope problem type |
-| 501 tracking items | `413` with the batch-too-large problem type | | Empty batch of tracking items | `422` with the validation problem type |
+| Read another customer's order | `404` |
+| Call any operation without its scope | `403` with the insufficient-scope problem type |
+| 501 tracking items | `413` with the batch-too-large problem type |
+| Empty batch of tracking items | `422` with the validation problem type |
 | Exceed a partner's rate limit | `429` with `Retry-After` |
 | Any operation while the database is unavailable | `503` with `Retry-After`; the same key succeeds later |
 | Mock server from the contract | Each consumer's prototype runs against it before implementation |
