@@ -65,7 +65,7 @@ Kicker: Options
 Source: [@pay-handbook-a5]
 
 Note:
-See the decision record in this case. Applying the controls to the whole core would put every Ordering and Pricing developer under them. The hosted product was rejected because the gift-card ledger and the reconciliation process were already built. Extraction is cheap because Payment already had its own schema, its own transaction boundary and an interface reached only through commands.
+See the decision record in this case. Applying the controls to the whole core would put every Ordering and Pricing developer under them. The hosted product was rejected because the gift-card ledger and the reconciliation process were already built. Extraction is cheap because Payment already had its own schema and its own transaction boundary, and orders are paid only through commands.
 
 ---
 
@@ -84,18 +84,18 @@ Kicker: Steps
 type: units
 id: fig-steps
 title: "Payment workloads per place after each step"
-alt: "Before step 1 five payment workloads are in the core: credentials, consumers, schema, projections and the module's code. After step 1 the new service and the credentials are in the payment namespace and four workloads remain in the core. After step 2 the consumers have moved, so each side has three. After step 3 the schema and the projections have moved: five are in the payment namespace and only the module's code is left in the core. After step 4 that code is retired."
+alt: "Before step 1 seven payment workloads are in the core: credentials, consumers, HTTP endpoints, schema, saved methods, projections and the module's code. After step 1 the new service and the credentials are in the payment namespace and six workloads remain in the core. After step 2 the consumers and the endpoints have moved, so each side has four. After step 3 the schema, the saved methods and the projections have moved: seven are in the payment namespace and only the module's code is left in the core. After step 4 that code is retired."
 unit: "one workload"
 note: "from the migration plan's inventory"
 steps: ["Today", "Step 1", "Step 2", "Step 3", "Step 4"]
 series:
-  - {label: "In the core", counts: [5, 4, 3, 1, 0]}
-  - {label: "Payment namespace", counts: [0, 2, 3, 5, 5]}
+  - {label: "In the core", counts: [7, 6, 4, 1, 0]}
+  - {label: "Payment namespace", counts: [0, 2, 4, 7, 7]}
   - {label: "Retired", counts: [0, 0, 0, 0, 1]}
 ```
 
 Note:
-The steps follow the handbook's incremental pattern. First, deploy the Payments service on the existing schema and run a shadow comparison for a week [@pay-handbook-a5]. The sixth workload is the new service itself; the core's other modules stay where they are. Next, move the command consumers, a configuration change because the orchestrator already sends commands through the broker [@pay-handbook-a5]. Then move the schema with change data capture during a short dual-run [@pay-handbook-a5]. Last, delete Payment's code from the core [@pay-handbook-a5].
+The steps follow the handbook's incremental pattern. First, deploy the Payments service on the existing schema and run a shadow comparison for a week [@pay-handbook-a5]. The eighth workload is the new service itself; the core's other modules stay where they are. Next, move the command consumers, a configuration change because the orchestrator already sends commands through the broker [@pay-handbook-a5], and the routes of the endpoints for saved cards and provider callbacks. Then move the schema with change data capture during a short dual-run [@pay-handbook-a5]. Last, delete Payment's code from the core [@pay-handbook-a5].
 
 ---
 
@@ -108,16 +108,16 @@ Kicker: Target
 type: deployment
 id: fig-deck-target
 title: "Order service core and Payments service target"
-alt: "In the target the Order service core runs in the ordering namespace without the Payment module, and the Payments service runs in its own payment namespace. The core sends payment commands through the broker to the Payments service, which writes its own payment database and calls the provider through an ambassador beside it."
+alt: "In the target the Order service core runs in the ordering namespace without the Payment module, and the Payments service runs in its own payment namespace. The core sends payment commands through the broker to the Payments service, which writes its own payment database and calls the provider through an ambassador beside it. The provider sends it signed callbacks."
 orientation: landscape
 spacing: compact
 relation_labels: technology
 model: ../model/estate.yaml
-view: {as_of: target, exclude: [cdc], at: {core: [0, 0], broker: [0, 1], payment-svc: [0, 2], payment-ambassador: [0, 3], provider: [0, 4], core-db: [1, 0], payment-db: [1, 2]}}
+view: {as_of: target, exclude: [cdc, clients], at: {core: [0, 0], broker: [0, 1], payment-svc: [0, 2], payment-ambassador: [0, 3], provider: [0, 4], core-db: [1, 0], payment-db: [1, 2]}}
 ```
 
 Note:
-The view is drawn from the same model as the migration plan's today, transition and target views.
+The view is drawn from the same model as the migration plan's today, transition and target views. It leaves out the backends for frontend and the support screen, which call the service for saved cards.
 
 ---
 
@@ -185,7 +185,7 @@ Kicker: Decision
 
 ## The freezes
 - Core deployments frozen in two windows
-- Two hours each, on Tuesdays
+- Three hours each, on Tuesdays
 
 ## The on-call
 - Payment team on call from the switch
@@ -194,7 +194,7 @@ Kicker: Decision
 Source: [@payment-assumptions]
 
 Note:
-Deleting the code from the core can wait until after the spring campaign. When the schema move is accepted, the core's payment database user is locked and its provider certificate revoked, so the audit's controls hold from then on.
+Each freeze starts an hour before its two-hour window. During the second one, customers cannot add or remove a saved card for about 25 minutes from six in the morning [@payment-assumptions]. Deleting the code from the core can wait until after the spring campaign. When the schema move is accepted, the core's payment database user is locked and its provider certificate revoked, so the audit's controls hold from then on.
 
 ---
 

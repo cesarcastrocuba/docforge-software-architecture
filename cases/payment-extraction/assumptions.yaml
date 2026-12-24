@@ -24,7 +24,7 @@ assumptions:
     why: "The handbook says the cadences differ; two quarters is the measure ADR-0001's trigger uses."
     status: proposed
   - id: step-windows
-    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run before acceptance; the reverse copy started before consumers resume and kept until step 4; a reversal of the schema move in five steps within 30 minutes; the core's payment user locked and its certificate revoked when step 3 is accepted; seven days without reads before code removal"
+    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run before acceptance; the reverse copy started before consumers resume and kept until step 4; a reversal of the schema move in five steps within 30 minutes; the core's payment user locked and its certificate revoked when step 3 is accepted; seven days without reads before code removal; deployments frozen for three hours at each switch, from one hour before the window"
     used_in: [migration-plan, risk-register, deck]
     why: "The handbook gives the steps and a week of shadow comparison, not the length of each window."
     status: proposed
@@ -52,6 +52,11 @@ assumptions:
     value: "quality thresholds, retention of token references (90 days) and settlement records (13 months)"
     used_in: [data-architecture]
     why: "The handbook gives retention for orders and personal data, not for these entities."
+    status: proposed
+  - id: saved-methods-in-the-move
+    value: "routes of the saved-method and callback endpoints switched at the gateway in step 2; saved methods read-only and callbacks answered 503 for the 25-minute pause of step 3; the provider repeats an unanswered callback, newly signed, for 24 hours; saved methods kept until the customer removes them or closes the account, their audit log for 24 months; at most one use per order at 200 bytes, methods under 1 GB"
+    used_in: [case, migration-plan, data-architecture, risk-register]
+    why: "The handbook's case A.5 names the commands only; saved payment methods (18.8) belong to the same Payment component and have to move with it."
     status: proposed
   - id: risk-scores
     value: "likelihood and impact scores, appetite, owners and due dates in the risk register"

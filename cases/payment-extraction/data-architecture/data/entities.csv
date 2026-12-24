@@ -1,7 +1,9 @@
 entity,domain,owner,steward,classification,system_of_record,retention,quality_dimensions
-Payment attempt,Payment,Payment product owner,Payment team,confidential,Payment database (attempts tables),Period required by tax law; customer reference deleted after 24 months,"Uniqueness; Completeness; Consistency"
+Payment attempt,Payment,Payment product owner,Payment team,confidential,Payment database (attempts tables),Period required by tax law; customer and saved-method references deleted after 24 months,"Uniqueness; Completeness; Consistency"
 Ledger event,Payment,Payment product owner,Payment team,restricted,Payment database (ledger streams),Period required by tax law; never updated or deleted before then,"Completeness; Accuracy; Consistency"
 Provider token reference,Payment,Payment product owner,Payment team,restricted,Payment database (attempts tables),Until the attempt is final plus 90 days,"Validity"
+Saved payment method,Payment,Payment product owner,Payment team,restricted,Payment database (saved methods),"Until the customer removes it or closes the account; deleted at the provider at the same time","Validity; Accuracy"
+Saved-method audit entry,Payment,Payment product owner,Payment team,confidential,Payment database (saved-method audit log),24 months; never updated,"Completeness"
 Gift-card balance,Payment,Payment product owner,Payment team,confidential,Payment database (ledger streams),Life of the card plus the period required by tax law,"Accuracy; Consistency"
 Settlement record,Payment,Finance systems lead,Payment team,confidential,Provider settlement file,13 months in the payment database; original files with finance,"Completeness; Timeliness"
 Finance ledger projection,Finance,Finance systems lead,Payment team,internal,Derived from ledger events (not a system of record),Rebuilt on demand; no backup,"Timeliness; Consistency"

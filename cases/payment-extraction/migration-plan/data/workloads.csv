@@ -5,4 +5,6 @@ WL-03,Payment command consumers,relocate,2,WL-01;WL-02,medium,Payment team,"The 
 WL-04,Payment schema and ledger streams,replatform,3,WL-03,high,Payment team,"Separate relational database; copied by change data capture during a short dual-run"
 WL-05,Finance ledger projections,replatform,3,WL-04,medium,Payment team,"Rebuilt from the ledger streams in the payment database"
 WL-06,Order service core (Cart and Pricing; Ordering; Customer),retain,4,WL-03,low,Ordering team,"Unchanged except that the Payment module is removed"
-WL-07,Payment module code and payment database user in the core,retire,4,WL-04;WL-06,low,Ordering team,"Deleted from the core's repository, pipeline and database"
+WL-07,Payment module code and payment database user in the core,retire,4,WL-04;WL-05;WL-06;WL-08;WL-09,low,Ordering team,"Deleted from the core's repository, pipeline and database"
+WL-08,HTTP endpoints for saved payment methods and provider callbacks,relocate,2,WL-01;WL-02,low,Platform team,"The gateway routes the backends for frontend, the support screen and the provider's callbacks to the Payments service; addresses and contracts unchanged"
+WL-09,Saved payment methods and their audit log,replatform,3,WL-04;WL-08,medium,Payment team,"Moved with the payment schema by the same copy; deletions included; read-only during the pause"

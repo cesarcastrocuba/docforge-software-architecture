@@ -53,7 +53,7 @@ In order of weight:
 
 # Decision Outcome {#sec-decision_outcome}
 
-Chosen option: "Extract Payment into a separate service with its own database", because it is the only option that meets drivers 1, 2 and 3 together. The core was built for this: Payment already has its own schema, its own transaction boundary and an interface reached only through commands from the orchestrator in Ordering, so the extraction changes the deployment topology, not the design [@pay-handbook-a5]. The migration plan moves it in four steps over six weeks, each reversible by configuration until Payment's code is deleted from the core.
+Chosen option: "Extract Payment into a separate service with its own database", because it is the only option that meets drivers 1, 2 and 3 together. The core was built for this: Payment already has its own schema and its own transaction boundary, and orders are paid only through commands from the orchestrator in Ordering, so the extraction changes the deployment topology, not the design [@pay-handbook-a5]. The HTTP endpoints for saved payment methods and provider callbacks, added in October 2024, move by a change of route. The migration plan moves it in four steps over six weeks, each reversible by configuration until Payment's code is deleted from the core.
 
 Status: accepted. Applying the controls to the whole core is kept in this record as the fallback if the extraction stops before step 3.
 
@@ -65,6 +65,7 @@ Status: accepted. Applying the controls to the whole core is kept in this record
 - Bad, because there is one more deployment pipeline, one more database and one more on-call rotation, owned by the Payment team [@pay-handbook-a5].
 - Bad, because a payment command now crosses a network hop with its own timeouts; the saga's 1.5-second authorization timeout must still hold at peak [@swa-handbook-a7].
 - Bad, because a change to the payment port now needs contract tests and a versioned rollout instead of one build.
+- Neutral, because the saved payment methods and their audit log move with Payment; the backends for frontend and the support screen keep the same addresses.
 - Neutral, because the core's architecture tests no longer police Payment; a new rule forbids any reference from the core to the payment schema.
 
 ## Confirmation {#sec-confirmation}

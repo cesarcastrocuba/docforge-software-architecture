@@ -67,7 +67,7 @@ The two risks with impact 5, R-01 and R-03, are both about payment integrity at 
 
 | Category | Risks |
 | :--- | :--- |
-| Payment integrity | R-01, R-03 |
+| Payment integrity | R-01, R-03, R-10 |
 | Performance | R-02 |
 | Verification | R-04, R-08 |
 | Compliance | R-05 |
@@ -103,6 +103,7 @@ Each treatment names its actions with dates, the trigger that says the risk is m
 | R-07 | Runbooks written and followed once by someone other than their author before step 2; the core's rotation backs up the Payment team for the first month | More than two out-of-hours pages a week in the first month | 2 × 2 = 4 |
 | R-08 | Read the database audit log for the payment schema for seven days before step 4; name an owner for any reader found | A read of the old schema after step 3 | 1 × 3 = 3 |
 | R-09 | Retained: step 4 starts only after seven days without reads of the old schema; fix forward with the contract tests | A defect traced to the extraction after step 4 | 2 × 3 = 6 |
+| R-10 | Include routes, endpoints and the read-only setting in both rehearsals, by 2026-01-16 and 2026-02-06; compare every saved method and the audit log before writes resume | A request or callback still reaching the core after step 2, or a saved method that differs at T 0:10 of the step 3 window | 1 × 3 = 3 |
 
 # Monitoring and Review {#sec-monitoring_and_review}
 
