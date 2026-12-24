@@ -47,7 +47,7 @@ Nine scenarios sit under five ISO/IEC 25010:2023 characteristics. Correctness an
 
 # Quality Attribute Scenarios {#sec-scenarios}
 
-The thresholds were set with the contact-centre lead and the head of engineering before the first prompt was written, so that the evaluation results could not move them [@assist-assumptions]. The peak of 40 questions per second in QS-05 is the busiest hour of the previous sale's contact volume, multiplied by the share of customers expected to use the assistant [@assist-assumptions].
+The thresholds were set with the contact-centre lead and the head of engineering before the first prompt was written, so that the evaluation results could not move them [@assist-assumptions]. The peak of 40 questions per second in QS-05 follows from the target of the annual sale, 1,500 orders per second, and the expectation that 2.5% of those customers ask about the order while it is still being processed: 37.5, rounded up [@assist-assumptions].
 
 <!-- scenario-catalog -->
 

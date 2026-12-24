@@ -134,7 +134,7 @@ Two architecture rules guard the structure: no import of the model client outsid
 | `GetShipmentStatus` (tool) | Order number; caller from the context | Carrier status and latest event | `NotFound`, `NotShipped` |
 | `HelpRetrieval.search(question, market, language)` | Text and filters | Up to three articles with `source_id` | `Unavailable` (answer without articles) |
 
-The next step is one of six values: `NONE`, `OPEN_ORDER_PAGE`, `TRACK_SHIPMENT`, `CHANGE_ON_ORDER_PAGE`, `CONTACT_CARRIER` and `HANDOFF`. `CHANGE_ON_ORDER_PAGE` sends the customer to the page where they can make the change themselves; the assistant never makes it [@assist-assumptions].
+The next step is one of six values: `NONE`, `OPEN_ORDER_PAGE`, `TRACK_SHIPMENT`, `CANCEL_ON_ORDER_PAGE`, `CONTACT_CARRIER` and `HANDOFF`. `CANCEL_ON_ORDER_PAGE` sends the customer to the page where they can cancel an order that has not shipped; the assistant never cancels it [@assist-assumptions].
 
 # Information {#sec-information}
 
@@ -222,7 +222,7 @@ streamValidated(parts):
 
 | Resource | Limit | Capacity | Concurrency |
 | :--- | :--- | :--- | :--- |
-| Questions | 10 per customer per minute | 40 per second at the sale's peak [@assist-assumptions] | Bulkhead of 64 concurrent model calls per instance; three instances at the peak hold the about 120 calls in flight [@assist-assumptions] |
+| Questions | 10 per customer per minute | 40 per second at the sale's peak, from 1,500 orders per second and 2.5% of customers asking [@assist-assumptions] | Bulkhead of 64 concurrent model calls per instance; 40 questions of about 3 seconds are 120 calls in flight, and three instances hold 192 [@assist-assumptions] |
 | Context | Four turns, one order summary, three articles | About 2,500 input tokens per call [@assist-assumptions] | Not applicable |
 | Model calls per question | At most two answer calls and two tool calls | Typical: one answer call, one tool call | Sequential within a question |
 | Cost | Monthly budget per feature agreed with finance | Alert at 80% of the budget | Reported daily by the platform team |

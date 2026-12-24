@@ -123,6 +123,26 @@ The eleven threats were classified with STRIDE per element [@api-handbook-18-8].
 
 <!-- threat-table -->
 
+## What each threat means and how it is controlled {#sec-threat_detail}
+
+@tbl-threat-detail explains each row, in the words of the acceptance criterion that tests it.
+
+| Threat | What can happen | Control |
+| :--- | :----------- | :--------------- |
+| T-01 | A forged provider callback marks a saved method as verified | Signed callbacks with a timestamp and a five-minute replay window, verified before parsing |
+| T-02 | A customer changes the method identifier in a request to use or list another customer's saved method | Ownership check in every saved-method use case, deny by default; generated negative tests for every operation |
+| T-03 | A customer denies having added or used a saved method | Audit log of every add, use and removal with session and device |
+| T-04 | Provider tokens appear in logs and traces | Redaction of tokens in logs and traces, tested in the pipeline with a canary token |
+| T-05 | Repeated verification attempts exhaust the provider's rate limit for every customer | Limit of verification attempts per customer and per hour; alert on the provider's throttling responses |
+| T-06 | The support screen lists any customer's saved methods | Separate support role with audited and time-limited access to one customer at a time |
+| T-07 | A removed method's token is replayed to pay | Removing a method deletes the token at the provider as well as locally (abuse case AC-3) |
+| T-08 | An oversized or deeply nested request reaches a parser with unsafe defaults | Shared parsing configuration: size and depth limits; no polymorphic deserialization; validated command objects |
+| T-09 | A client calls the Payment component directly and bypasses the backend for frontend | Payment reachable only from the backend for frontend, the Order API and the support screen inside the service boundary; service identities |
+| T-10 | Provider credentials leak from configuration or an image | Credentials from the secret store through workload identity; automatic rotation; no credentials in images |
+| T-11 | A compromised provider SDK alters requests or exfiltrates tokens | SDK pinned, scanned and listed in the SBOM; signed images; egress only to the provider; second reader for each upgrade |
+
+: Threats and controls in detail {#tbl-threat-detail}
+
 ## Coverage per element {#sec-coverage}
 
 Every element of @fig-dfd was examined for each STRIDE category that applies to its kind. A dash means the category does not apply.

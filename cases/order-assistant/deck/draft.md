@@ -145,7 +145,7 @@ Kicker: The proposal
 Source: [@assist-assumptions]
 
 Note:
-The limits are enforced by the existing command use cases, not by the prompt. The confirmation screen is rendered by the client from the proposal's fields, so the model's wording cannot hide the effect. New addresses stay on the order page because redirected parcels are the main fraud path.
+The limits are enforced by two command use cases of the Ordering module, not by the prompt. The commands are new: today an order can only be cancelled as a whole. Customers get them on the order page first. The confirmation screen is rendered by the client from the proposal's fields, so the model's wording cannot hide the effect. New addresses stay on the order page because redirected parcels are the main fraud path.
 
 ---
 
@@ -176,6 +176,7 @@ Kicker: Decision
 - The threat model
 
 ## The rollout
+- Two weeks on the order page
 - Two weeks in dry run
 - Staff, then 1% of one market [@assist-assumptions]
 
@@ -191,5 +192,5 @@ If you endorse it, a new decision record supersedes the autonomy part of the fir
 ---
 
 <!-- layout: closing -->
-# Answers grounded in the order; actions only with the customer's yes
-Questions and next steps
+# Comments on the RFC close in mid-January
+After the sale, so that the contact centre can take part

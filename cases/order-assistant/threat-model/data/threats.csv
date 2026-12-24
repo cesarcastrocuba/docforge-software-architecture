@@ -1,16 +1,16 @@
 id,element,stride,title,likelihood,impact,mitigation,status,residual
-T-01,support,E,A customer's message instructs the assistant to reveal other orders or to act beyond answering (direct prompt injection),high,medium,Tools are read-only use cases that run with the identity from the session; the prompt states the task; nothing the model is told can widen what the tools return,mitigated,low
-T-02,support,T,An order note written by the customer or a carrier event carries hidden instructions that change the answer (indirect prompt injection),high,medium,Order notes and articles marked as untrusted data in the prompt; next step from a fixed list; validator rejects answers naming orders the tools did not return; 40 adversarial cases as a blocking gate,mitigated,medium
-T-03,ordering,I,A tool call names an order of another customer,medium,high,The caller comes from the session and never from the model; Ordering query use cases return NotFound for orders the caller does not own; denied calls counted and reviewed,mitigated,low
-T-04,support,I,The prompt template or tool descriptions are extracted and used to craft attacks,high,low,Nothing secret in the prompt; the template is in the repository and assumed public; defences sit in code not in wording,accepted,low
-T-05,model,I,The model provider retains prompts or uses them for training,low,high,Platform model access with retention switched off by contract; payment details redacted before the call; order summary without payment fields,mitigated,low
-T-06,conversations,I,Conversations keep personal data longer or more widely than needed,medium,medium,30-day retention agreed with the data protection officer; access limited to the ordering team and contact-centre supervisors; message text not in telemetry,mitigated,low
-T-07,support,T,Model output is rendered by the client as markup and runs script in the customer's browser,low,high,The backend for frontend sends plain text; the client renders text only; output encoded at the edge,mitigated,low
-T-08,help,T,An outdated or wrong help article is retrieved and cited as policy,medium,medium,Articles carry owner and version; retrieval filters by market and language; citation shown to the customer; daily sample of answers reviewed,mitigated,medium
-T-09,support,D,Scripted questions drive up model cost or exhaust the provider quota (unbounded consumption),medium,medium,10 questions per customer per minute; bulkhead of 64 model calls per instance; monthly budget with alert at 80%; kill switch,mitigated,low
-T-10,model,T,The provider changes the model behind the pinned name and answers drift without a release,low,medium,Version pinned in the release manifest; daily online sample scored with the offline rubric; alert on valid-answer rate,mitigated,low
-T-11,conversations,R,A customer disputes what the assistant told them,medium,low,Conversation store keeps message; source; next step and the four versions for 30 days,mitigated,low
-T-12,support,E,Hidden instructions make the assistant propose an action the customer did not ask for (agent goal hijack),medium,high,Proposed design: an action is proposed only from the customer's own turn; the confirmation screen is rendered by the client from the command and its effect not from model text; the customer must confirm,open,medium
-T-13,ordering,E,A confirmed address change sends an order to an address the attacker controls (tool misuse),medium,high,Proposed design: address changes limited to addresses already in the customer's address book; cancellation limited to items not yet picked; command use cases enforce both,open,medium
-T-14,support,R,An action runs without a record that the customer understood and confirmed it,medium,medium,Proposed design: signed confirmation bound to the command's hash and the customer's session; audit entry in the Ordering module; confirmation expires after 2 minutes,open,low
-T-15,support,D,A loop of proposals and confirmations changes the same order repeatedly (cascading actions),low,medium,Proposed design: one action per confirmation; idempotency key per command; at most two actions per conversation,open,low
+T-01,support,E,Direct prompt injection,high,medium,Read-only tools,mitigated,low
+T-02,support,T,Indirect prompt injection,high,medium,Marked data; validator,mitigated,medium
+T-03,ordering,I,Order of another customer,medium,high,Caller from the session only,mitigated,low
+T-04,support,I,Prompt extracted,high,low,Nothing secret in it,accepted,low
+T-05,model,I,Provider keeps prompts,low,high,Retention off; redaction,mitigated,low
+T-06,conversations,I,Conversations kept too long,medium,medium,30 days; limited access,mitigated,low
+T-07,support,T,Output runs as script,low,high,Plain text only,mitigated,low
+T-08,help,T,Wrong article cited,medium,medium,Owner and version; daily sample,mitigated,medium
+T-09,support,D,Unbounded consumption,medium,medium,Limits; kill switch,mitigated,low
+T-10,model,T,Model changes silently,low,medium,Pinned version,mitigated,low
+T-11,conversations,R,Answer disputed,medium,low,Answers and versions stored,mitigated,low
+T-12,support,E,Agent goal hijack,medium,high,Customer confirms,open,medium
+T-13,ordering,E,Parcel redirected,medium,high,Address book only,open,medium
+T-14,support,R,Action without a record,medium,medium,Signed record,open,low
+T-15,support,D,Cascading actions,low,medium,Idempotency key,open,low
