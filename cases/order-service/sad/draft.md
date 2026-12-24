@@ -32,7 +32,7 @@ document_control:
     - version: "1.2.0"
       date: "2024-10-18"
       author: "Ordering team"
-      changes: "After the quality review before the first campaign: reconciliation retry corrected, e-mail address out of the order event, pools set from the capacity model, last inherited cross-schema query removed"
+      changes: "After the quality review before the first campaign: reconciliation retry corrected, e-mail address out of the order event, pools set from the capacity model, recovery time after a provider outage calculated against the provider's limit, last inherited cross-schema query removed"
 ---
 
 # Introduction and Goals {#sec-introduction_and_goals}
@@ -64,9 +64,11 @@ The four characteristics below were ranked by the team with the product owner an
 | Rank | Quality goal | Scenario | Measure |
 | :--- | :--- | :--- | :--- |
 | 1 | Integrity | A duplicate authorization request arrives; a command would break an order rule | No duplicate charge per `payment_attempt_id`; no invariant violation reaches production |
-| 2 | Availability | Payments does not respond for up to fifteen minutes at peak | Orders acknowledged and held in `PAYMENT_PENDING`; every pending order final within one hour of recovery |
-| 3 | Performance | 500 order submissions per second, five times an ordinary day | p99 acknowledgment within 2 seconds |
+| 2 | Availability | Payments does not respond for up to fifteen minutes at peak | Orders acknowledged and held in `PAYMENT_PENDING`; every pending order final within one hour of recovery, while no more than 300 new orders a second arrive (@sec-runtime_recovery) |
+| 3 | Performance | 500 order submissions per second, five times the busiest minute of an ordinary day | p99 acknowledgment within 2 seconds |
 | 4 | Modifiability | A second payment provider is added | One adapter and its contract fixtures change; nothing in the domain or application packages |
+
+The two rates are short peaks. An ordinary day brings about 82,000 orders, one a second on average, and reaches 100 a second only in the minute in which the daily offer opens. Campaigns add several such minutes at up to 500 a second [@order-assumptions]. The peaks size the acceptance path and the pools; the daily total sizes the storage.
 
 Two further goals shape the design without competing with these. The core test suite runs without infrastructure in under one minute, and the service deploys daily with a rollback under ten minutes [@order-handbook-a1]. They set how fast a developer learns that a rule is broken and how fast a correction reaches customers during a campaign.
 
@@ -95,7 +97,7 @@ The constraints below were given, not chosen. Each one removes options, and the 
 | Relational database skills | The teams know relational databases; the platform team runs them [@order-handbook-4-8]. | One relational database server for the core, with a schema per module; no new store technology before the load test. |
 | Container platform | A platform team operates the container platform [@order-handbook-4-8]. | The service is packaged as containers; the platform's broker and observability stack are used as they are. |
 | No distributed transactions | The provider cannot take part in one, and the old checkout's distributed transaction caused a forty-minute outage [@order-handbook-15-7]. | Consistency across modules and services comes from a saga with compensations. |
-| Provider limit | The provider allows 600 authorization calls per second per merchant [@order-handbook-1-6]. | Peak authorizations of 500 per second leave little headroom; payment retries are budgeted and never blind. |
+| Provider limit | The provider allows 600 authorization calls per second per merchant [@order-handbook-1-6]. | Peak authorizations of 500 per second leave 100 per second for retries and for working off a backlog; payment retries are budgeted and never blind. |
 | At-least-once broker | The broker may deliver a message twice or late. | Every consumer keeps an inbox; nothing relies on the order of arrival across keys. |
 
 ## Organisational constraints {#sec-constraints_organisational}
@@ -253,17 +255,18 @@ type: c4-component
 id: fig-components
 title: "The core: modules, ports and adapters"
 orientation: landscape
-alt: "The HTTP adapter and the message adapter with its inbox call Ordering's use cases. Ordering holds the Order aggregate and the saga orchestrator; it asks Cart and Pricing for a final quote and Payment for authorizations through their interfaces. Ordering's repository adapter writes orders and outbox rows to the ordering schema. Payment's provider adapter translates provider codes and calls the payment ambassador."
+alt: "The HTTP adapter and the message adapter with its inbox call Ordering's use cases. Ordering holds the Order aggregate and the saga orchestrator; it asks Cart and Pricing for a final quote and Payment for authorizations through their interfaces. Ordering's repository adapter writes orders and outbox rows to the ordering schema. The message adapter also hands order events to the Customer module, whose own store adapter keeps the order history in the customer schema. Payment's provider adapter translates provider codes and calls the payment ambassador."
 elements:
   - {id: http, kind: component, label: "HTTP adapter", technology: "Driving adapter", description: "Maps requests to commands", at: [0, 0]}
-  - {id: messages, kind: component, label: "Message adapter", technology: "Driving adapter, inbox", description: "Hands each message on once", at: [1, 0]}
-  - {id: cart, kind: component, label: "Cart and Pricing", technology: "Module", description: "Carts, quotes, tax plug-ins", at: [0, 1]}
+  - {id: messages, kind: component, label: "Message adapter", technology: "Driving adapter, inbox", description: "Hands each message on once", at: [2, 0]}
+  - {id: cart, kind: component, label: "Cart and Pricing", technology: "Module", description: "Carts, quotes, tax plug-ins", at: [1, 0]}
   - {id: ordering, kind: component, label: "Ordering", technology: "Module", description: "Order aggregate, use cases, saga", at: [1, 1]}
   - {id: customer, kind: component, label: "Customer", technology: "Module", description: "Profiles, addresses, history view", at: [2, 1]}
-  - {id: payment, kind: component, label: "Payment", technology: "Module", description: "Attempts, outcomes, reconciliation", at: [1, 2]}
-  - {id: repo, kind: component, label: "Order repository adapter", technology: "Driven adapter", description: "Order and outbox in one transaction", at: [2, 2]}
+  - {id: payment, kind: component, label: "Payment", technology: "Module", description: "Attempts, outcomes, reconciliation", at: [0, 1]}
+  - {id: repo, kind: component, label: "Order repository adapter", technology: "Driven adapter", description: "Order and outbox in one transaction", at: [1, 2]}
+  - {id: customerstore, kind: component, label: "Customer store adapter", technology: "Driven adapter", description: "Order-history read model", at: [2, 2]}
   - {id: provideradapter, kind: component, label: "Provider adapter", technology: "Driven adapter, anti-corruption", description: "Four failure reasons", at: [0, 2]}
-  - {id: db, kind: database, external: true, label: "Core database", technology: "Relational", at: [2, 3]}
+  - {id: db, kind: database, external: true, label: "Core database", technology: "Relational", at: [1, 3]}
   - {id: ambassador, kind: container, external: true, label: "Payment ambassador", technology: "Sidecar", description: "Carries provider calls", at: [0, 3]}
 relations:
   - {from: http, to: ordering, label: "PlaceOrder, CancelOrder"}
@@ -271,16 +274,20 @@ relations:
   - {from: ordering, to: cart, label: "Final quote"}
   - {from: ordering, to: payment, label: "Authorize, void"}
   - {from: ordering, to: repo, label: "Load, save"}
-  - {from: customer, to: repo, label: "History reads"}
-  - {from: repo, to: db, label: "SQL"}
+  - {from: messages, to: customer, label: "Order events"}
+  - {from: customer, to: customerstore, label: "History"}
+  - {from: repo, to: db, label: "ordering schema"}
+  - {from: customerstore, to: db, label: "customer schema"}
   - {from: payment, to: provideradapter, label: "Payment port"}
   - {from: provideradapter, to: ambassador, label: "HTTP"}
 ```
 
+The figure leaves out the store adapters of Cart and Pricing and of Payment. Each has its own, with a database user that can read only its own schema. Customer never reads Ordering's tables: it builds the history from the order events.
+
 | Module | Owns | Published interface | Schema | Team |
 | :--- | :--- | :--- | :--- | :--- |
 | Cart and Pricing | Carts, quotes, promotions, the tax rules of each market as plug-ins | `QuoteCart`, `CheckoutCart` (the factory that creates a valid `Order`) | `cart` | Catalogue |
-| Ordering | The `Order` aggregate, its use cases, the sellable count and the saga orchestrator | `PlaceOrder`, `CancelOrder`, order queries | `ordering` | Ordering |
+| Ordering | The `Order` aggregate, its use cases, the order number, the sellable count and the saga orchestrator | `PlaceOrder`, `CancelOrder`, order queries | `ordering` | Ordering |
 | Payment | The provider side of each attempt: references, codes, captures and refunds; the provider adapter; reconciliation | `AuthorizePayment`, `CapturePayment`, `VoidAuthorization`, `RefundPayment`, `QueryAttempt`; events `PaymentAuthorized`, `PaymentFailed` | `payment` | Ordering |
 | Customer | Profiles, addresses, consents and the order-history read model | `CustomerProfile`, `OrderHistory` | `customer` | Ordering |
 
@@ -341,7 +348,7 @@ flows:
 2. The web backend for frontend adds the customer's token server-side and calls `POST /v1/orders` with a fresh `Idempotency-Key`.
 3. The HTTP adapter validates the request's shape and the token, maps it to a `PlaceOrder` command and sets a 3-second deadline that every downstream call inherits [@order-handbook-a2].
 4. `PlaceOrder` checks that the caller may order for this customer, asks Cart and Pricing for a final quote and creates the `Order` in `ACCEPTED` through `Cart.checkout()`.
-5. In one transaction the repository takes the ordered units from the sellable count, saves the order and writes an `OrderAccepted` row to the outbox. If the count is too low, nothing is saved and the API answers `409` with the affected lines. A repeated idempotency key returns the stored response instead.
+5. In one transaction the repository takes the ordered units from the sellable count, takes the next order number, saves the order and writes an `OrderAccepted` row to the outbox. If the count is too low, nothing is saved and the API answers `409` with the affected lines. A repeated idempotency key returns the stored response instead.
 6. The API returns `202 Accepted` with the order resource in `ACCEPTED`; the client shows "We are confirming your payment". This is the acknowledgment; its latency is the API, one quote from memory and one short transaction.
 7. The relay publishes `OrderAccepted`; the orchestrator sends `ReserveStock` and, on `StockReserved`, moves the order to `PAYMENT_PENDING` and asks Payment to authorize with a new `payment_attempt_id`.
 8. Payment calls the provider through the ambassador with a 1.5-second timeout [@order-handbook-3-8]. A known outcome is recorded with the attempt; an unknown one is queried (scenario 2).
@@ -394,6 +401,22 @@ messages:
 
 The first run of the nightly fault-injection test, before the November campaign, failed here: a retry inside the reconciliation job generated a new attempt identifier instead of reusing the stored one, which could have charged twice. The defect was fixed and the test kept as a regression guard [@order-handbook-3-8].
 
+### How long the recovery takes {#sec-runtime_recovery}
+
+While the breaker is open, authorizations wait in Payment's queue. They were never sent, so they do not count as failed attempts and the ten-minute retry time described below does not start for them. When the provider answers again, the queue is worked off at whatever its limit of 600 calls per second leaves after new orders. The worst case is fifteen silent minutes at the campaign peak, which leaves 500 × 900 = 450,000 orders waiting.
+
+| New orders per second after recovery | Calls left for the backlog | Time until the last waiting order is final |
+| :--- | ---: | ---: |
+| 500, the peak goes on | 100 per second | 75 minutes: the target is missed |
+| 475 | 125 per second | 60 minutes, with no room for a retry |
+| 300, the rate planned for after the opening minutes [@order-assumptions] | 300 per second | 25 minutes; 31 if one call in ten has to be repeated |
+
+: Working off 450,000 orders within the provider's limit {#tbl-recovery}
+
+The one-hour target therefore holds only when the peak has passed, and the scenario says so. If a campaign is planned to stay above 300 orders a second for longer, a higher quota from the provider becomes a condition of the campaign (risk R-1). A customer whose order waits can still cancel it.
+
+### After a known failure {#sec-runtime_known_failure}
+
 What follows a known failure depends on its reason. Insufficient funds, a card problem and suspected fraud end the order: it becomes `REJECTED`, the stock is released, and a customer who wants to try another card places a new order. A technical failure, which includes an attempt the provider says it never received, says nothing about the customer's card. The saga then starts one new attempt with a new identifier. If that fails in the same way, the order stays in `PAYMENT_PENDING` for ten minutes, in which the customer can try again with the same or another method, and is rejected after that [@order-assumptions].
 
 ## Scenario 3: Inventory fails after authorization {#sec-runtime_inventory}
@@ -414,7 +437,7 @@ A consumer fails on a message, for instance an event with a field it cannot pars
 
 | Failure | Behaviour | Detected by | Test |
 | :--- | :--- | :--- | :--- |
-| Provider slow or silent | Calls time out at 1.5 s; the breaker opens when half of at least twenty calls in ten seconds fail and probes again after thirty seconds; orders wait in `PAYMENT_PENDING` [@order-handbook-3-8] | Breaker state; pending count | Nightly fault injection: Payments errors for fifteen minutes |
+| Provider slow or silent | Calls time out at 1.5 s; the breaker opens when half of at least twenty calls in ten seconds fail and probes again after thirty seconds; orders wait in `PAYMENT_PENDING` [@order-handbook-3-8] and are worked off within the provider's limit (@tbl-recovery) | Breaker state; pending count | Nightly fault injection: Payments errors for fifteen minutes |
 | Provider charged, answer lost | Status query finds the authorization; order confirmed; no second charge | Reconciliation result log | Fault injection: drop the response after the charge |
 | Inventory fails after authorization | Authorization voided; order rejected; customer told why | Compensation counter | Saga fault-injection suite |
 | Broker unavailable | Orders acknowledged; outbox grows and drains on return | Outbox lag alert at 30 s | Broker blocked for ten minutes at peak rate |
@@ -481,7 +504,7 @@ The ordering database has a recovery point of 5 minutes and a recovery time of 1
 | :--- | :--- | :--- |
 | Developer machine | Core suite with fakes; module rules | No infrastructure at all |
 | Integration | Adapter tests against a real database and broker in containers | Single instance of each |
-| Pre-production | Contract, fault-injection and load tests | Production sizing; provider simulator with configurable latency, errors and lost answers |
+| Pre-production | Contract, fault-injection and load tests | Production sizing; provider simulator with configurable latency, errors, lost answers and call limit |
 | Production | Live traffic | Real provider; zone-redundant database |
 
 # Cross-cutting Concepts {#sec-cross_cutting_concepts}
@@ -514,11 +537,11 @@ The build also flags pull requests that add a dependency, a schema migration or 
 | `REJECTED` | Stock unavailable or payment failed; the customer pays nothing | (terminal) |
 | `CANCELLED` | Cancelled before shipment; any authorization voided or payment refunded | (terminal) |
 
-The states are the handbook's reference set [@swa-handbook-a7]. Each transition is a method on the aggregate that checks the invariants and records a domain event; the low-level design gives the full table.
+The states are the handbook's reference set [@swa-handbook-a7]. Each transition is a method on the aggregate that checks the invariants. Acceptance, confirmation, rejection and cancellation are published as events; the start of a payment is not, because no subscriber acts on it. The low-level design gives the full table.
 
 ## Consistency and transactions {#sec-concept_consistency}
 
-One transaction changes one aggregate. A use case loads one `Order`, invokes one behaviour and saves it with a version check; other aggregates are referenced by identity and changed by their own use cases after the event arrives. Placement makes one documented exception: it also lowers the sellable count of each line with a single conditional statement that succeeds only if enough units remain. Checking first and updating later would let two customers buy the last unit. The outbox row is written in the same transaction as the change, so an order exists if and only if its event will be published [@order-handbook-15-7]. Saga state is a row per order in the `ordering` schema, written in the same transaction as the step it records, so a restarted consumer resumes every saga where it stopped.
+One transaction changes one aggregate. A use case loads one `Order`, invokes one behaviour and saves it with a version check; other aggregates are referenced by identity and changed by their own use cases after the event arrives. Placement makes one documented exception: it also lowers the sellable count of each line with a single conditional statement that succeeds only if enough units remain. Checking first and updating later would let two customers buy the last unit. The transaction also takes the next order number from a counter row in the `ordering` schema and holds that row until it commits, so that a placement that fails leaves no gap in the series. The number is taken after the stock, as the last lock of the transaction. The outbox row is written in the same transaction as the change, so an order exists if and only if its event will be published [@order-handbook-15-7]. Saga state is a row per order in the `ordering` schema, written in the same transaction as the step it records, so a restarted consumer resumes every saga where it stopped.
 
 ## Idempotency {#sec-concept_idempotency}
 
@@ -573,7 +596,7 @@ One correlation identifier travels from the backend for frontend to the last sub
 | Fault injection | Every saga step; Payments errors for fifteen minutes; relay crashes | Nightly |
 | Load | 500 placements per second, and three times peak before each sales season | Nightly at target; seasonal at three times |
 
-The nightly fault-injection test checks three things: acceptance stays within its latency objective, every order reaches a final state after Payments recovers, and no `payment_attempt_id` produces more than one authorization [@order-handbook-3-8].
+The nightly fault-injection test checks three things: acceptance stays within its latency objective, every order reaches a final state after Payments recovers, and no `payment_attempt_id` produces more than one authorization [@order-handbook-3-8]. For the second, the simulator applies the provider's limit of 600 calls per second and the load falls to 300 orders per second when the outage ends.
 
 ## Data ownership and read models {#sec-concept_data}
 
@@ -589,7 +612,8 @@ The significance test applied to the backlog produced five further decisions tha
 
 | Decision | Kind | Status in October 2024 |
 | :--- | :--- | :--- |
-| Order identifier format | Data | Decided before release: opaque and time-ordered, because it appears in e-mails, partner APIs and analytics |
+| Order identifier format | Data | Decided before release: opaque and time-ordered, because it appears in links, partner APIs, events and analytics |
+| Order number | Data | Decided before release: a series per month, as in `HL-2410-0941207`, for e-mails and the contact centre. The old suite numbered orders without gaps and finance's reports relied on it, so the series has none, at the price of one counter row that every placement locks. A number derived from the identifier would need no lock and would hide the volume; it was rejected because of the gaps. The series shows how many orders a month brings, and it can be guessed, so no operation accepts a number without the ownership check |
 | Idempotency per `payment_attempt_id` | Interface and data | Decided before release; contract tests between Ordering and Payment |
 | `OrderConfirmed` event schema | Interface | Decided before release; schema compatibility check (Order API case) |
 | Storefront status updates | Structural | Decided with a trade-off table: polling with backoff first |
@@ -615,7 +639,7 @@ The quality goals of section 1, refined into a quality tree and into scenarios i
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | QS-1 | Provider or client | The same authorization request arrives twice | Normal operation | Payment module | The second request finds the attempt and changes nothing | One authorization per `payment_attempt_id`, checked against the provider's records |
 | QS-2 | Payment callback and customer | A callback and a cancellation arrive within milliseconds | Campaign load | `Order` aggregate | The first save wins; the other command is re-run on the new version | The order ends `CANCELLED` with one void, whichever came first; conflicts below 1 in 10,000 commands [@order-handbook-9-7] |
-| QS-3 | Payment provider | No response for up to fifteen minutes | Campaign peak, 500 submissions per second | Order-acceptance path | Orders accepted and held in `PAYMENT_PENDING` | p99 acknowledgment within 2 s; every pending order final within one hour of recovery [@order-handbook-3-8] |
+| QS-3 | Payment provider | No response for up to fifteen minutes | Campaign peak, 500 submissions per second; at most 300 after recovery | Order-acceptance path | Orders accepted and held in `PAYMENT_PENDING` | p99 acknowledgment within 2 s; every pending order final within one hour of recovery [@order-handbook-3-8] [@order-assumptions] |
 | QS-4 | Infrastructure | The broker is unavailable for an hour | Normal operation | Order API, relay | Orders acknowledged; outbox drains on return | Zero acknowledged orders without their event |
 | QS-5 | Customers | 500 order submissions per second | Campaign peak | Order API | Orders acknowledged | p99 acknowledgment within 2 s [@swa-handbook-a7] |
 | QS-6 | Loyalty or Recommendations | Unavailable | Campaign peak | Checkout path | Optional calls fall back | Acknowledgment objective unchanged |
@@ -629,7 +653,7 @@ The evaluation of 1 July, two weeks before release, walked the four characterist
 
 | ID | Risk | Owner | Likelihood | Impact | Response | Trigger |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| R-1 | The provider's limit of 600 calls per second leaves little headroom over 500 authorizations per second at campaign peaks [@order-handbook-1-6] | Payment module owner | Medium | High | Mitigate: retry budget in the ambassador; no retry inside the request; ask the provider for a campaign quota | Any throttling response at campaign peak |
+| R-1 | The provider's limit of 600 calls per second leaves little headroom over 500 authorizations per second at campaign peaks [@order-handbook-1-6] | Payment module owner | Medium | High | Mitigate: retry budget in the ambassador; no retry inside the request; a higher quota agreed with the provider before any campaign planned above 300 orders per second for more than its opening minutes | Any throttling response at campaign peak; a waiting backlog that will take more than an hour |
 | R-2 | The reservation call to Inventory had no timeout and its capacity was unknown | Ordering architect | Medium | High | Resolved before release: a timeout on the reservation step, proved by a fault-injection test (found in the evaluation); capacity measured again in the load test before each season | Closed; reopens if reservations reach their timeout under load |
 | R-3 | The payment adapter's connection pool was unbounded | Ordering team | High | Medium | Resolved before release: pool bounded and load-tested (found in the evaluation) | Closed |
 | R-4 | The core database is a single point of failure for Cart, Ordering and Payment | Head of engineering | Low | High | Accept: synchronous standby in another zone; quarterly restore rehearsal; ADR-0001 names the trigger for a new capacity analysis | Core load above 1,500 orders per second [@order-handbook-4-8] |
@@ -640,7 +664,8 @@ The evaluation of 1 July, two weeks before release, walked the four characterist
 | Trade-off point | Current value | Reason | Who approves a change |
 | :--- | :--- | :--- | :--- |
 | Provider call timeout | 1.5 seconds | Shorter sends slow but valid answers to reconciliation; longer holds the consumers' threads and delays every order behind them | Ordering architect with the Payment module owner |
-| Order identifier format | Opaque and time-ordered; fixed before release | Must be safe to show in e-mails and partner APIs without revealing volume | Product owner, ordering |
+| Order identifier format | Opaque and time-ordered; fixed before release | Must be safe to show in links and partner APIs without revealing volume | Product owner, ordering |
+| Order number without gaps | One counter row, locked until the placement commits | Placements take their number one after another. The load test before release met the 500 per second with it; a higher peak needs a new measurement | Ordering architect with finance |
 
 | Technical debt | Why it was accepted | Plan |
 | :--- | :--- | :--- |

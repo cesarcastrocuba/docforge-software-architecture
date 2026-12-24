@@ -37,7 +37,7 @@ document_control:
 
 # Business Drivers {#sec-business_drivers}
 
-Two campaigns a year produce most of the margin, and the first one after release, in November 2024, put the Order service at five times its ordinary load: about 500 order submissions per second against about 100 on an ordinary day [@swa-handbook-a7]. The old checkout had charged 212 orders that it never recorded when a slow payment provider filled its threads [@order-handbook-15-7], and eleven incidents in a year came from order status set in several code paths [@order-handbook-9-7]. The team therefore ranked four characteristics: integrity, availability, performance and modifiability.
+Two campaigns a year produce most of the margin, and the first one after release, in November 2024, put the Order service at five times its ordinary load: about 500 order submissions per second in the busiest minutes, against about 100 in the busiest minute of an ordinary day [@swa-handbook-a7]. The old checkout had charged 212 orders that it never recorded when a slow payment provider filled its threads [@order-handbook-15-7], and eleven incidents in a year came from order status set in several code paths [@order-handbook-9-7]. The team therefore ranked four characteristics: integrity, availability, performance and modifiability.
 
 The document serves three decisions. The ordering team uses it to choose what to test before a campaign, the operations engineer to know which figure means trouble, and the head of engineering to clear the service for the campaign. The architecture description lists the same nine scenarios in its section 10; the ratings, the tactics, the fitness functions and the campaign's results are kept here.
 
@@ -51,7 +51,7 @@ Nine scenarios sit under four ISO/IEC 25010:2023 characteristics: functional sui
 
 # Quality Attribute Scenarios {#sec-scenarios}
 
-Each scenario states its six parts with figures the team could test [@order-handbook-3-8]. Normal load was measured at about 100 submissions per second, so five times normal load is the 500 per second of QS-05 [@swa-handbook-a7].
+Each scenario states its six parts with figures the team could test [@order-handbook-3-8]. Normal load was measured at about 100 submissions per second, so five times normal load is the 500 per second of QS-05 [@swa-handbook-a7]. Both figures are rates of the busiest minute, the one in which an offer opens. Over a whole ordinary day the average is about one order a second, 82,000 in all [@order-assumptions]. QS-04 uses that profile.
 
 <!-- scenario-catalog -->
 
@@ -64,7 +64,7 @@ Each tactic names the scenario it serves and the cost the team accepted for it [
 | QS-01 | Idempotency key; transaction with outbox | One stored key per attempt; an outbox relay to operate |
 | QS-02 | Version check on save; one reload and re-run | A command can fail twice and be returned as retryable |
 | QS-03 | Timeout; circuit breaker; degraded acceptance | Orders wait in `PAYMENT_PENDING`; a reconciliation job |
-| QS-04 | Outbox in the order's transaction; relay with a stored position | The outbox grows for as long as the broker is away; about 360,000 rows in an hour at 100 orders a second |
+| QS-04 | Outbox in the order's transaction; relay with a stored position | The outbox grows for as long as the broker is away: about 10,000 orders in the busiest hour of an ordinary day. The drain test uses 360,000 rows, an hour at the rate of the busiest minute |
 | QS-05 | Stateless acceptance; bounded pools; recommendations off the path | Recommendations may be missing at peak |
 | QS-06 | Circuit breaker and fallback per optional dependency | Points and recommendations appear late or not at all during a failure |
 | QS-07, QS-09 | Port and adapter; contract tests | Mapping code and a fake to maintain |
@@ -79,6 +79,8 @@ The tactics depend on numbers, and each number is recorded with its reason [@ord
 - Reconciliation queries the provider for pending orders every five minutes [@order-handbook-3-8].
 
 The first two values explain how QS-03 and QS-05 hold together. With the provider silent, every authorization would occupy a consumer for 1.5 seconds; at 500 orders a second that is about 750 calls waiting at any moment. The breaker cuts this after ten seconds, and the orders wait in the database, where they cost a row each. Each value lives in named configuration that links to this record, so a change to it is reviewed against the scenario it serves.
+
+The hour that QS-03 allows after recovery depends on a number the team does not control, the provider's limit of 600 authorizations per second [@order-handbook-1-6]. Fifteen minutes at 500 orders a second leave 450,000 orders waiting. If new orders then arrive at 300 a second, 300 calls a second remain for the backlog and it is gone in 25 minutes. At 475 a second it takes the full hour, and at 500 it takes 75 minutes. The scenario therefore names the load after recovery. A campaign planned to stay above 300 a second beyond its opening minutes needs a higher quota from the provider first [@order-assumptions].
 
 # Fitness Functions {#sec-fitness_functions}
 
@@ -107,12 +109,12 @@ The campaign ran in November 2024. Payment had a partial outage of twelve minute
 
 : What the campaign showed {#tbl-campaign}
 
-The 3,100 orders are few for twelve minutes at campaign load, because the outage was partial and most authorizations still succeeded. QS-03 has therefore been proved for a full failure only in the fault-injection test. The review found no tactic without a scenario. It found one quality without a scenario or a tactic, the latency of product search at peak, and put it on the backlog of the performance work [@order-handbook-3-8].
+The 3,100 orders are few for twelve minutes at campaign load, because the outage was partial and most authorizations still succeeded. They took up to forty minutes because their outcome was unknown, not because of the provider's limit: each waited for the five-minute status query, and some queries failed too while the provider recovered. QS-03 has therefore been proved for a full failure only in the fault-injection test. The review found no tactic without a scenario. It found one quality without a scenario or a tactic, the latency of product search at peak, and put it on the backlog of the performance work [@order-handbook-3-8].
 
 | Action after the campaign | Owner | Due |
 | --- | --- | --- |
 | Write a scenario for search latency at peak, with the catalogue team | Ordering architect | 2024-12-13 |
-| Run the fault-injection test with a partial failure as well as a full one | Ordering team | 2024-12-06 |
+| Run the fault-injection test with a partial failure as well as a full one, including status queries that fail | Ordering team | 2024-12-06 |
 | Add the number of orders resolved by reconciliation per run to the dashboard | Payment module owner | 2024-12-06 |
 
 : Actions, with assumed owners and dates [@order-assumptions] {#tbl-actions}

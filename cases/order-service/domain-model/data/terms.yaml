@@ -10,6 +10,9 @@
 - term: Order
   context: ordering
   definition: A priced cart the customer has committed to pay, with its lines, payment attempts and state.
+- term: Order number
+  context: ordering
+  definition: The number the customer reads in e-mails and quotes to the contact centre; other systems refer to an order by its identifier.
 - term: Payment attempt
   context: ordering
   definition: One try to authorize the order total, identified by a payment attempt identifier that makes retries idempotent.

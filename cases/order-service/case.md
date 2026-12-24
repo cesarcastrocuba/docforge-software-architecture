@@ -34,8 +34,9 @@ that includes a partner order channel for three logistics partners, and an
 architecture description that consists of one slide *(handbook)*. It takes over on Monday
 17 June 2024, and the first release is four weeks away, on 15 July. Two
 campaigns a year produce most of the margin, and the first one after release,
-in November, will put the service at five times its ordinary load *(handbook;
-the dates are assumed)*.
+in November, will put the service at 500 orders a second in its busiest minutes,
+five times the busiest minute of an ordinary day *(handbook; the dates are
+assumed)*.
 
 ## 2. Business context and drivers
 
@@ -151,7 +152,7 @@ change, and how will we know it stays that way?*
 | --- | --- | --- | --- |
 | 1 | Integrity | A duplicate authorization request does not charge twice; no invariant of an order is broken | Handbook 3.8, 9.7 |
 | 2 | Availability | Payments does not respond for up to fifteen minutes at peak; orders are still acknowledged and held as `PAYMENT_PENDING` | Handbook 3.8 |
-| 3 | Performance | 500 order submissions per second, five times an ordinary day, with p99 acknowledgment within 2 seconds | Handbook 1.6, 3.8 |
+| 3 | Performance | 500 order submissions per second, five times the busiest minute of an ordinary day, with p99 acknowledgment within 2 seconds | Handbook 1.6, 3.8 |
 | 4 | Modifiability | A new payment provider changes one adapter and its contract fixtures, and nothing in the domain or application packages | Handbook 3.8 |
 
 ## 9. Constraints
@@ -161,7 +162,8 @@ change, and how will we know it stays that way?*
 - **Skills and platform:** an existing relational database skill set and a
   container platform operated by a platform team *(handbook)*.
 - **Provider:** the payment provider allows 600 authorization calls per second
-  per merchant *(handbook)* and is reached only through the Payment module.
+  per merchant *(handbook)* and is reached only through the Payment module. At
+  peak that leaves 100 a second to work off orders that waited during an outage.
 - **No distributed transactions:** the provider cannot take part in one, and
   the old design's distributed transaction caused the forty-minute outage
   *(handbook)*.
@@ -216,8 +218,8 @@ scenarios again before the first campaign.
    needs (repository, payment authorization, inventory reservation); adapters
    implement them. A new provider is a new adapter (SAD, building block view).
 3. **One aggregate owns the order's rules.** `Order` enforces five invariants
-   and is the only way to change an order; every transition records a domain
-   event (low-level design).
+   and is the only way to change an order; acceptance, confirmation, rejection
+   and cancellation are each published as an event (low-level design).
 4. **Acknowledge, then pay.** The order is acknowledged when it is durable; an
    orchestrated saga reserves stock and authorizes payment, with
    `PAYMENT_PENDING` for unknown outcomes and compensation for failures
@@ -242,6 +244,12 @@ scenarios again before the first campaign.
   charged (SAD, runtime view).
 - An orchestrator to build and run, with durable saga state and age alerts,
   instead of a choreography nobody can follow (ADR-0002).
+- Orders that waited during a provider outage are all final within an hour only
+  if the campaign's peak has passed by then. A longer peak needs a higher quota
+  from the provider (SAD, runtime view).
+- Order numbers form a series without gaps, as finance asked, so every
+  placement locks one counter row. The load test before release passed with it;
+  the annual sale case shows what it cost later.
 - Mapping code and fakes to maintain for every port.
 
 ## What happened
@@ -254,6 +262,7 @@ scenarios again before the first campaign.
 | 15 July 2024 | First release | |
 | October 2024 | Quality review before the campaign: the fault-injection test finds a reconciliation retry that could have charged twice, and a customer e-mail address is taken out of the order event | SAD 1.2.0, quality scenarios 1.1.0 |
 | November 2024 | First campaign: Payment is partly unavailable for twelve minutes; 3,100 orders wait in `PAYMENT_PENDING` and are completed within forty minutes, with no duplicate charge | Quality scenarios 1.2.0 |
+| January 2025 | The first annual sale reaches 500 orders a second again, and this time checkout slows to eight seconds. The annual sale case finds out why | |
 | January 2025 | A delayed cancellation exposes a rule written against processing time; the rule now compares business times | Low-level design 1.2.0 |
 | July 2025 | First-year review: no invariant violation reached production in the first six months, against eleven incidents the year before; a new promotion type takes one to two weeks | Domain model 1.1.0 |
 

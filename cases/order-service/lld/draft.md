@@ -29,7 +29,7 @@ document_control:
     - version: "1.1.0"
       date: "2024-07-09"
       author: "Ordering team"
-      changes: "Concurrency handling and aggregate size from the load test before release; cancellation while a payment is in progress; alternatives on record"
+      changes: "Concurrency handling and aggregate size from the load test before release; cancellation while a payment is in progress; order number; alternatives on record"
     - version: "1.2.0"
       date: "2025-01-20"
       author: "Ordering team"
@@ -120,7 +120,8 @@ The tactical model was found in a design-level event-storming session and review
 | `Cart.checkout()` (factory method in Cart and Pricing) | Creates a valid `Order` in `ACCEPTED` from a priced cart | `PricingService` |
 | `PricingService` (domain service in Cart and Pricing) | Prices a cart with stacked promotions and the market's tax plug-in | Price list, tax plug-ins |
 | `OrderRepository` (port) | Loads and saves whole orders with a version check | `Order` |
-| `OrderAccepted`, `OrderConfirmed`, `OrderRejected`, `OrderCancelled`, `OrderCancellationRequested` (domain events) | Business facts that trigger eventual rules and integration events | Nothing |
+| `OrderAccepted`, `OrderConfirmed`, `OrderRejected`, `OrderCancelled` (domain events) | Business facts that trigger the eventual rules; each is also published as an integration event | Nothing |
+| `OrderCancellationRequested` (domain event, internal) | Tells the saga that a cancellation waits; not published, because no subscriber can act on it | Nothing |
 | Use cases (`PlaceOrder`, `ConfirmPayment`, `RejectOrder`, `CancelOrder`, `RecordShipment`) | Authorize the caller, load one order, call one behaviour, save it | `OrderRepository`, `Order` |
 
 Business rules live in the aggregate and the value objects, never in the use cases. A use case that contains an `if` about order state is a review finding.
@@ -135,9 +136,9 @@ Unless another owner is named, the operations are methods of `Order`.
 | `startPaymentAttempt` | Amount to authorize, clock | `PaymentAttempt` with a new `payment_attempt_id`; state `PAYMENT_PENDING` | `AttemptInProgress`, `IllegalTransition` |
 | `recordPaymentOutcome` | Attempt identifier; `AUTHORIZED`, `UNKNOWN`, or `FAILED` with one of four reasons | Updated attempt; no change if the same outcome is already recorded | `UnknownAttempt`, `ConflictingOutcome` |
 | `confirmPayment` | None | State `CONFIRMED` with `OrderConfirmed`; or, if a cancellation was requested, `CANCELLED` with `OrderCancelled` | `AuthorizationShort`, `IllegalTransition` |
-| `reject` | Reason: `OUT_OF_STOCK`, `PAYMENT_DECLINED` or `PAYMENT_NOT_COMPLETED` | State `REJECTED` with `OrderRejected` | `IllegalTransition` |
+| `reject` | Reason: `OUT_OF_STOCK` (before the payment, or after it when the reservation was lost), `PAYMENT_DECLINED` or `PAYMENT_NOT_COMPLETED` | State `REJECTED` with `OrderRejected` | `IllegalTransition` |
 | `cancel` | `requestedAt`, the business time at which the customer asked | State `CANCELLED` with `OrderCancelled`; in `PAYMENT_PENDING`, the state stays and `OrderCancellationRequested` is recorded | `AlreadyShipped`, `IllegalTransition` |
-| `recordShipment` | `shippedAt`, the business time of dispatch | Shipment time recorded | `IllegalTransition` |
+| `recordShipment` | `shippedAt`, the business time of dispatch, and the tracking number | Both recorded; no event, because Fulfilment has already published the dispatch | `IllegalTransition` |
 | `get` / `save` on `OrderRepository` | Identifier / order with its loaded version | Order / new version | `NotFound`, `VersionConflict` |
 
 The aggregate knows four reasons for a failed attempt and no provider code. The provider returns more than forty decline codes; some had begun to appear in the order logic in the first months, and were moved behind the anti-corruption layer of the Payment context [@order-handbook-9-6-4]. Each reason carries a rule for what may follow [@order-assumptions]:
@@ -153,12 +154,15 @@ The aggregate knows four reasons for a failed attempt and no provider code. The 
 
 | Entity | Attributes | Relations | Persistence |
 | :--- | :--- | :--- | :--- |
-| Order | `order_id` (opaque, time-ordered), `customer_ref`, `market`, `state`, `total` (`Money`), `accepted_at`, `cancellation_requested_at`, `shipped_at`, `version` | Has 1..n lines and 0..n payment attempts | `ordering.orders`, one row per order |
+| Order | `order_id` (opaque, time-ordered), `order_number` (customer-facing, unique), `customer_ref`, `market`, `state`, `total` (`Money`), `accepted_at`, `cancellation_requested_at`, `shipped_at`, `tracking_number`, `version` | Has 1..n lines and 0..n payment attempts | `ordering.orders`, one row per order |
 | OrderLine | `sku`, `quantity`, `unit_price` (`Money`), `line_total` | Part of one order; immutable after acceptance | `ordering.order_lines` |
 | PaymentAttempt | `payment_attempt_id`, `amount`, `outcome`, `started_at`, `resolved_at` | Part of one order | `ordering.payment_attempts` |
 | Outbox row | `event_id`, `aggregate_id`, `type`, `payload`, `occurred_at` | Written with the order's change | `ordering.outbox` |
 | Sellable count | `sku`, `units` | Not part of the aggregate; lowered by a conditional update in the placement transaction | `ordering.sellable_stock` |
+| Order-number counter | `month`, `last_number` | Not part of the aggregate; one row per month, raised in the placement transaction | `ordering.order_number_counter` |
 | Saga state | `order_id`, `step`, `deadline`, `attempts` | One per order | `ordering.saga_state` |
+
+An order has two identifiers with different readers. `order_id` is generated by the application before the insert and goes into links, the API, events and partner systems. `order_number`, such as `HL-2501-0941207`, is what the customer reads in an e-mail and quotes to the contact centre. It comes from the counter, because finance's reports expect a series without gaps [@order-assumptions]. The repository assigns it while saving a new order; the aggregate never changes it.
 
 The customer's e-mail address is not part of the order; the order holds a customer reference, and the events carry the reference too [@order-handbook-3-8]. Amounts are integers in minor units with an ISO 4217 currency, so no rounding happens inside the aggregate.
 
@@ -191,7 +195,7 @@ In the load test, the conflict rate stayed below one in ten thousand commands, w
 
 # State Dynamics {#sec-state_dynamics}
 
-The state machine was written before the code, because every consumer and every screen depends on it [@order-handbook-9-7]. Each transition is a method that checks the invariants and records one domain event.
+The state machine was written before the code, because every consumer and every screen depends on it [@order-handbook-9-7]. Each transition is a method that checks the invariants. Five transitions record a domain event: acceptance, confirmation, rejection, cancellation and the request to cancel. The first four are published, once per order at most for each. The start of a payment and the recording of its outcome change the order and are saved with the saga's state, but they record no event, because only the saga acts on them.
 
 | State | Event | Guard | Action | Next state |
 | :--- | :--- | :--- | :--- | :--- |
@@ -202,14 +206,15 @@ The state machine was written before the code, because every consumer and every 
 | `PAYMENT_PENDING` | `CancelOrder` | An attempt is in progress | Record `OrderCancellationRequested` with `requestedAt` | `PAYMENT_PENDING` |
 | `PAYMENT_PENDING` | `CancelOrder` | No attempt in progress | Record `OrderCancelled`; saga releases stock | `CANCELLED` |
 | `PAYMENT_PENDING` | Outcome `UNKNOWN` | Attempt is the current one | Keep the attempt open for reconciliation | `PAYMENT_PENDING` |
-| `PAYMENT_PENDING` | Outcome `AUTHORIZED` | Authorized sum equals total; no cancellation requested | `confirmPayment`; record `OrderConfirmed` (pivot) | `CONFIRMED` |
+| `PAYMENT_PENDING` | Outcome `AUTHORIZED` | Authorized sum equals total; no cancellation requested; reservation held | `confirmPayment`; record `OrderConfirmed` (pivot) | `CONFIRMED` |
+| `PAYMENT_PENDING` | Outcome `AUTHORIZED` | The saga has recorded that the reservation was lost | Record `OrderRejected` (`OUT_OF_STOCK`); saga voids | `REJECTED` |
 | `PAYMENT_PENDING` | Outcome `AUTHORIZED` | Cancellation requested | Record `OrderCancelled`; saga voids and releases stock | `CANCELLED` |
 | `PAYMENT_PENDING` | Outcome `FAILED`, declined by the bank | None | Record `OrderRejected` (`PAYMENT_DECLINED`); saga releases stock | `REJECTED` |
 | `PAYMENT_PENDING` | Outcome `FAILED`, technical | No cancellation requested | Close the attempt; a new one may start | `PAYMENT_PENDING` |
 | `PAYMENT_PENDING` | Outcome `FAILED`, technical | Cancellation requested | Record `OrderCancelled`; saga releases stock | `CANCELLED` |
 | `PAYMENT_PENDING` | Retry time expired | No attempt in progress | Record `OrderRejected` (`PAYMENT_NOT_COMPLETED`); saga releases stock | `REJECTED` |
 | `CONFIRMED` | `CancelOrder` | `requestedAt` before `shippedAt`, or not shipped | Record `OrderCancelled`; saga voids or refunds | `CANCELLED` |
-| `CONFIRMED` | Shipment dispatched | None | Record `shippedAt` | `CONFIRMED` |
+| `CONFIRMED` | Shipment dispatched | None | Record `shippedAt` and the tracking number | `CONFIRMED` |
 | `REJECTED`, `CANCELLED` | Any | None | Refuse with `IllegalTransition` | (terminal) |
 
 A cancellation requested after shipment is refused; the customer uses the returns process of Customer Care, outside this aggregate [@order-handbook-9-7]. When a request made before shipment is processed after it, the order is cancelled and refunded, and Customer Care receives the parcel back as a return [@order-assumptions].
@@ -235,8 +240,11 @@ A cancellation requested after shipment is refused; the customer uses the return
 ```text
 use case ConfirmPayment(orderId, attemptId, outcome):
   order := repository.get(orderId)
-  order.recordPaymentOutcome(attemptId, outcome)   # no-op if already recorded
-  if outcome = AUTHORIZED: order.confirmPayment()  # invariant 3; CANCELLED if requested
+  isNew := order.recordPaymentOutcome(attemptId, outcome)
+  if not isNew: return Done                        # a repeated callback stops here
+  if outcome = AUTHORIZED and order is fully authorized:
+    if saga.reservationLost(orderId): order.reject(OUT_OF_STOCK)
+    else: order.confirmPayment()                   # CANCELLED if requested
   repository.save(order)                           # version check; events to outbox
   on VersionConflict: reload once and re-run; then return Retryable
 ```
@@ -251,6 +259,7 @@ The aggregate was measured under the load test at campaign level to confirm the 
 | Changes per order | Four or five over its life, mostly by its own saga | 500 placements per second at peak | Optimistic locking; conflicts below 1 in 10,000 commands |
 | Payment attempts per order | Boundary revisited above about fifty | One attempt typical | One attempt in progress at a time (invariant 2) |
 | Use case transaction | One order, its outbox rows and saga state | Short: no remote call inside it | Database transaction |
+| Order-number counter | One row, held from the number's assignment to the commit | The load test before release passed at 500 placements per second [@order-handbook-9-7] | Placements take turns. The number is assigned last, after the stock rows, so the row is held as briefly as possible. The sale of January 2025 slowed down at this same rate; its cause is still being looked for |
 
 # Error Handling {#sec-error_handling}
 
@@ -281,7 +290,7 @@ Each value lives in named configuration that links to this document, so a change
 | :--- | :--- | :--- | :--- |
 | Unit | The five invariants, every transition of the state table, idempotent outcomes | Unit test framework with a controllable clock; no database | Every row of @sec-state_dynamics has a test; suite under one second [@order-handbook-9-7] |
 | Property | Random sequences of commands never produce an invalid order | Property-based testing on the aggregate | 10,000 generated sequences per build without a failure |
-| Integration | Order, lines, attempts and outbox rows saved in one transaction; version conflict | Real database in a container | Crash after commit publishes the event exactly once |
+| Integration | Order, lines, attempts and outbox rows saved in one transaction; version conflict | Real database in a container | After a crash between commit and publication, or between publication and the relay's stored position, the event has been published at least once, always with the same `event_id`, and a consumer with an inbox shows one effect |
 | Contract | Payment's results and four failure reasons; the repository adapter against its in-memory fake | Contract suite run against both | Same results from fake and real adapter |
 | Load | Conflict rate and save latency under campaign load | Load test of the core | Conflicts below 1 in 10,000; save under 5 ms at p99 |
 

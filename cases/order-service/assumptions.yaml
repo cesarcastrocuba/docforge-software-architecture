@@ -28,6 +28,21 @@ assumptions:
     used_in: [case, sad, adr, lld, domain-model, quality-scenarios, deck]
     why: "The handbook gives intervals (four weeks before release, first months of operation, first campaign, first year) but no dates. All cases of this repository share one timeline, so that the extraction of Payment eighteen months after release and the review two years on fall where the handbook puts them."
     status: proposed
+  - id: daily-profile
+    value: "an ordinary day has about 82,000 orders: 0.3 a second from midnight to 06:00 (6,500), 0.85 from 06:00 to noon (18,400), 100 a second in the one minute in which the daily offer opens at noon (6,000), and 1.2 on average afterwards (51,100). The hour after noon is the busiest, with about 10,000 orders. A year has about thirty million; campaigns add short peaks of up to 500 a second"
+    used_in: [case, sad, quality-scenarios, payment-extraction, platform-evolution]
+    why: "The handbook gives 100 submissions per second on an ordinary day (1.6, A.7) and about thirty million orders a year (10.8), which is one a second on average. Read as the busiest minute, the first figure fits the second. Every case uses this profile."
+    status: proposed
+  - id: load-after-recovery
+    value: "at most 300 new orders a second once a campaign's opening minutes are over; 450,000 waiting orders are then authorized in 25 minutes within the provider's limit of 600 calls a second"
+    used_in: [case, sad, quality-scenarios]
+    why: "The handbook gives the outage of up to fifteen minutes at 500 submissions a second and one hour to recover (3.8), and the provider's limit (1.6), but not the load after recovery. At 500 a second the hour cannot be met. The annual sale uses the same rate after its opening."
+    status: proposed
+  - id: order-number
+    value: "monthly series without gaps, as in HL-2503-0941207, from a counter row locked until the placement commits; asked for by finance"
+    used_in: [case, sad, lld, domain-model, order-api, annual-sale]
+    why: "The handbook has a global sequence for order numbers that became a point of contention at the sale (19.6). It also describes a number derived from the identifier (10.1.4); the case keeps the sequence, because the sale depends on it, and records the other as rejected."
+    status: proposed
   - id: replicas-and-pools
     value: "API and consumer deployments of 4 to 12 replicas each; a database pool of 5 connections per API replica and 3 per consumer replica"
     used_in: [sad]
