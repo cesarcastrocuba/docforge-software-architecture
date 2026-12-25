@@ -234,3 +234,11 @@ Derived from Sections 25.1 to 25.6 of the *Software Architecture Handbook* by
 Franz César Castro Cuba, release v1.0.5, under CC BY-SA 4.0. Harbourline
 Outfitters, its people and every figure marked *(assumed)* are fictitious and
 listed in `assumptions.yaml`.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *AI software engineering cases*: [Unknown is a value](https://cesarcastrocuba.github.io/docforge-ai-software-engineering/site/order-assistant-component/index.html)
+- *AI software engineering cases*: [Nobody had counted](https://cesarcastrocuba.github.io/docforge-ai-software-engineering/site/evaluation-gate/index.html)
+- *Security architecture cases*: [Security of the customer service assistant](https://cesarcastrocuba.github.io/docforge-security-architecture/site/customer-assistant/index.html)

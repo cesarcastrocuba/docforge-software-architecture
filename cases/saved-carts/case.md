@@ -184,3 +184,9 @@ Derived from Appendix A.6, Appendix E and Sections 6.4, 13.6 and 13.8 of the
 *Software Architecture Handbook* by Franz César Castro Cuba, release v1.0.0,
 under CC BY-SA 4.0. Harbourline Outfitters, its people and every figure marked
 *(assumed)* are fictitious.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *Secure software delivery cases*: [Secure design of saved carts](https://cesarcastrocuba.github.io/docforge-secure-software-delivery/site/saved-carts/index.html)
