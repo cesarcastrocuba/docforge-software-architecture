@@ -188,3 +188,9 @@ Derived from Sections 23.6, 24.6, 21.6, 22.6, 14.6, 6.3 and 3.7 and Appendix
 A.4 of the *Software Architecture Handbook* by Franz César Castro Cuba,
 release v1.0.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
 every figure marked *(assumed)* are fictitious.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *AI software engineering cases*: [Very likely dead](https://cesarcastrocuba.github.io/docforge-ai-software-engineering/site/old-pricing-module/index.html)

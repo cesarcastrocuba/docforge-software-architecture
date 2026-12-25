@@ -201,3 +201,10 @@ Derived from Sections 19.6, 19.1.5, 20.6, 15.7, 16.7 and 1.6 of the *Software
 Architecture Handbook* by Franz César Castro Cuba, release v1.0.0, under
 CC BY-SA 4.0. Harbourline Outfitters, its people and every figure marked
 *(assumed)* are fictitious.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *AI systems architecture cases*: [Every target was met](https://cesarcastrocuba.github.io/docforge-ai-systems-architecture/site/speed-cost-continuity/index.html)
+- *Solutions architecture cases*: [Resilient checkout with external payment](https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/index.html)

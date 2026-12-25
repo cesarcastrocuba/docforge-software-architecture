@@ -309,3 +309,9 @@ Derived from Appendix A.1 and A.2 and the worked examples in Sections 1.6, 3.8,
 4.8, 6.6, 8.7, 9.7 and 15.7 of the *Software Architecture Handbook* by Franz César Castro
 Cuba, release v1.0.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
 every figure marked *(assumed)* are fictitious.
+
+## Related cases in the library
+
+These cases of other handbooks take up a related subject.
+
+- *Solutions architecture cases*: [Resilient checkout with external payment](https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/index.html)
