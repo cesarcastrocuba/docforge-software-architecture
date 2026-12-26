@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 905.6 492.0" width="905.6pt" height="492.0pt" role="img">
+<title>Diagram</title>
+<desc>The AnswerOrderQuestion use case calls the answer model port through decorators for redaction, deadline and telemetry, and the provider adapter calls the model access service. The use case calls the help retrieval port, implemented by an adapter on the content system. The model may request two tools, which call the Ordering module's query use cases with the customer's identity. An output validator checks every answer; on failure the fallback returns the standard order-status message.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<rect x="2.0" y="2.0" width="656.0" height="448.0" fill="none" stroke="#1565C0" stroke-width="1.25" stroke-dasharray="5 3"/>
+<line x1="180.0" y1="70.0" x2="250.0" y2="70.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="250.0,70.0 242.0,74.0 242.0,66.0" fill="#424242"/>
+<line x1="410.0" y1="70.0" x2="480.0" y2="70.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="480.0,70.0 472.0,74.0 472.0,66.0" fill="#424242"/>
+<line x1="640.0" y1="70.0" x2="725.6" y2="70.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="725.6,70.0 717.6,74.0 717.6,66.0" fill="#424242"/>
+<line x1="560.0" y1="120.0" x2="560.0" y2="170.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="560.0,170.0 556.0,162.0 564.0,162.0" fill="#424242"/>
+<line x1="640.0" y1="220.0" x2="725.6" y2="220.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="725.6,220.0 717.6,224.0 717.6,216.0" fill="#424242"/>
+<polyline points="59.7,120.0 59.7,154.0 12.0,154.0 12.0,299.0 59.7,299.0 59.7,320.0" fill="none" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="59.7,320.0 55.7,312.0 63.7,312.0" fill="#424242"/>
+<line x1="100.0" y1="120.0" x2="100.0" y2="170.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="100.0,170.0 96.0,162.0 104.0,162.0" fill="#424242"/>
+<line x1="180.0" y1="220.0" x2="250.0" y2="220.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="250.0,220.0 242.0,224.0 242.0,216.0" fill="#424242"/>
+<rect x="20.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="15.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="15.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="100.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">AnswerOrderQuestion</text>
+<text x="100.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Use case]</text>
+<text x="100.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#1E88E5">One question, one answer</text>
+<rect x="20.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="15.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="15.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="100.0" y="207.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Output validator</text>
+<text x="100.0" y="219.0" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Schema and source</text>
+<text x="100.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#1E88E5">check]</text>
+<text x="100.0" y="241.5" font-size="9.0" text-anchor="middle" fill="#1E88E5">Message, source, next step</text>
+<rect x="250.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="245.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="245.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="330.0" y="207.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Fallback</text>
+<text x="330.0" y="219.0" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Decision tree</text>
+<text x="330.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#1E88E5">message]</text>
+<text x="330.0" y="241.5" font-size="9.0" text-anchor="middle" fill="#1E88E5">Order status and hand-off</text>
+<rect x="250.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="245.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="245.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="330.0" y="56.0" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Redaction, deadline,</text>
+<text x="330.0" y="69.8" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">telemetry</text>
+<text x="330.0" y="81.5" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Decorators]</text>
+<text x="330.0" y="92.8" font-size="9.0" text-anchor="middle" fill="#1E88E5">Around the model port</text>
+<rect x="480.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="475.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="475.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="560.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Model adapter</text>
+<text x="560.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Driven adapter]</text>
+<text x="560.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#1E88E5">Prompt template v-pinned</text>
+<rect x="480.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="475.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="475.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="560.0" y="207.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Read-only tools</text>
+<text x="560.0" y="219.0" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: GetOrderSummary,</text>
+<text x="560.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#1E88E5">GetShipmentStatus]</text>
+<text x="560.0" y="241.5" font-size="9.0" text-anchor="middle" fill="#1E88E5">Caller's identity</text>
+<rect x="20.0" y="320.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="15.0" y="327.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="15.0" y="334.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="100.0" y="362.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Help retrieval</text>
+<text x="100.0" y="374.6" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Driven adapter]</text>
+<text x="100.0" y="385.9" font-size="9.0" text-anchor="middle" fill="#1E88E5">Market and language filter</text>
+<rect x="725.6" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="805.6" y="57.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Model access service</text>
+<text x="805.6" y="69.0" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System: Platform</text>
+<text x="805.6" y="80.2" font-size="9.0" text-anchor="middle" fill="#B71C1C">team]</text>
+<text x="805.6" y="91.5" font-size="9.0" text-anchor="middle" fill="#B71C1C">No data retention</text>
+<rect x="725.6" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<rect x="720.6" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<rect x="720.6" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<text x="805.6" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Ordering module</text>
+<text x="805.6" y="224.6" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Component: Query use cases]</text>
+<text x="805.6" y="235.9" font-size="9.0" text-anchor="middle" fill="#B71C1C">Authorizes and reads</text>
+<rect x="199.8" y="64.0" width="30.4" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="73.0" font-size="8.0" text-anchor="middle" fill="#444444">Answer</text>
+<rect x="425.4" y="59.0" width="39.2" height="22.0" fill="#FFFFFF"/>
+<text x="445.0" y="68.0" font-size="8.0" text-anchor="middle" fill="#444444">Redacted</text>
+<text x="445.0" y="78.0" font-size="8.0" text-anchor="middle" fill="#444444">prompt</text>
+<rect x="670.0" y="60.0" width="43.6" height="20.0" fill="#FFFFFF"/>
+<text x="691.8" y="69.0" font-size="8.0" text-anchor="middle" fill="#444444">Inference</text>
+<text x="691.8" y="77.4" font-size="6.4" text-anchor="middle" fill="#444444">[HTTPS]</text>
+<rect x="531.6" y="139.0" width="56.8" height="12.0" fill="#FFFFFF"/>
+<text x="560.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">Tool request</text>
+<rect x="672.2" y="209.0" width="39.2" height="22.0" fill="#FFFFFF"/>
+<text x="691.8" y="218.0" font-size="8.0" text-anchor="middle" fill="#444444">Query as</text>
+<text x="691.8" y="228.0" font-size="8.0" text-anchor="middle" fill="#444444">customer</text>
+<rect x="40.1" y="125.0" width="39.2" height="12.0" fill="#FFFFFF"/>
+<text x="59.7" y="134.0" font-size="8.0" text-anchor="middle" fill="#444444">Articles</text>
+<rect x="80.4" y="139.0" width="39.2" height="12.0" fill="#FFFFFF"/>
+<text x="100.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">Validate</text>
+<rect x="191.0" y="214.0" width="48.0" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="223.0" font-size="8.0" text-anchor="middle" fill="#444444">On failure</text>
+<rect x="6.0" y="421.8" width="73.3" height="23.2" fill="#FFFFFF"/>
+<text x="8.0" y="434.0" font-size="9.0" text-anchor="start" fill="#1565C0">Support module</text>
+<text x="8.0" y="444.0" font-size="8.0" text-anchor="start" fill="#1565C0">[Container]</text>
+<g class="diagram-legend">
+<rect x="20.0" y="458.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="20.0" y="461.5" width="11.7" height="3.9" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="20.0" y="465.4" width="11.7" height="3.9" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="51.0" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">Component</text>
+<rect x="106.6" y="458.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="137.6" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">External Software System</text>
+<rect x="259.2" y="458.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<rect x="259.2" y="461.5" width="11.7" height="3.9" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<rect x="259.2" y="465.4" width="11.7" height="3.9" fill="#FFFFFF" stroke="#B71C1C" stroke-width="1"/>
+<text x="290.2" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">External Component</text>
+<rect x="385.4" y="459.0" width="26.0" height="12.0" fill="none" stroke="#1565C0" stroke-width="1.25" stroke-dasharray="5 3"/>
+<text x="416.4" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">Boundary</text>
+<line x1="467.6" y1="465.0" x2="493.6" y2="465.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="493.6,465.0 485.6,469.0 485.6,461.0" fill="#424242"/>
+<text x="498.6" y="468.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

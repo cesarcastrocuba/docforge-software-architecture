@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430.0 338.0" width="430.0pt" height="338.0pt" role="img">
+<title>Diagram</title>
+<desc>Order placement starts a transaction and inserts the order with number HL-2601-07-48213 from its own partition. It tries to take one unit from shard 5 of the item, chosen from the order identifier; no row is updated because the shard is empty. It takes one unit from shard 6 and one row is updated. It writes the outbox row and commits. Only the row of shard 6 was locked.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="100.0" y1="80.0" x2="100.0" y2="318.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="330.0" y1="80.0" x2="330.0" y2="318.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="100.0" y1="114.0" x2="330.0" y2="114.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,114.0 322.0,118.0 322.0,110.0" fill="#707070"/>
+<line x1="100.0" y1="148.0" x2="330.0" y2="148.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,148.0 322.0,152.0 322.0,144.0" fill="#707070"/>
+<line x1="330.0" y1="182.0" x2="100.0" y2="182.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,178.0 100.0,182.0 108.0,186.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="100.0" y1="216.0" x2="330.0" y2="216.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,216.0 322.0,220.0 322.0,212.0" fill="#707070"/>
+<line x1="330.0" y1="250.0" x2="100.0" y2="250.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,246.0 100.0,250.0 108.0,254.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="100.0" y1="284.0" x2="330.0" y2="284.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,284.0 322.0,288.0 322.0,280.0" fill="#707070"/>
+<rect x="20.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="100.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">PlaceOrder</text>
+<text x="100.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<path d="M 250.0,32.0 L 250.0,68.0 A 80.0,12.0 0 0 0 410.0,68.0 L 410.0,32.0 Z" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<ellipse cx="330.0" cy="32.0" rx="80.0" ry="12.0" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="330.0" y="60.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Ordering database</text>
+<text x="330.0" y="72.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Database]</text>
+<rect x="131.6" y="95.0" width="166.8" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="104.0" font-size="8.0" text-anchor="middle" fill="#444444">Insert order, number HL-2601-07-48213</text>
+<rect x="133.8" y="129.0" width="162.4" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="138.0" font-size="8.0" text-anchor="middle" fill="#444444">Take 1 from shard 5 if quantity &gt;= 1</text>
+<rect x="153.6" y="163.0" width="122.8" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="172.0" font-size="8.0" text-anchor="middle" fill="#444444">0 rows updated: shard empty</text>
+<rect x="133.8" y="197.0" width="162.4" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="206.0" font-size="8.0" text-anchor="middle" fill="#444444">Take 1 from shard 6 if quantity &gt;= 1</text>
+<rect x="184.4" y="231.0" width="61.2" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="240.0" font-size="8.0" text-anchor="middle" fill="#444444">1 row updated</text>
+<rect x="160.2" y="265.0" width="109.6" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="274.0" font-size="8.0" text-anchor="middle" fill="#444444">Write outbox row, commit</text>
+</g>
+</svg>

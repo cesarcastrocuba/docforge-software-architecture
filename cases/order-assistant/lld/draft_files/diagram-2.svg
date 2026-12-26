@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 406.0" width="890.0pt" height="406.0pt" role="img">
+<title>Diagram</title>
+<desc>The AnswerOrderQuestion use case calls the model adapter with the question and the retrieved articles. The adapter sends the redacted prompt to the model access service, which requests the GetOrderSummary tool; the adapter queries the Ordering module as the customer and returns the summary to the model. The model streams the message, then the source and next step; the adapter passes the chunks on for validation and streaming. If the budget is spent or validation fails, the use case returns the fallback message instead.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="100.0" y1="80.0" x2="100.0" y2="386.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="330.0" y1="80.0" x2="330.0" y2="386.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="560.0" y1="80.0" x2="560.0" y2="386.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="790.0" y1="80.0" x2="790.0" y2="386.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="100.0" y1="114.0" x2="330.0" y2="114.0" stroke="#424242" stroke-width="1"/>
+<polygon points="330.0,114.0 322.0,118.0 322.0,110.0" fill="#424242"/>
+<line x1="330.0" y1="148.0" x2="560.0" y2="148.0" stroke="#424242" stroke-width="1"/>
+<polygon points="560.0,148.0 552.0,152.0 552.0,144.0" fill="#424242"/>
+<line x1="560.0" y1="182.0" x2="330.0" y2="182.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="338.0,178.0 330.0,182.0 338.0,186.0" fill="none" stroke="#424242" stroke-width="1"/>
+<line x1="330.0" y1="216.0" x2="790.0" y2="216.0" stroke="#424242" stroke-width="1"/>
+<polygon points="790.0,216.0 782.0,220.0 782.0,212.0" fill="#424242"/>
+<line x1="790.0" y1="250.0" x2="330.0" y2="250.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="338.0,246.0 330.0,250.0 338.0,254.0" fill="none" stroke="#424242" stroke-width="1"/>
+<line x1="330.0" y1="284.0" x2="560.0" y2="284.0" stroke="#424242" stroke-width="1"/>
+<polygon points="560.0,284.0 552.0,288.0 552.0,280.0" fill="#424242"/>
+<line x1="560.0" y1="318.0" x2="330.0" y2="318.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="338.0,314.0 330.0,318.0 338.0,322.0" fill="none" stroke="#424242" stroke-width="1"/>
+<line x1="330.0" y1="352.0" x2="100.0" y2="352.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,348.0 100.0,352.0 108.0,356.0" fill="none" stroke="#424242" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="100.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">AnswerOrderQuestion</text>
+<text x="100.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container]</text>
+<rect x="250.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="330.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Model adapter</text>
+<text x="330.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container]</text>
+<rect x="480.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="560.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Model access</text>
+<text x="560.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Software System]</text>
+<rect x="710.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="790.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Ordering queries</text>
+<text x="790.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container]</text>
+<rect x="155.8" y="95.0" width="118.4" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="104.0" font-size="8.0" text-anchor="middle" fill="#444444">answer(task with articles)</text>
+<rect x="410.0" y="129.0" width="70.0" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="138.0" font-size="8.0" text-anchor="middle" fill="#444444">redacted prompt</text>
+<rect x="379.2" y="163.0" width="131.6" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="172.0" font-size="8.0" text-anchor="middle" fill="#444444">tool request: GetOrderSummary</text>
+<rect x="401.2" y="197.0" width="87.6" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="206.0" font-size="8.0" text-anchor="middle" fill="#444444">query as the caller</text>
+<rect x="629.0" y="231.0" width="92.0" height="12.0" fill="#FFFFFF"/>
+<text x="675.0" y="240.0" font-size="8.0" text-anchor="middle" fill="#444444">summary of own order</text>
+<rect x="418.8" y="265.0" width="52.4" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="274.0" font-size="8.0" text-anchor="middle" fill="#444444">tool result</text>
+<rect x="370.4" y="299.0" width="149.2" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="308.0" font-size="8.0" text-anchor="middle" fill="#444444">message chunks, source, next step</text>
+<rect x="149.2" y="333.0" width="131.6" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="342.0" font-size="8.0" text-anchor="middle" fill="#444444">chunks to validate and stream</text>
+</g>
+</svg>

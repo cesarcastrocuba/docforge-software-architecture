@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 312.0" width="890.0pt" height="312.0pt" role="img">
+<title>Diagram</title>
+<desc>The HTTP adapter and the message adapter call the use cases in the domain core. The message adapter checks the inbox before calling. The domain core uses a repository port, implemented by the repository adapter, which writes state, inbox and outbox rows to the component's own schema. The outbox relay reads outbox rows and publishes events to the broker. A provider port is implemented by a provider adapter that calls an external system.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="180.0" y1="70.0" x2="250.0" y2="70.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="250.0,70.0 242.0,74.0 242.0,66.0" fill="#424242"/>
+<line x1="176.7" y1="170.0" x2="253.3" y2="120.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="253.3,120.0 248.8,127.7 244.4,121.0" fill="#424242"/>
+<line x1="330.0" y1="120.0" x2="330.0" y2="170.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="330.0,170.0 326.0,162.0 334.0,162.0" fill="#424242"/>
+<line x1="410.0" y1="70.0" x2="480.0" y2="70.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="480.0,70.0 472.0,74.0 472.0,66.0" fill="#424242"/>
+<line x1="410.0" y1="220.0" x2="480.0" y2="220.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="480.0,220.0 472.0,224.0 472.0,216.0" fill="#424242"/>
+<line x1="710.0" y1="220.0" x2="640.0" y2="220.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="640.0,220.0 648.0,216.0 648.0,224.0" fill="#424242"/>
+<rect x="20.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="15.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="15.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="100.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">HTTP adapter</text>
+<text x="100.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Driving adapter]</text>
+<text x="100.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#1E88E5">Maps requests to use cases</text>
+<rect x="20.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="15.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="15.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="100.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Message adapter</text>
+<text x="100.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Driving adapter]</text>
+<text x="100.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#1E88E5">Checks the inbox first</text>
+<rect x="250.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="245.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="245.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="330.0" y="57.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Domain core</text>
+<text x="330.0" y="69.0" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Use cases, model,</text>
+<text x="330.0" y="80.2" font-size="9.0" text-anchor="middle" fill="#1E88E5">ports]</text>
+<text x="330.0" y="91.5" font-size="9.0" text-anchor="middle" fill="#1E88E5">No framework or SDK</text>
+<rect x="250.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="245.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="245.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="330.0" y="207.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Repository adapter</text>
+<text x="330.0" y="219.0" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Driven adapter]</text>
+<text x="330.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#1E88E5">State, inbox, outbox in one</text>
+<text x="330.0" y="241.5" font-size="9.0" text-anchor="middle" fill="#1E88E5">transaction</text>
+<rect x="480.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="475.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="475.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="560.0" y="57.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Provider adapter</text>
+<text x="560.0" y="69.0" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Driven adapter,</text>
+<text x="560.0" y="80.2" font-size="9.0" text-anchor="middle" fill="#1E88E5">anti-corruption]</text>
+<text x="560.0" y="91.5" font-size="9.0" text-anchor="middle" fill="#1E88E5">Domain outcomes only</text>
+<rect x="710.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="705.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="705.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="790.0" y="207.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1E88E5">Outbox relay</text>
+<text x="790.0" y="219.0" font-size="9.0" text-anchor="middle" fill="#1E88E5">[Component: Change data</text>
+<text x="790.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#1E88E5">capture]</text>
+<text x="790.0" y="241.5" font-size="9.0" text-anchor="middle" fill="#1E88E5">Publishes, cleans up hourly</text>
+<path d="M 480.0,182.0 L 480.0,258.0 A 80.0,12.0 0 0 0 640.0,258.0 L 640.0,182.0 Z" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<ellipse cx="560.0" cy="182.0" rx="80.0" ry="12.0" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="560.0" y="218.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#B71C1C">Own schema</text>
+<text x="560.0" y="230.2" font-size="9.0" text-anchor="middle" fill="#B71C1C">[Database: Relational]</text>
+<rect x="193.2" y="59.0" width="43.6" height="22.0" fill="#FFFFFF"/>
+<text x="215.0" y="68.0" font-size="8.0" text-anchor="middle" fill="#444444">Commands,</text>
+<text x="215.0" y="78.0" font-size="8.0" text-anchor="middle" fill="#444444">queries</text>
+<rect x="195.4" y="134.0" width="39.2" height="22.0" fill="#FFFFFF"/>
+<text x="215.0" y="143.0" font-size="8.0" text-anchor="middle" fill="#444444">Once per</text>
+<text x="215.0" y="153.0" font-size="8.0" text-anchor="middle" fill="#444444">message</text>
+<rect x="295.0" y="139.0" width="70.0" height="12.0" fill="#FFFFFF"/>
+<text x="330.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">Repository port</text>
+<rect x="425.4" y="59.0" width="39.2" height="22.0" fill="#FFFFFF"/>
+<text x="445.0" y="68.0" font-size="8.0" text-anchor="middle" fill="#444444">Provider</text>
+<text x="445.0" y="78.0" font-size="8.0" text-anchor="middle" fill="#444444">port</text>
+<rect x="436.4" y="214.0" width="17.2" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="223.0" font-size="8.0" text-anchor="middle" fill="#444444">SQL</text>
+<rect x="659.8" y="209.0" width="30.4" height="22.0" fill="#FFFFFF"/>
+<text x="675.0" y="218.0" font-size="8.0" text-anchor="middle" fill="#444444">Reads</text>
+<text x="675.0" y="228.0" font-size="8.0" text-anchor="middle" fill="#444444">outbox</text>
+<g class="diagram-legend">
+<rect x="20.0" y="278.0" width="26.0" height="14.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1E88E5" stroke-width="2"/>
+<rect x="20.0" y="281.5" width="11.7" height="3.9" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<rect x="20.0" y="285.4" width="11.7" height="3.9" fill="#FFFFFF" stroke="#1E88E5" stroke-width="1"/>
+<text x="51.0" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Component</text>
+<path d="M 106.6,281.5 L 106.6,288.5 A 13.0,3.5 0 0 0 132.6,288.5 L 132.6,281.5 Z" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<ellipse cx="119.6" cy="281.5" rx="13.0" ry="3.5" fill="#FFFFFF" stroke="#B71C1C" stroke-width="2"/>
+<text x="137.6" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">External Database</text>
+<line x1="228.4" y1="285.0" x2="254.4" y2="285.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="254.4,285.0 246.4,289.0 246.4,281.0" fill="#424242"/>
+<text x="259.4" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 639.7 552.0" width="639.7pt" height="552.0pt" role="img">
+<title>Diagram</title>
+<desc>Elements: order_ref (structure), attempt (structure), token (structure), saved (structure), audit (structure), gift (structure), ledger (structure), settlement (structure). Relations: is paid by; funds; funds; funds; is logged in; records; balance; is settled by.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="172.4" y1="232.4" x2="228.6" y2="248.2" stroke="#2D3748" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="144.0" y1="103.1" x2="228.0" y2="182.4" stroke="#2D3748" stroke-width="1"/>
+<line x1="314.4" y1="146.0" x2="314.4" y2="172.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="455.8" y1="238.8" x2="406.3" y2="249.9" stroke="#2D3748" stroke-width="1"/>
+<line x1="401.4" y1="72.0" x2="461.3" y2="72.0" stroke="#2D3748" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="401.2" y1="341.7" x2="458.9" y2="393.3" stroke="#2D3748" stroke-width="1"/>
+<line x1="542.3" y1="296.0" x2="542.3" y2="388.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="442.9" y1="461.9" x2="402.1" y2="458.0" stroke="#2D3748" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="27.0" y="194.0" width="130.0" height="68.0" fill="#F7FAFC" stroke="#2D3748" stroke-width="1"/>
+<rect x="27.0" y="194.0" width="130.0" height="24.0" fill="#E2E8F0" stroke="#2D3748" stroke-width="1"/>
+<text x="92.0" y="210.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#2D3748">order_reference</text>
+<text x="33.0" y="230.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="59.0" y="230.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">order_id</text>
+<text x="59.0" y="242.5" font-size="8.5" text-anchor="start" fill="#2D3748">market</text>
+<text x="59.0" y="254.5" font-size="8.5" text-anchor="start" fill="#2D3748">currency</text>
+<line x1="163.1" y1="236.0" x2="166.3" y2="224.4" stroke="#2D3748" stroke-width="1"/>
+<line x1="170.8" y1="238.1" x2="174.0" y2="226.6" stroke="#2D3748" stroke-width="1"/>
+<line x1="157.0" y1="228.0" x2="172.4" y2="232.4" stroke="#2D3748" stroke-width="1"/>
+<rect x="244.0" y="194.0" width="140.9" height="140.0" fill="#F7FAFC" stroke="#2D3748" stroke-width="1"/>
+<rect x="244.0" y="194.0" width="140.9" height="24.0" fill="#E2E8F0" stroke="#2D3748" stroke-width="1"/>
+<text x="314.4" y="210.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#2D3748">payment_attempt</text>
+<text x="250.0" y="230.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="276.0" y="230.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">payment_attempt_id</text>
+<text x="276.0" y="242.5" font-size="8.5" text-anchor="start" fill="#2D3748">order_id</text>
+<text x="250.0" y="254.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">FK</text>
+<text x="276.0" y="254.5" font-size="8.5" text-anchor="start" fill="#2D3748">token_ref_id [0..1]</text>
+<text x="250.0" y="266.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">FK</text>
+<text x="276.0" y="266.5" font-size="8.5" text-anchor="start" fill="#2D3748">saved_method_id [0..1]</text>
+<text x="250.0" y="278.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">FK</text>
+<text x="276.0" y="278.5" font-size="8.5" text-anchor="start" fill="#2D3748">gift_card_id [0..1]</text>
+<text x="276.0" y="290.5" font-size="8.5" text-anchor="start" fill="#2D3748">provider_ref [0..1]</text>
+<text x="276.0" y="302.5" font-size="8.5" text-anchor="start" fill="#2D3748">customer_ref [0..1]</text>
+<text x="276.0" y="314.5" font-size="8.5" text-anchor="start" fill="#2D3748">amount_minor</text>
+<text x="276.0" y="326.5" font-size="8.5" text-anchor="start" fill="#2D3748">state</text>
+<line x1="232.5" y1="249.3" x2="245.9" y2="245.9" stroke="#2D3748" stroke-width="1"/>
+<line x1="232.5" y1="249.3" x2="242.1" y2="259.3" stroke="#2D3748" stroke-width="1"/>
+<line x1="232.5" y1="249.3" x2="244.0" y2="252.6" stroke="#2D3748" stroke-width="1"/>
+<line x1="230.2" y1="242.5" x2="227.0" y2="254.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="244.0" y1="252.6" x2="228.6" y2="248.2" stroke="#2D3748" stroke-width="1"/>
+<line x1="235.3" y1="189.3" x2="248.8" y2="192.4" stroke="#2D3748" stroke-width="1"/>
+<line x1="235.3" y1="189.3" x2="239.2" y2="202.6" stroke="#2D3748" stroke-width="1"/>
+<line x1="235.3" y1="189.3" x2="244.0" y2="197.5" stroke="#2D3748" stroke-width="1"/>
+<line x1="244.0" y1="197.5" x2="233.8" y2="187.9" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="230.9" cy="185.2" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<line x1="314.4" y1="182.0" x2="321.4" y2="194.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="314.4" y1="182.0" x2="307.4" y2="194.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="314.4" y1="182.0" x2="314.4" y2="194.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="314.4" y1="194.0" x2="314.4" y2="180.0" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="314.4" cy="176.0" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<line x1="396.6" y1="252.1" x2="386.4" y2="261.6" stroke="#2D3748" stroke-width="1"/>
+<line x1="396.6" y1="252.1" x2="383.3" y2="247.9" stroke="#2D3748" stroke-width="1"/>
+<line x1="396.6" y1="252.1" x2="384.9" y2="254.7" stroke="#2D3748" stroke-width="1"/>
+<line x1="384.9" y1="254.7" x2="398.5" y2="251.7" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="402.4" cy="250.8" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<line x1="386.8" y1="336.9" x2="394.8" y2="327.9" stroke="#2D3748" stroke-width="1"/>
+<line x1="384.9" y1="327.0" x2="395.3" y2="336.4" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="398.3" cy="339.1" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="144.0" height="68.0" fill="#F7FAFC" stroke="#2D3748" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="144.0" height="24.0" fill="#E2E8F0" stroke="#2D3748" stroke-width="1"/>
+<text x="92.0" y="36.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#2D3748">provider_token_reference</text>
+<text x="26.0" y="56.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="52.0" y="56.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">token_ref_id</text>
+<text x="52.0" y="68.5" font-size="8.5" text-anchor="start" fill="#2D3748">provider</text>
+<text x="52.0" y="80.5" font-size="8.5" text-anchor="start" fill="#2D3748">expires_at</text>
+<line x1="129.7" y1="97.9" x2="137.9" y2="89.1" stroke="#2D3748" stroke-width="1"/>
+<line x1="128.0" y1="88.0" x2="138.2" y2="97.6" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="141.1" cy="100.4" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<rect x="249.4" y="20.0" width="130.0" height="104.0" fill="#F7FAFC" stroke="#2D3748" stroke-width="1"/>
+<rect x="249.4" y="20.0" width="130.0" height="24.0" fill="#E2E8F0" stroke="#2D3748" stroke-width="1"/>
+<text x="314.4" y="36.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#2D3748">saved_method</text>
+<text x="255.4" y="56.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="281.4" y="56.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">saved_method_id</text>
+<text x="281.4" y="68.5" font-size="8.5" text-anchor="start" fill="#2D3748">customer_ref</text>
+<text x="281.4" y="80.5" font-size="8.5" text-anchor="start" fill="#2D3748">provider_token</text>
+<text x="281.4" y="92.5" font-size="8.5" text-anchor="start" fill="#2D3748">last_four</text>
+<text x="281.4" y="104.5" font-size="8.5" text-anchor="start" fill="#2D3748">expires_at</text>
+<text x="281.4" y="116.5" font-size="8.5" text-anchor="start" fill="#2D3748">state</text>
+<line x1="308.4" y1="132.0" x2="320.4" y2="132.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="314.4" y1="124.0" x2="314.4" y2="138.0" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="314.4" cy="142.0" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<line x1="387.4" y1="78.0" x2="387.4" y2="66.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="379.4" y1="72.0" x2="393.4" y2="72.0" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="397.4" cy="72.0" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<rect x="477.3" y="20.0" width="130.0" height="104.0" fill="#F7FAFC" stroke="#2D3748" stroke-width="1"/>
+<rect x="477.3" y="20.0" width="130.0" height="24.0" fill="#E2E8F0" stroke="#2D3748" stroke-width="1"/>
+<text x="542.3" y="36.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#2D3748">saved_method_audit</text>
+<text x="483.3" y="56.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="509.3" y="56.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">entry_id</text>
+<text x="509.3" y="68.5" font-size="8.5" text-anchor="start" fill="#2D3748">saved_method_id</text>
+<text x="509.3" y="80.5" font-size="8.5" text-anchor="start" fill="#2D3748">customer_ref</text>
+<text x="509.3" y="92.5" font-size="8.5" text-anchor="start" fill="#2D3748">action</text>
+<text x="509.3" y="104.5" font-size="8.5" text-anchor="start" fill="#2D3748">session, device</text>
+<text x="509.3" y="116.5" font-size="8.5" text-anchor="start" fill="#2D3748">occurred_at</text>
+<line x1="465.3" y1="72.0" x2="477.3" y2="65.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="465.3" y1="72.0" x2="477.3" y2="79.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="465.3" y1="72.0" x2="477.3" y2="72.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="461.3" y1="66.0" x2="461.3" y2="78.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="477.3" y1="72.0" x2="461.3" y2="72.0" stroke="#2D3748" stroke-width="1"/>
+<rect x="477.3" y="194.0" width="130.0" height="80.0" fill="#F7FAFC" stroke="#2D3748" stroke-width="1"/>
+<rect x="477.3" y="194.0" width="130.0" height="24.0" fill="#E2E8F0" stroke="#2D3748" stroke-width="1"/>
+<text x="542.3" y="210.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#2D3748">gift_card</text>
+<text x="483.3" y="230.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="509.3" y="230.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">gift_card_id</text>
+<text x="509.3" y="242.5" font-size="8.5" text-anchor="start" fill="#2D3748">code_hash</text>
+<text x="509.3" y="254.5" font-size="8.5" text-anchor="start" fill="#2D3748">currency</text>
+<text x="509.3" y="266.5" font-size="8.5" text-anchor="start" fill="#2D3748">expires_at</text>
+<line x1="468.2" y1="229.9" x2="470.8" y2="241.6" stroke="#2D3748" stroke-width="1"/>
+<line x1="477.3" y1="234.0" x2="463.6" y2="237.1" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="459.7" cy="237.9" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<line x1="536.3" y1="282.0" x2="548.3" y2="282.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="542.3" y1="274.0" x2="542.3" y2="288.0" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="542.3" cy="292.0" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<rect x="464.9" y="404.0" width="154.9" height="128.0" fill="#F7FAFC" stroke="#2D3748" stroke-width="1"/>
+<rect x="464.9" y="404.0" width="154.9" height="24.0" fill="#E2E8F0" stroke="#2D3748" stroke-width="1"/>
+<text x="542.3" y="420.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#2D3748">ledger_event</text>
+<text x="470.9" y="440.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="496.9" y="440.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">stream_id</text>
+<text x="470.9" y="452.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="496.9" y="452.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">sequence</text>
+<text x="470.9" y="464.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">FK</text>
+<text x="496.9" y="464.5" font-size="8.5" text-anchor="start" fill="#2D3748">payment_attempt_id [0..1]</text>
+<text x="470.9" y="476.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">FK</text>
+<text x="496.9" y="476.5" font-size="8.5" text-anchor="start" fill="#2D3748">gift_card_id [0..1]</text>
+<text x="496.9" y="488.5" font-size="8.5" text-anchor="start" fill="#2D3748">position</text>
+<text x="496.9" y="500.5" font-size="8.5" text-anchor="start" fill="#2D3748">event_type</text>
+<text x="496.9" y="512.5" font-size="8.5" text-anchor="start" fill="#2D3748">amount_minor</text>
+<text x="496.9" y="524.5" font-size="8.5" text-anchor="start" fill="#2D3748">occurred_at</text>
+<line x1="461.9" y1="396.0" x2="475.5" y2="398.8" stroke="#2D3748" stroke-width="1"/>
+<line x1="461.9" y1="396.0" x2="466.1" y2="409.2" stroke="#2D3748" stroke-width="1"/>
+<line x1="461.9" y1="396.0" x2="470.8" y2="404.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="462.9" y1="388.9" x2="454.9" y2="397.8" stroke="#2D3748" stroke-width="1"/>
+<line x1="470.8" y1="404.0" x2="458.9" y2="393.3" stroke="#2D3748" stroke-width="1"/>
+<line x1="542.3" y1="392.0" x2="549.3" y2="404.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="542.3" y1="392.0" x2="535.3" y2="404.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="542.3" y1="392.0" x2="542.3" y2="404.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="548.3" y1="388.0" x2="536.3" y2="388.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="542.3" y1="404.0" x2="542.3" y2="388.0" stroke="#2D3748" stroke-width="1"/>
+<line x1="457.4" y1="457.2" x2="456.3" y2="469.2" stroke="#2D3748" stroke-width="1"/>
+<line x1="464.9" y1="463.9" x2="450.9" y2="462.6" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="446.9" cy="462.2" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<rect x="248.7" y="404.0" width="131.5" height="104.0" fill="#F7FAFC" stroke="#2D3748" stroke-width="1"/>
+<rect x="248.7" y="404.0" width="131.5" height="24.0" fill="#E2E8F0" stroke="#2D3748" stroke-width="1"/>
+<text x="314.4" y="420.0" font-size="10.0" font-weight="bold" text-anchor="middle" fill="#2D3748">settlement_record</text>
+<text x="254.7" y="440.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="280.7" y="440.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">file_id</text>
+<text x="254.7" y="452.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">PK</text>
+<text x="280.7" y="452.5" font-size="8.5" font-weight="bold" text-anchor="start" fill="#2D3748">line_no</text>
+<text x="280.7" y="464.5" font-size="8.5" text-anchor="start" fill="#2D3748">provider_ref</text>
+<text x="254.7" y="476.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">FK</text>
+<text x="280.7" y="476.5" font-size="8.5" text-anchor="start" fill="#2D3748">stream_id [0..1]</text>
+<text x="254.7" y="488.0" font-size="8.0" font-weight="bold" text-anchor="start" fill="#4A5568">FK</text>
+<text x="280.7" y="488.5" font-size="8.5" text-anchor="start" fill="#2D3748">sequence [0..1]</text>
+<text x="280.7" y="500.5" font-size="8.5" text-anchor="start" fill="#2D3748">settled_amount_minor</text>
+<line x1="387.6" y1="462.7" x2="388.7" y2="450.8" stroke="#2D3748" stroke-width="1"/>
+<line x1="380.2" y1="456.0" x2="394.1" y2="457.3" stroke="#2D3748" stroke-width="1"/>
+<ellipse cx="398.1" cy="457.7" rx="4.0" ry="4.0" fill="#FFFFFF" stroke="#2D3748" stroke-width="1"/>
+<rect x="176.5" y="234.3" width="48.0" height="12.0" fill="#FFFFFF"/>
+<text x="200.5" y="243.3" font-size="8.0" text-anchor="middle" fill="#444444">is paid by</text>
+<rect x="173.0" y="136.8" width="26.0" height="12.0" fill="#FFFFFF"/>
+<text x="186.0" y="145.8" font-size="8.0" text-anchor="middle" fill="#444444">funds</text>
+<rect x="301.4" y="153.0" width="26.0" height="12.0" fill="#FFFFFF"/>
+<text x="314.4" y="162.0" font-size="8.0" text-anchor="middle" fill="#444444">funds</text>
+<rect x="418.1" y="238.4" width="26.0" height="12.0" fill="#FFFFFF"/>
+<text x="431.1" y="247.4" font-size="8.0" text-anchor="middle" fill="#444444">funds</text>
+<rect x="403.0" y="66.0" width="56.8" height="12.0" fill="#FFFFFF"/>
+<text x="431.4" y="75.0" font-size="8.0" text-anchor="middle" fill="#444444">is logged in</text>
+<rect x="412.7" y="361.5" width="34.8" height="12.0" fill="#FFFFFF"/>
+<text x="430.1" y="370.5" font-size="8.0" text-anchor="middle" fill="#444444">records</text>
+<rect x="524.9" y="336.0" width="34.8" height="12.0" fill="#FFFFFF"/>
+<text x="542.3" y="345.0" font-size="8.0" text-anchor="middle" fill="#444444">balance</text>
+<rect x="391.9" y="454.0" width="61.2" height="12.0" fill="#FFFFFF"/>
+<text x="422.5" y="463.0" font-size="8.0" text-anchor="middle" fill="#444444">is settled by</text>
+</g>
+</svg>

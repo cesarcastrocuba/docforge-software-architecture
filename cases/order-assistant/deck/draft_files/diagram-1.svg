@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660.0 312.0" width="660.0pt" height="312.0pt" role="img">
+<title>Diagram</title>
+<desc>The AnswerOrderQuestion use case calls the model port through decorators for redaction, deadline and telemetry; the adapter calls the platform's model access. Two read-only tools query the Ordering module as the customer. A validator checks every answer and falls back to the standard order-status message.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="180.0" y1="70.0" x2="250.0" y2="70.0" stroke="#707070" stroke-width="1"/>
+<polygon points="250.0,70.0 242.0,74.0 242.0,66.0" fill="#707070"/>
+<line x1="410.0" y1="70.0" x2="480.0" y2="70.0" stroke="#707070" stroke-width="1"/>
+<polygon points="480.0,70.0 472.0,74.0 472.0,66.0" fill="#707070"/>
+<line x1="560.0" y1="120.0" x2="560.0" y2="170.0" stroke="#707070" stroke-width="1"/>
+<polygon points="560.0,170.0 556.0,162.0 564.0,162.0" fill="#707070"/>
+<line x1="100.0" y1="120.0" x2="100.0" y2="170.0" stroke="#707070" stroke-width="1"/>
+<polygon points="100.0,170.0 96.0,162.0 104.0,162.0" fill="#707070"/>
+<rect x="20.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="100.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">AnswerOrderQuestion</text>
+<text x="100.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Use case]</text>
+<text x="100.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">One question, one answer</text>
+<rect x="250.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="245.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="330.0" y="57.2" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Decorators</text>
+<text x="330.0" y="69.0" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Redact, deadline,</text>
+<text x="330.0" y="80.2" font-size="9.0" text-anchor="middle" fill="#000000">telemetry]</text>
+<text x="330.0" y="91.5" font-size="9.0" text-anchor="middle" fill="#000000">Around the port</text>
+<rect x="480.0" y="20.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="27.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="34.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="560.0" y="62.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Model adapter</text>
+<text x="560.0" y="74.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Driven adapter]</text>
+<text x="560.0" y="85.9" font-size="9.0" text-anchor="middle" fill="#000000">Pinned prompt</text>
+<rect x="20.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="15.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="100.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Validator and fallback</text>
+<text x="100.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Schema, source]</text>
+<text x="100.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#000000">Generic answer on failure</text>
+<rect x="480.0" y="170.0" width="160.0" height="100.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="177.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="475.0" y="184.0" width="12.0" height="7.0" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="560.0" y="212.9" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#000000">Read-only tools</text>
+<text x="560.0" y="224.6" font-size="9.0" text-anchor="middle" fill="#000000">[Component: Caller's identity]</text>
+<text x="560.0" y="235.9" font-size="9.0" text-anchor="middle" fill="#000000">Order, shipment</text>
+<rect x="199.8" y="64.0" width="30.4" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="73.0" font-size="8.0" text-anchor="middle" fill="#444444">Answer</text>
+<rect x="425.4" y="64.0" width="39.2" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="73.0" font-size="8.0" text-anchor="middle" fill="#444444">Redacted</text>
+<rect x="531.6" y="139.0" width="56.8" height="12.0" fill="#FFFFFF"/>
+<text x="560.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">Tool request</text>
+<rect x="80.4" y="139.0" width="39.2" height="12.0" fill="#FFFFFF"/>
+<text x="100.0" y="148.0" font-size="8.0" text-anchor="middle" fill="#444444">Validate</text>
+<g class="diagram-legend">
+<rect x="20.0" y="278.0" width="26.0" height="14.0" rx="6" ry="6" fill="#85BBF0" stroke="#85BBF0" stroke-width="1"/>
+<rect x="20.0" y="281.5" width="11.7" height="3.9" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<rect x="20.0" y="285.4" width="11.7" height="3.9" fill="#FFFFFF" stroke="#85BBF0" stroke-width="1"/>
+<text x="51.0" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Component</text>
+<line x1="106.6" y1="285.0" x2="132.6" y2="285.0" stroke="#707070" stroke-width="1"/>
+<polygon points="132.6,285.0 124.6,289.0 124.6,281.0" fill="#707070"/>
+<text x="137.6" y="288.0" font-size="8.0" text-anchor="start" fill="#444444">Relationship</text>
+</g>
+</g>
+</svg>

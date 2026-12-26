@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890.0 338.0" width="890.0pt" height="338.0pt" role="img">
+<title>Diagram</title>
+<desc>After the customer confirms, the Support module calls CancelOrderLine in the Ordering module, which records the request and answers that it is requested. Ordering asks Fulfilment to hold the line. If picking has not started, Fulfilment answers that the line is held; Ordering marks the line cancelled, publishes OrderLineCancelled and sends RefundPayment to the Payments service. If picking had started, Fulfilment would answer so and Ordering would close the request without a change.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="100.0" y1="80.0" x2="100.0" y2="318.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="330.0" y1="80.0" x2="330.0" y2="318.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="560.0" y1="80.0" x2="560.0" y2="318.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="790.0" y1="80.0" x2="790.0" y2="318.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="100.0" y1="114.0" x2="330.0" y2="114.0" stroke="#707070" stroke-width="1"/>
+<polygon points="330.0,114.0 322.0,118.0 322.0,110.0" fill="#707070"/>
+<line x1="330.0" y1="148.0" x2="100.0" y2="148.0" stroke="#707070" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="108.0,144.0 100.0,148.0 108.0,152.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="330.0" y1="182.0" x2="560.0" y2="182.0" stroke="#707070" stroke-width="1"/>
+<polyline points="552.0,186.0 560.0,182.0 552.0,178.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="560.0" y1="216.0" x2="330.0" y2="216.0" stroke="#707070" stroke-width="1"/>
+<polyline points="338.0,212.0 330.0,216.0 338.0,220.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="330.0" y1="250.0" x2="790.0" y2="250.0" stroke="#707070" stroke-width="1"/>
+<polyline points="782.0,254.0 790.0,250.0 782.0,246.0" fill="none" stroke="#707070" stroke-width="1"/>
+<line x1="330.0" y1="284.0" x2="100.0" y2="284.0" stroke="#707070" stroke-width="1"/>
+<polyline points="108.0,280.0 100.0,284.0 108.0,288.0" fill="none" stroke="#707070" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="100.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Support module</text>
+<text x="100.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="250.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="330.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Ordering module</text>
+<text x="330.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="480.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="560.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Fulfilment</text>
+<text x="560.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="710.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#438DD5" stroke="#438DD5" stroke-width="1"/>
+<text x="790.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#FFFFFF">Payments service</text>
+<text x="790.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#FFFFFF">[Container]</text>
+<rect x="180.0" y="95.0" width="70.0" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="104.0" font-size="8.0" text-anchor="middle" fill="#444444">CancelOrderLine</text>
+<rect x="193.2" y="129.0" width="43.6" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="138.0" font-size="8.0" text-anchor="middle" fill="#444444">Requested</text>
+<rect x="425.4" y="163.0" width="39.2" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="172.0" font-size="8.0" text-anchor="middle" fill="#444444">HoldLine</text>
+<rect x="381.4" y="197.0" width="127.2" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="206.0" font-size="8.0" text-anchor="middle" fill="#444444">LineHeld (or PickingStarted)</text>
+<rect x="385.8" y="231.0" width="118.4" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="240.0" font-size="8.0" text-anchor="middle" fill="#444444">RefundPayment, line amount</text>
+<rect x="182.2" y="265.0" width="65.6" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="274.0" font-size="8.0" text-anchor="middle" fill="#444444">Line cancelled</text>
+</g>
+</svg>

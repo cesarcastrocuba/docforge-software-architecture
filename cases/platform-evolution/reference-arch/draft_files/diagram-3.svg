@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660.0 372.0" width="660.0pt" height="372.0pt" role="img">
+<title>Diagram</title>
+<desc>The broker delivers message m-81 to the message adapter. The adapter inserts m-81 in the inbox and applies the effect in one transaction, which commits. Its acknowledgment to the broker is lost. The broker delivers m-81 again. The insert in the inbox is refused because the key exists, no effect is applied, and the adapter acknowledges the message.</desc>
+<g font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<line x1="100.0" y1="80.0" x2="100.0" y2="352.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="330.0" y1="80.0" x2="330.0" y2="352.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="560.0" y1="80.0" x2="560.0" y2="352.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1="100.0" y1="114.0" x2="330.0" y2="114.0" stroke="#424242" stroke-width="1"/>
+<polygon points="330.0,114.0 322.0,118.0 322.0,110.0" fill="#424242"/>
+<line x1="330.0" y1="148.0" x2="560.0" y2="148.0" stroke="#424242" stroke-width="1"/>
+<polygon points="560.0,148.0 552.0,152.0 552.0,144.0" fill="#424242"/>
+<line x1="330.0" y1="182.0" x2="100.0" y2="182.0" stroke="#424242" stroke-width="1"/>
+<polyline points="108.0,178.0 100.0,182.0 108.0,186.0" fill="none" stroke="#424242" stroke-width="1"/>
+<line x1="100.0" y1="216.0" x2="330.0" y2="216.0" stroke="#424242" stroke-width="1"/>
+<polygon points="330.0,216.0 322.0,220.0 322.0,212.0" fill="#424242"/>
+<line x1="330.0" y1="250.0" x2="560.0" y2="250.0" stroke="#424242" stroke-width="1"/>
+<polygon points="560.0,250.0 552.0,254.0 552.0,246.0" fill="#424242"/>
+<line x1="560.0" y1="284.0" x2="330.0" y2="284.0" stroke="#424242" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="338.0,280.0 330.0,284.0 338.0,288.0" fill="none" stroke="#424242" stroke-width="1"/>
+<line x1="330.0" y1="318.0" x2="100.0" y2="318.0" stroke="#424242" stroke-width="1"/>
+<polyline points="108.0,314.0 100.0,318.0 108.0,322.0" fill="none" stroke="#424242" stroke-width="1"/>
+<rect x="20.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<line x1="166.0" y1="45.0" x2="174.0" y2="45.0" stroke="#1565C0" stroke-width="1"/>
+<line x1="166.0" y1="50.0" x2="174.0" y2="50.0" stroke="#1565C0" stroke-width="1"/>
+<line x1="166.0" y1="55.0" x2="174.0" y2="55.0" stroke="#1565C0" stroke-width="1"/>
+<text x="100.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Event broker</text>
+<text x="100.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Queue]</text>
+<rect x="250.0" y="20.0" width="160.0" height="60.0" rx="6" ry="6" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="330.0" y="48.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Message adapter</text>
+<text x="330.0" y="60.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Container]</text>
+<path d="M 480.0,32.0 L 480.0,68.0 A 80.0,12.0 0 0 0 640.0,68.0 L 640.0,32.0 Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<ellipse cx="560.0" cy="32.0" rx="80.0" ry="12.0" fill="#FFFFFF" stroke="#1565C0" stroke-width="2"/>
+<text x="560.0" y="60.5" font-size="11.0" font-weight="bold" text-anchor="middle" fill="#1565C0">Own schema</text>
+<text x="560.0" y="72.2" font-size="9.0" text-anchor="middle" fill="#1565C0">[Database]</text>
+<rect x="186.6" y="95.0" width="56.8" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="104.0" font-size="8.0" text-anchor="middle" fill="#444444">Message m-81</text>
+<rect x="383.6" y="129.0" width="122.8" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="138.0" font-size="8.0" text-anchor="middle" fill="#444444">Inbox m-81 + effect, commit</text>
+<rect x="173.4" y="163.0" width="83.2" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="172.0" font-size="8.0" text-anchor="middle" fill="#444444">Acknowledge (lost)</text>
+<rect x="173.4" y="197.0" width="83.2" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="206.0" font-size="8.0" text-anchor="middle" fill="#444444">Message m-81 again</text>
+<rect x="421.0" y="231.0" width="48.0" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="240.0" font-size="8.0" text-anchor="middle" fill="#444444">Inbox m-81</text>
+<rect x="396.8" y="265.0" width="96.4" height="12.0" fill="#FFFFFF"/>
+<text x="445.0" y="274.0" font-size="8.0" text-anchor="middle" fill="#444444">Key exists: no effect</text>
+<rect x="188.8" y="299.0" width="52.4" height="12.0" fill="#FFFFFF"/>
+<text x="215.0" y="308.0" font-size="8.0" text-anchor="middle" fill="#444444">Acknowledge</text>
+</g>
+</svg>
