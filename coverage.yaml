@@ -10,7 +10,8 @@
 # the Kubernetes pack only.
 # mindmap arrived with DocForge 0.10.0 for the learning pack's study pages; no case of
 # this repository draws one.
+# The concepts icon pack arrived with DiagramForge 0.9.0; no case of this repository uses it.
 pending:
   document_types: [arch-vision, capability-map, app-portfolio, tco, bcdr, arch-contract, value-stream, gap-analysis, operating-model, business-case, tech-standards]
   diagram_types: [layered-view, value-stream, mindmap]
-  icon_packs: [aws, azure, gcp]
+  icon_packs: [aws, azure, gcp, concepts]
