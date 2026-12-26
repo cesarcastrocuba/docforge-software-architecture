@@ -19,7 +19,7 @@ jobs:
       contents: write # tag, release assets and the read branch
       pages: write # deploy the site
       id-token: write # deploy-pages proves the run's identity
-    uses: cesarcastrocuba/docforge/.github/workflows/reusable-cases-release.yml@2c9dffb49a471eefee2a4846bfd6d033f5aa9474 # v0.14.0
+    uses: cesarcastrocuba/docforge/.github/workflows/reusable-cases-release.yml@90d98245f3a422c63433ef101f1f71986e66b05b # v0.15.0
     with:
       tag: ${{ inputs.tag || github.ref_name }}
       quarto-version: "1.11.9"
