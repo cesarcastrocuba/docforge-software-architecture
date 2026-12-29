@@ -6,12 +6,17 @@ assumptions:
   - id: client-profile
     value: "Harbourline Outfitters, as in the Order service case"
     used_in: [case, deck]
-    why: "Keeps one company across the cases and the solutions architecture examples."
+    why: "Keeps one company across the cases and the solutions architecture examples. Those examples tell a separate, parallel story of its checkout with their own systems and dates; these cases follow the handbook's reference figures (A.7, 10.8)."
     status: proposed
   - id: document-dates
     value: "question opened in July 2025, decided on 2025-12-04; steps from 2026-01-12 to 2026-02-20, with the dates of each window; no production change in the last seven days of a month"
     used_in: [case, migration-plan, adr, data-architecture, risk-register, deck]
     why: "The handbook says the extraction came eighteen months after the core and took six weeks, not when; the dates place it between the annual sale of 8 January 2026 and the spring campaign, on the timeline of the Order service case."
+    status: proposed
+  - id: audit-finding
+    value: "finding AUD-2025-11-03 of the external audit of November 2025: payment components and data need separate logical access, change approval and audit logging"
+    used_in: [case, adr]
+    why: "The handbook names the audit's requirement, not the audit, its finding reference or its wording."
     status: proposed
   - id: audit-follow-up
     value: "the audit's follow-up at the end of March 2026, which closed the finding; controls accepted on a namespace, pipeline and database boundary"
@@ -24,7 +29,7 @@ assumptions:
     why: "The handbook says the cadences differ; two quarters is the measure ADR-0001's trigger uses."
     status: proposed
   - id: step-windows
-    value: "consumer switch and schema move in two-hour windows on Tuesdays; seven days of shadow; three days of dual-run before acceptance; the reverse copy started before consumers resume and kept until step 4; a reversal of the schema move in five steps within 30 minutes; the core's payment user locked and its certificate revoked when step 3 is accepted; seven days without reads, other than the reverse copy and the dual-run comparison, before code removal; every ledger stream compared on the day before the move and the changed ones in its window; deployments frozen for three hours at each switch, from one hour before the window"
+    value: "consumer switch and schema move in two-hour windows on Tuesdays from 06:00 to 08:00, away from the daily offer at noon; seven days of shadow; three days of dual-run before acceptance; the reverse copy started before consumers resume and kept until step 4; a reversal of the schema move in five steps within 30 minutes; the core's payment user locked and its certificate revoked when step 3 is accepted; seven days without reads, other than the reverse copy and the dual-run comparison, before code removal; every ledger stream compared on the day before the move and the changed ones in its window; deployments frozen for three hours at each switch, from one hour before the window"
     used_in: [migration-plan, risk-register, deck]
     why: "The handbook gives the steps and a week of shadow comparison, not the length of each window."
     status: proposed
@@ -34,9 +39,9 @@ assumptions:
     why: "The handbook says the shadow compared authorizations from both paths; calling the provider twice would charge twice."
     status: proposed
   - id: payment-volumes
-    value: "three ledger events per order at 500 bytes (45 GB a year); 1.1 attempts per order at 400 bytes (13 GB a year); 300 bytes per settlement line (about 11 GB for 13 months); captures sent after waiting authorizations, so that a peak second holds 500 authorizations and about 100 captures; an authorization valid for days"
+    value: "three ledger events per order at 500 bytes (45 GB a year); 1.1 attempts per order at 400 bytes (13 GB a year); 300 bytes per settlement line (about 11 GB for 13 months); a peak second holds 500 authorizations and about 100 captures; an authorization valid for days; about 33 million settlement lines a year (captures and refunds)"
     used_in: [data-architecture]
-    why: "The handbook gives about thirty million orders a year (10.8) and 600 ledger events per second at peak; events per order, attempts per order, row sizes and the order in which provider calls are sent are assumed. The provider's limit of 600 a second (1.6) explains the ledger's peak rate."
+    why: "The handbook gives about thirty million orders a year (10.8) and 600 ledger events per second at peak; captures wait behind authorizations (10.8). Events per order, attempts per order, row sizes and settlement lines are assumed. The provider's limit of 600 a second (1.6) explains the ledger's peak rate."
     status: proposed
   - id: pause-backlog
     value: "under one order per second around 06:00 on an ordinary Tuesday (daily profile of the Order service case: 82,000 orders, 100 per second in the busiest minute); ten per second as the plan's allowance; the backlog drained at 400 commands per second"
@@ -57,6 +62,11 @@ assumptions:
     value: "routes of the saved-method and callback endpoints switched at the gateway in step 2; saved methods read-only and callbacks answered 503 for the 25-minute pause of step 3; the provider repeats an unanswered callback, newly signed, for 24 hours; saved methods kept until the customer removes them or closes the account, their audit log for 24 months; at most one use per order at 200 bytes, methods under 1 GB"
     used_in: [case, migration-plan, data-architecture, risk-register]
     why: "The handbook's case A.5 names the commands only; saved payment methods (18.8) belong to the same Payment component and have to move with it."
+    status: proposed
+  - id: rehearsal-durations
+    value: "rehearsal on a copy on 6 February 2026: reversal of the schema move in 19 minutes; full rebuild of the finance projections in 2 hours 40 minutes"
+    used_in: [case]
+    why: "The handbook gives no rehearsal figures; the reversal stays inside the plan's 30 minutes and the rebuild fits the projections' role as derived data."
     status: proposed
   - id: risk-scores
     value: "likelihood and impact scores, appetite, owners and due dates in the risk register"

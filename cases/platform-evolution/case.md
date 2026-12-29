@@ -2,8 +2,8 @@
 title: Two years of evolution
 summary: Keep the Order service changeable two years after the rebuild, when lead time has tripled, debt has piled up and a convention broke in production, by turning the architecture's rules into checks and steering the next nine months by evidence.
 source:
-  title: Software Architecture Handbook (release v1.0.0)
-  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch23-evolving-architecture.qmd
+  title: Software Architecture Handbook (release v1.11.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.11.0/manuscript/chapters/ch23-evolving-architecture.qmd
   section: "23.6"
 ---
 # Two years of evolution
@@ -186,7 +186,7 @@ is calculated from them)*.
 
 Derived from Sections 23.6, 24.6, 21.6, 22.6, 14.6, 6.3 and 3.7 and Appendix
 A.4 of the *Software Architecture Handbook* by Franz César Castro Cuba,
-release v1.0.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
+release v1.11.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
 every figure marked *(assumed)* are fictitious.
 
 ## Related cases in the library

@@ -38,7 +38,7 @@ diagrams) were added with the upgrade to that version.
 ## Sources and figures
 
 The cases are derived from Appendix A and the worked examples of the *Software
-Architecture Handbook* by Franz César Castro Cuba, release v1.0.0, under
+Architecture Handbook* by Franz César Castro Cuba, release v1.11.0, under
 CC BY-SA 4.0. Each `case.md` names the sections it comes from, and every
 document cites them.
 

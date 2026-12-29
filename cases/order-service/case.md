@@ -2,8 +2,8 @@
 title: The Order service, from prototype to reference design
 summary: A new team takes over the Order service of the checkout four weeks before release and must turn a working prototype into a structure that keeps orders correct at peak, survives a slow payment provider and can change without fear.
 source:
-  title: Software Architecture Handbook (release v1.0.0)
-  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd
+  title: Software Architecture Handbook (release v1.11.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.11.0/manuscript/appendices/appendix-a-worked-cases.qmd
   section: "A.1"
 ---
 # The Order service, from prototype to reference design
@@ -307,7 +307,7 @@ choice sits behind a port or a platform boundary *(assumed)*.
 
 Derived from Appendix A.1 and A.2 and the worked examples in Sections 1.6, 3.8,
 4.8, 6.6, 8.7, 9.7 and 15.7 of the *Software Architecture Handbook* by Franz César Castro
-Cuba, release v1.0.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
+Cuba, release v1.11.0, under CC BY-SA 4.0. Harbourline Outfitters, its people and
 every figure marked *(assumed)* are fictitious.
 
 ## Related cases in the library

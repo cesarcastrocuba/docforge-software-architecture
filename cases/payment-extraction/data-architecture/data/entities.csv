@@ -4,6 +4,7 @@ Ledger event,Payment,Payment product owner,Payment team,restricted,Payment datab
 Provider token reference,Payment,Payment product owner,Payment team,restricted,Payment database (attempts tables),Until the attempt is final plus 90 days,"Validity"
 Saved payment method,Payment,Payment product owner,Payment team,restricted,Payment database (saved methods),"Until the customer removes it or closes the account; deleted at the provider at the same time","Validity; Accuracy"
 Saved-method audit entry,Payment,Payment product owner,Payment team,confidential,Payment database (saved-method audit log),24 months; never updated,"Completeness"
+Gift card,Payment,Payment product owner,Payment team,confidential,Payment database (gift cards),Life of the card plus the period required by tax law,"Validity; Uniqueness"
 Gift-card balance,Payment,Payment product owner,Payment team,confidential,Payment database (ledger streams),Life of the card plus the period required by tax law,"Accuracy; Consistency"
 Settlement record,Payment,Finance systems lead,Payment team,confidential,Provider settlement file,13 months in the payment database; original files with finance,"Completeness; Timeliness"
 Finance ledger projection,Finance,Finance systems lead,Payment team,internal,Derived from ledger events (not a system of record),Rebuilt on demand; no backup,"Timeliness; Consistency"

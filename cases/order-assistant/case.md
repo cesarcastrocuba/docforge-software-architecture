@@ -2,8 +2,8 @@
 title: The order-support assistant
 summary: The ordering team adds a conversational assistant to the order page, keeps the model behind a port inside the Order service with read-only tools, proves it with an evaluation set before every widening step, and a year later specifies the first actions the assistant may take with the customer's confirmation.
 source:
-  title: Software Architecture Handbook (release v1.0.5)
-  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.5/manuscript/chapters/ch25-ai-in-software-architecture.qmd
+  title: Software Architecture Handbook (release v1.11.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.11.0/manuscript/chapters/ch25-ai-in-software-architecture.qmd
   section: "25.6"
 ---
 # The order-support assistant
@@ -231,7 +231,7 @@ in the agent instructions is also a fitness function *(handbook 25.5.3)*.
 ## Provenance
 
 Derived from Sections 25.1 to 25.6 of the *Software Architecture Handbook* by
-Franz César Castro Cuba, release v1.0.5, under CC BY-SA 4.0. Harbourline
+Franz César Castro Cuba, release v1.11.0, under CC BY-SA 4.0. Harbourline
 Outfitters, its people and every figure marked *(assumed)* are fictitious and
 listed in `assumptions.yaml`.
 

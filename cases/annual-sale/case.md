@@ -2,8 +2,8 @@
 title: The annual sale
 summary: Get checkout through an annual sale at three times last year's peak, after last year's sale slowed it eightfold and took three hours to diagnose, by removing the measured contention and proving readiness before the day.
 source:
-  title: Software Architecture Handbook (release v1.0.0)
-  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch19-performance-concurrency.qmd
+  title: Software Architecture Handbook (release v1.11.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.11.0/manuscript/chapters/ch19-performance-concurrency.qmd
   section: "19.6"
 ---
 # The annual sale
@@ -198,7 +198,7 @@ finding the cause had taken three hours.
 ## Provenance
 
 Derived from Sections 19.6, 19.1.5, 20.6, 15.7, 16.7 and 1.6 of the *Software
-Architecture Handbook* by Franz César Castro Cuba, release v1.0.0, under
+Architecture Handbook* by Franz César Castro Cuba, release v1.11.0, under
 CC BY-SA 4.0. Harbourline Outfitters, its people and every figure marked
 *(assumed)* are fictitious.
 

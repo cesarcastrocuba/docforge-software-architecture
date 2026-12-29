@@ -14,7 +14,7 @@ consulted:
   - "Security engineering"
   - "Finance systems lead"
 informed:
-  - "Storefront, catalogue and fulfilment teams"
+  - "Storefront and fulfilment teams"
   - "Internal audit"
 tags:
   - "decomposition"
@@ -27,7 +27,7 @@ language: "en"
 
 The core of the Order service has run as a modular monolith for almost eighteen months: Cart and Pricing, Ordering, Payment and Customer in one deployment, as decided in ADR-0001 [@pay-handbook-6-6]. A new regulatory audit now requires that the component handling payment data run with its own access controls, its own deployment approvals and its own audit trail [@pay-handbook-a5]. Today every developer with access to the core's pipeline and database can change Payment, and every release of the core is a release of Payment.
 
-Payment also releases on its own rhythm. Its changes follow the provider's calendar and the audit's change approvals; Ordering and Pricing change several times a week for campaigns. The gap has held for two quarters [@payment-assumptions]. The first-year review in July 2025 opened this record for that reason and left it as proposed, because a different rhythm alone was judged not worth a second service. The audit's report in November made the decision due. The record therefore has a lower number than two that were accepted before it.
+Payment also releases on its own rhythm. Its changes follow the provider's calendar and the audit's change approvals; Ordering and Pricing change several times a week for campaigns. The gap has held for two quarters [@payment-assumptions]. The first-year review in July 2025 opened this record for that reason and left it as proposed, because a different rhythm alone was judged not worth a second service. The audit's report in November, with finding AUD-2025-11-03, made the decision due [@payment-assumptions]. The record therefore has a lower number than two that were accepted before it.
 
 ADR-0001 named four triggers that would reopen its decision. Two are now met for one module: Payment's release cadence differs from the rest of the core for two consecutive quarters (trigger 2), and a regulatory requirement imposes separate access controls and audit on it (trigger 3). The other two are not decisive. A payment team is being formed, but as a result of this decision, so trigger 1 is no reason for it. The annual sale of January 2026 is planned at 1,500 orders per second, which reaches the limit of trigger 4 without passing it; the technology evaluation and the readiness review of the sale deal with that load. The handbook asks for measured reasons to distribute, and the audit and the cadence are such reasons [@pay-handbook-11-3].
 
@@ -75,7 +75,7 @@ Status: accepted. Applying the controls to the whole core is kept in this record
 | Contract tests for the payment port, against both adapters during the transition | Pass on every build of the core and of the Payments service |
 | Shadow comparison for a week before the switch | The new service builds the same provider requests and ledger events as the module [@pay-handbook-a5] |
 | Daily reconciliation with the provider | No difference between the ledger and the provider's settlement file |
-| Authorization latency after the switch | p99 under 1.5 seconds in the busiest minute of an ordinary day and in the next load test at 500 orders per second |
+| Authorization latency after the switch | p99 under 1.2 seconds, leaving margin to the saga's 1.5-second timeout, in the busiest minute of an ordinary day and in the next load test at 500 orders per second |
 | Audit controls | Security engineering confirms separate access group, approval step and audit trail before Payment's code leaves the core |
 
 Review trigger: merge the Payments service back into the core as a module if the audit requirement is withdrawn and the release cadences of Payment and Ordering stay within one week of each other for two quarters. Split further only for a new measured disintegrator, not for team size alone [@pay-handbook-11-3].

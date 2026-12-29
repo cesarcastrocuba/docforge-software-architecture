@@ -2,15 +2,15 @@
 title: Extracting Payment from the core
 summary: Meet a regulatory audit that asks for separate controls on payment data by moving Payment out of the Order service core, in four steps that can be reversed until the last, without slowing the teams that do not handle payments.
 source:
-  title: Software Architecture Handbook (release v1.0.0)
-  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd
+  title: Software Architecture Handbook (release v1.11.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.11.0/manuscript/appendices/appendix-a-worked-cases.qmd
   section: "A.5"
 ---
 # Extracting Payment from the core
 
-This is the brief the head of engineering hands to the Payment team's software
-architect in December 2025, close to eighteen months after the modular core of
-the Order service went live in July 2024. Requirements marked *(handbook)* come from the source sections named in
+This is the brief the head of engineering hands in December 2025 to the
+architect named to the payment team that forms in January 2026, close to
+eighteen months after the modular core of the Order service went live in July 2024. Requirements marked *(handbook)* come from the source sections named in
 the provenance; figures marked *(assumed)* are illustrative and listed in
 `assumptions.yaml`.
 
@@ -26,6 +26,10 @@ Customer in one deployment, with Catalogue as a separate service *(handbook)*.
 The two teams of four that rebuilt the checkout become five stream-aligned
 teams, a pricing team and a platform team in January 2026; a payment team of
 five forms around Payment for its extraction *(handbook; the date is assumed)*.
+The solutions architecture examples tell a separate, parallel story of
+Harbourline's checkout, with its own systems and dates. These cases follow the
+handbook's reference figures (A.7), with about thirty million orders a year
+(10.8) *(handbook)*.
 
 Payment was built to be extracted. It has its own schema and its own transaction
 boundary, and no query joins across it. An order is paid only through commands
@@ -38,8 +42,11 @@ callbacks. The threat model of the Order API case describes them.
 
 - **A regulatory audit.** The audit requires that the component handling
   payment data run with its own access controls, its own deployment approvals
-  and its own audit trail *(handbook)*. The finding must be closed before the
-  audit's follow-up at the end of March 2026 *(assumed)*.
+  and its own audit trail *(handbook)*. The external audit of November 2025
+  records this as finding AUD-2025-11-03: payment components and data need
+  separate logical access, change approval and audit logging *(assumed)*. The
+  finding must be closed before the audit's follow-up at the end of March 2026
+  *(assumed)*.
 - **A different rhythm.** Payment's changes follow the provider's calendar and
   the audit's approvals; Ordering and Pricing ship several times a week for
   campaigns. The gap has held for two quarters *(assumed)*.
@@ -77,7 +84,7 @@ and without a step we cannot undo until we are sure?*
 | Others unaffected | Change in release frequency of Ordering and Pricing | None |
 | No payment harm | Double charges, lost or reordered ledger events | None *(handbook)* |
 | No customer impact | Customer-visible incidents during the extraction | None *(handbook)* |
-| Latency held | Authorization p99 after the switch | Within the saga's 1.5-second timeout *(handbook)* |
+| Latency held | Authorization p99 after the switch | Under 1.2 seconds, leaving margin to the saga's 1.5-second timeout *(handbook; the margin is assumed)* |
 | Bounded effort | Duration of the extraction | About six weeks *(handbook)* |
 
 ## 6. Scope
@@ -102,7 +109,7 @@ and without a step we cannot undo until we are sure?*
 | --- | --- | --- |
 | Head of engineering (sponsor) | Audit closed without slowing the other teams | Approves the decision and the plan (A) |
 | Payment team's software architect | A move that can be reversed and verified | Writes the decision, plan, data architecture and register (R) |
-| Ordering and pricing teams | No change to their releases; short freezes | Consulted (C) |
+| Ordering and catalogue (from January, pricing) teams | No change to their releases; short freezes | Consulted (C) |
 | Platform team | Namespace, pipeline, access group and gateway routes from templates | Consulted; builds them (C) |
 | Storefront team | Saved cards that keep working; the pause of the schema move | Consulted (C) |
 | Security engineering | Evidence for each control | Approves the controls (A) |
@@ -127,7 +134,7 @@ and without a step we cannot undo until we are sure?*
 | 1 | Integrity | No double charge; no lost or reordered ledger event | Handbook A.5, 6.6 |
 | 2 | Compliance | Own access, approvals and audit trail for payment code and data | Handbook A.5 |
 | 3 | Reversibility | Every step reversible by configuration until code removal | Handbook A.5, 11.5 |
-| 4 | Performance | Authorization p99 within the 1.5-second timeout at peak | Handbook A.7 |
+| 4 | Performance | Authorization p99 under 1.2 seconds at peak, within the 1.5-second timeout | Handbook A.7 |
 | 5 | Recoverability | Payment database at a 5-minute recovery point and a 1-hour recovery time | Handbook 10.8 |
 
 ## 9. Constraints
@@ -136,7 +143,9 @@ and without a step we cannot undo until we are sure?*
 - The broker delivers at least once; consumers keep an inbox *(handbook)*.
 - No change in production during a campaign or in the last seven days of a
   month, when finance closes its books *(assumed)*.
-- Technology neutrality: the handbook names no products *(handbook)*.
+- Technology neutrality: the handbook names no products *(handbook)*. Product
+  names in the views, such as Kubernetes, are illustrative, as in the Order
+  service case.
 
 ## 10. Assumptions and open questions
 
@@ -181,8 +190,8 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 - For the 25 minutes of the schema move, early on a Tuesday, customers can use
   their saved cards but not add or remove one.
 - Payment keeps sharing the core's broker cluster.
-- Finance cannot total payments by customer from the ledger, because its events
-  name no customer. The data protection officer asked for that before the move.
+- Finance cannot total payments by customer from the ledger. Before the move,
+  the data protection officer required that its events name no customer.
 
 ## What happened
 
@@ -190,6 +199,7 @@ Every assumption is listed in `assumptions.yaml`. Open questions:
 | --- | --- |
 | 12 to 19 January 2026 | The Payments service runs in shadow for a week. It builds the same authorizations as the module |
 | 20 January | The consumers and the routes of the HTTP endpoints are switched by configuration |
+| 6 February | The rehearsal on a copy measures the reversal of the schema move at 19 minutes and a full rebuild of the finance projections at 2 hours 40 minutes |
 | 10 February | The schema moves to its own database with a pause of the consumers and a short dual-run |
 | 20 February | Payment's code is out of the core; the old schema is archived |
 | End of March | The audit's follow-up closes the finding |
@@ -198,7 +208,7 @@ The extraction took six weeks and caused no incident a customer could see.
 Reconciliation with the provider showed no difference at any step. The costs
 that the decision record had named arrived too: one more pipeline, a network hop
 with its own timeouts, and on-call duty for a second service *(handbook; the
-dates and the audit's closure are assumed)*. The condition for merging Payment
+dates, the rehearsal's durations and the audit's closure are assumed)*. The condition for merging Payment
 back into the core stays in the record.
 
 ## Views
@@ -223,7 +233,7 @@ back into the core stays in the record.
 ## Provenance
 
 Derived from Appendix A.5 and Sections 6.6, 10.8, 11.3, 11.5 and 11.7 of the
-*Software Architecture Handbook* by Franz César Castro Cuba, release v1.0.0,
+*Software Architecture Handbook* by Franz César Castro Cuba, release v1.11.0,
 under CC BY-SA 4.0. Harbourline Outfitters, its people and every figure marked
 *(assumed)* are fictitious.
 

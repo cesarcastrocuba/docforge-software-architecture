@@ -4,7 +4,7 @@ doc_type: risk-register
 subtitle: "Risks, assumptions, dependencies and technical debt of moving Payment out of the core"
 initiative: "Payment extraction"
 version: "1.1.0"
-status: active
+status: draft
 owner: "Payment team's software architect"
 review_date: "2025-12-15"
 scale: 5
@@ -43,7 +43,7 @@ It is written for the head of engineering, who decides which risks the extractio
 
 # Risk Criteria {#sec-risk_criteria}
 
-Risks and technical debt are scored from 1 to 5 on two dimensions. **Likelihood** runs from 1, remote, to 5, expected unless something changes. **Impact** runs from 1, absorbed without anyone outside the teams noticing, to 5, a customer charged wrongly or a ledger that no longer agrees with the provider. The score is their product; DocForge's bands are high from 15, medium from 6 to 14 and low up to 5. Assumptions and dependencies are not scored; they carry an owner, a due date and a status.
+Risks and technical debt are scored from 1 to 5 on two dimensions. **Likelihood** runs from 1, remote, to 5, expected unless something changes. **Impact** runs from 1, absorbed without anyone outside the teams noticing, to 5, a customer charged wrongly or a ledger that no longer agrees with the provider. The score is their product. The bands are high from 15, medium from 6 to 14 and low up to 5. Assumptions and dependencies are not scored; they carry an owner, a due date and a status.
 
 Every score is a judgement for this example, not a measurement [@payment-assumptions].
 
