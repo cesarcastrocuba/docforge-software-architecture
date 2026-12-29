@@ -79,14 +79,14 @@ The ledger is the record finance needs: the history of authorizations, captures 
 
 Two figures size the data, and they answer different questions. The rate at the design peak, up to 600 ledger events per second for 500 order submissions [@pay-handbook-10-8], sizes the write path. The yearly total, about thirty million orders [@pay-handbook-10-8], sizes the storage. Multiplying the peak, or even the 100 orders per second of an ordinary day's busiest minute, by the seconds of a year would overstate the storage many times over: an ordinary day has 82,000 orders [@payment-assumptions].
 
-An order has two or three events in its life: authorized, captured and, for some, a refund, a second attempt or a second payment method. The storage below allows for three. At the peak there is little more than one per order, because events follow provider calls and the provider accepts at most 600 a second. The saga asks for the capture as soon as the order is confirmed, but Payment sends waiting authorizations first and gives captures what is left. At 500 orders a second that is 500 authorizations and about 100 captures. The other captures wait in the queue and catch up when the peak has passed, well within the days for which an authorization is valid [@payment-assumptions].
+An order has two or three events in its life: authorized, captured and, for some, a refund, a second attempt or a second payment method. The storage below allows for three. At the peak there is little more than one per order, because events follow provider calls and the provider accepts at most 600 a second. The saga asks for the capture as soon as the order is confirmed, but Payment sends waiting authorizations first and gives captures what is left [@pay-handbook-10-8]. At 500 orders a second that is 500 authorizations and about 100 captures. The other captures wait in the queue and catch up when the peak has passed, well within the days for which an authorization is valid [@payment-assumptions].
 
 | Store | Holds | Calculation | Approximate size |
 | :--- | :--- | :--- | :--- |
 | Ledger streams | Every event since go-live of the core | 30 million orders × 3 events × 500 bytes | 45 GB a year; about 70 GB at the time of the move |
 | Attempts tables | One row per attempt, with its current state | 30 million × 1.1 attempts × 400 bytes | 13 GB a year; about 20 GB at the time of the move |
 | Saved methods and their audit log | One row per saved method; 24 months of log entries | At most one use per order: 30 million × 200 bytes; the methods add under 1 GB | At most 6 GB a year; about 8 GB at the time of the move |
-| Settlement records | 13 months of provider file lines | 33 million lines a year × 13/12 × 300 bytes | About 11 GB, steady |
+| Settlement records | 13 months of provider file lines | About 33 million lines a year (captures and refunds) × 13/12 × 300 bytes | About 11 GB, steady |
 | Finance projections | Daily and monthly totals by method, currency and market | A few thousand rows a day | Under 1 GB a year |
 
 : Storage of the payment database, with assumed row sizes [@payment-assumptions] {#tbl-volumes}
@@ -198,7 +198,7 @@ Version 1.0.0 of this document proposed something else: finance had asked for to
 
 : How a payment is separated from the person who made it {#tbl-erasure}
 
-Until the reference is deleted, all of this is personal data and the access rules below apply to it.
+Until the reference is deleted, all of this is personal data. After it is deleted, the attempt and its events are pseudonymous. They still hold the order reference, so they remain personal data under the GDPR, but name no person directly. The access rules below apply throughout.
 
 | Role | Attempts | Saved methods and audit log | Ledger streams | Finance projections | Settlement records |
 | :--- | :--- | :--- | :--- | :--- | :--- |

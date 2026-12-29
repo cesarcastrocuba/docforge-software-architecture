@@ -2,8 +2,8 @@
 title: Saved carts across devices
 summary: Let a customer's cart follow them between web and mobile, including offline edits, and use a one-hour design review to keep the feature inside the module that owns carts instead of another team's schema.
 source:
-  title: Software Architecture Handbook (release v1.0.0)
-  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/appendices/appendix-a-worked-cases.qmd
+  title: Software Architecture Handbook (release v1.11.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.11.0/manuscript/appendices/appendix-a-worked-cases.qmd
   section: "A.6"
 ---
 # Saved carts across devices
@@ -181,7 +181,7 @@ schema after release would have needed work from three teams.
 ## Provenance
 
 Derived from Appendix A.6, Appendix E and Sections 6.4, 13.6 and 13.8 of the
-*Software Architecture Handbook* by Franz César Castro Cuba, release v1.0.0,
+*Software Architecture Handbook* by Franz César Castro Cuba, release v1.11.0,
 under CC BY-SA 4.0. Harbourline Outfitters, its people and every figure marked
 *(assumed)* are fictitious.
 

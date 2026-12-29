@@ -142,7 +142,7 @@ A step starts only when its entry criteria hold, and it is accepted only when it
 | Step | Window | Entry criteria | Exit criteria (acceptance) | Decision date |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 Deploy and shadow | 2026-01-12 to 2026-01-19 | Payment namespace, access group and pipeline approved by security engineering; contract tests for the payment port and the HTTP endpoints, ownership tests included, pass against both deployments; the threat model of saved payment methods reviewed for the new deployment | Seven days of shadow comparison with no unexplained difference; on-call rotation for the Payments service staffed; dashboards and alerts live | 2026-01-19 |
-| 2 Switch consumers | Tuesday 2026-01-20, 10:00 to 12:00 | Step 1 accepted; reversal rehearsed in the pre-production environment | Five working days with every command, saved-method request and callback served by the Payments service; daily reconciliation with the provider shows no difference [@pay-handbook-a5] | 2026-01-27 |
+| 2 Switch consumers | Tuesday 2026-01-20, 06:00 to 08:00 | Step 1 accepted; reversal rehearsed in the pre-production environment | Five working days with every command, saved-method request and callback served by the Payments service; daily reconciliation with the provider shows no difference [@pay-handbook-a5] | 2026-01-27 |
 | 3 Move the schema | Tuesday 2026-02-10, 06:00 to 08:00 | Step 2 accepted; CDC lag under five seconds for three days; restore of the new database rehearsed | Row counts and ledger checksums equal; every saved method present with its owner, and no removed one; three days of dual-run with no difference; finance projections rebuilt and equal. On acceptance the core's payment database user is locked and its provider certificate revoked, so that only the Payments service can reach payment data or the provider | 2026-02-13 |
 | 4 Remove from the core | 2026-02-18 to 2026-02-20 | Step 3 accepted; no reads of the old schema for the seven days from 11 to 17 February in the database audit log, apart from the reverse copy and, until 13 February, the dual-run comparison of step 3 | Core released without Payment; old schema archived and dropped; the core's locked payment user removed | 2026-02-20 |
 
@@ -169,7 +169,7 @@ The pause in step 3 is short because the orchestrator in Ordering already tolera
 
 # Cutover {#sec-cutover}
 
-Steps 2 and 3 are the cut-overs. Both run on a Tuesday, away from the weekend peak and outside month-end. Each window is two hours long, and deployments are frozen from one hour before it, three hours in all. Step 3 is the longer one:
+Steps 2 and 3 are the cut-overs. Both run early on a Tuesday, away from the daily offer at noon, the weekend peak and month-end. Each window is two hours long, and deployments are frozen from one hour before it, three hours in all. Step 3 is the longer one:
 
 | Time | Step | Owner | Go/no-go check |
 | :--- | :--- | :--- | :--- |
@@ -181,7 +181,7 @@ Steps 2 and 3 are the cut-overs. Both run on a Tuesday, away from the weekend pe
 | T 0:10 | Compare row counts, and the last sequence numbers and hashes of the streams changed since the comparison of the day before | Payment team | Every check matches |
 | T 0:20 | Switch the Payments service's connection to the new database; revoke its write rights on the old schema | Platform team | Service healthy on the new database |
 | T 0:22 | Start the reverse copy from the new database to the old schema, under a database user of its own; write one row to a test table | Payment team | The test row arrives in the old schema; reverse lag under five seconds. Without this check, consumers do not resume |
-| T 0:25 | Resume consumers and jobs and open the HTTP endpoints for writes; watch queue depth drain, authorization latency and reverse lag | Payment team | Queue drained within 10 minutes; p99 authorization under 1.5 s; reverse lag under five seconds |
+| T 0:25 | Resume consumers and jobs and open the HTTP endpoints for writes; watch queue depth drain, authorization latency and reverse lag | Payment team | Queue drained within 10 minutes; p99 authorization under 1.2 s; reverse lag under five seconds |
 | T 0:40 | Start the rebuild of the finance projections | Payment team | Rebuild progressing |
 | T 1:00 | Decision: continue or reverse. On *reverse*, follow the steps below | Head of engineering | Checks and latency normal; no reverse lag |
 | T 2:00 | Window closes; alert on old saga instances on again; handover to the Payments service's on-call | Payment team lead | No saga instance left over from the pause |
@@ -220,7 +220,7 @@ The verification combines the two patterns the handbook gives for capabilities t
 | Contract tests for the payment port and the HTTP endpoints | Every build of the core and of the Payments service, from step 1 | Pass against both deployments, with the generated tests that ask for another customer's method and the tests with forged and late callbacks |
 | Shadow comparison | Seven days in step 1 | For every command, the Payments service in shadow builds the same provider request and the same ledger events as the module; it does not call the provider. The broker delivers a copy of every command to a queue of its own for the shadow, so the module still gets each command once. Each listing of saved methods gets the same answer from both. Adding, removing and callbacks would take effect twice, so only the contract tests cover them |
 | Reconciliation with the provider | Daily from step 2 | No difference between the ledger and the provider's settlement file |
-| Authorization latency | Continuous from step 2 | p99 of the authorization call under 1.5 seconds, the timeout the saga uses [@swa-handbook-a7] |
+| Authorization latency | Continuous from step 2 | p99 of the authorization call under 1.2 seconds, a margin below the 1.5-second timeout the saga uses [@swa-handbook-a7] |
 | Ledger integrity | Step 3 window and three days after | Event counts, last sequence numbers and stream hashes equal |
 | Audit controls | Before step 4 | Security engineering confirms the access group, the approval step and the audit trail |
 
@@ -235,7 +235,7 @@ The risk register lists and scores the risks of this extraction. The three that 
 | Risk | Impact | Mitigation |
 | :--- | :--- | :--- |
 | A ledger event lost or duplicated in the schema move | High | Pause and drain instead of a live switch; stream hashes compared before resume; reverse copy running before the first payment on the new database |
-| The extra network hop slows authorizations at peak | Medium | Ambassador keeps the same timeouts and breaker; latency checked against the 1.5-second timeout from step 2 |
+| The extra network hop slows authorizations at peak | Medium | Ambassador keeps the same timeouts and breaker; latency checked from step 2 against 1.2 seconds, a margin below the 1.5-second timeout |
 | A step slips into the spring campaign | Medium | Each step has a decision date; step 4 can wait until after the campaign, because once step 3 is accepted the core has neither the database rights nor the certificate to touch payments, which meets the audit |
 
 # Communication {#sec-communication}

@@ -2,8 +2,8 @@
 title: The Order API and its events
 summary: Replace an API grown endpoint by endpoint over eight years with contracts that partners can rely on, that confirm orders without a synchronous chain, and that never again let one customer see another's saved cards.
 source:
-  title: Software Architecture Handbook (release v1.0.0)
-  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.0.0/manuscript/chapters/ch12-api-design.qmd
+  title: Software Architecture Handbook (release v1.11.0)
+  url: https://github.com/cesarcastrocuba/handbook-software-architecture/blob/v1.11.0/manuscript/chapters/ch12-api-design.qmd
   section: "12.7"
 ---
 # The Order API and its events
@@ -240,7 +240,7 @@ Order service case.
 ## Provenance
 
 Derived from Sections 12.7, 14.7 and 18.8 and Appendix A.3 of the *Software
-Architecture Handbook* by Franz César Castro Cuba, release v1.0.0, under
+Architecture Handbook* by Franz César Castro Cuba, release v1.11.0, under
 CC BY-SA 4.0. Harbourline Outfitters, its people and every figure marked
 *(assumed)* are fictitious.
 
