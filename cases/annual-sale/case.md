@@ -208,3 +208,4 @@ These cases of other handbooks take up a related subject.
 
 - *AI systems architecture cases*: [Every target was met](https://cesarcastrocuba.github.io/docforge-ai-systems-architecture/site/speed-cost-continuity/index.html)
 - *Solutions architecture cases*: [Resilient checkout with external payment](https://cesarcastrocuba.github.io/docforge-solutions-architecture/site/checkout/index.html)
+- *Data architecture cases*: [Four stores and two regions for the order platform](https://cesarcastrocuba.github.io/docforge-data-architecture/site/order-platform-stores/index.html)
